@@ -111,6 +111,7 @@ contracts ─┘
 
 ```text
 market_instruments
+market_bars
 indicator_definitions
 indicator_observations
 methodology_versions
@@ -134,6 +135,7 @@ notification_deliveries
 
 | 레코드 | 필수 정보 |
 |---|---|
+| 시장 기준선 봉 | 상품·출처·주기·시가·고가·저가·종가·거래량·기간 시작과 종료·저장 시각·상태 |
 | 시장 지표 관측 | 지표·시장·출처·원본 값·정규화 점수·관측 시각·저장 시각·상태 |
 | 점수 스냅샷 | 거래일·총점·구간·요약·방법론 버전·데이터 완전성 |
 | 점수 구성요소 | 스냅샷·지표 관측·정규화 값·가중치·포함 여부와 제외 이유 |
@@ -144,6 +146,7 @@ notification_deliveries
 원천 데이터와 계산 결과를 분리한다.
 
 ```text
+market_bars              가격·환율 등 시장 기준선 원천 시계열
 indicator_observations   원천·정규화 관측값
 score_snapshots          특정 시점의 최종 점수
 score_components         계산에 포함된 구성요소
@@ -158,6 +161,15 @@ methodology_versions     공식과 가중치 버전
 - 거래일과 timestamp를 구분한다.
 - 소스가 제공한 원본 시각을 보존한다.
 - DB 저장 기준을 명시하고 사용자 표시 시 `Asia/Seoul`로 변환한다.
+- 시장별 거래 calendar와 timezone을 상품 metadata로 관리한다.
+- 거래소 상품의 일간 변화는 마지막 완료 거래일 종가끼리, 24시간 자산은 명시한 일일 경계끼리 비교한다.
+- 서로 다른 시장의 값에 하나의 공통 `현재` 시각이 있다고 가정하지 않는다.
+
+### 시장 기준선 조회 계약
+
+홈 기준선 DTO는 상품 식별자, 표시 이름, 현재 값과 단위, 비교 기준 값, 변화량·변화율, sparkline, 관측 시각, 시장 상태와 신선도 상태를 제공한다. 원천 provider의 응답 타입이나 symbol을 UI에 직접 노출하지 않는다.
+
+가격 원값과 자체 해석을 구분하며, 공급자의 외부 표시·파생 데이터·과거 데이터 보관 조건을 source metadata에 기록한다. 기준선 하나의 실패는 다른 기준선과 과열 단서 조회를 막지 않는다.
 
 ## 데이터 수집과 계산
 
