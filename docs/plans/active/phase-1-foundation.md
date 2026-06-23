@@ -21,6 +21,7 @@ updated: 2026-06-23
 ## 허용 변경 범위
 
 - 루트 package·workspace·TypeScript·lint·test 설정
+- `.github/**`의 PR·CI 기반 파일
 - `.gitignore`, `.env.example`
 - `apps/web/**`
 - `packages/core/**`
@@ -40,6 +41,7 @@ DB schema, 외부 provider 연결, 실제 지표 계산과 제품 UI는 변경�
 - [ ] 비밀 값과 생성물이 Git에서 제외되고 필요한 환경변수 이름만 예시로 제공됨
 - [ ] 새 checkout 기준 설치와 build가 성공함
 - [ ] 문서 검사가 프로젝트 검증 명령에 포함됨
+- [x] Medium·Large 작업용 PR 템플릿이 범위·검증·남은 위험을 요구함
 
 ## 검증
 
@@ -59,7 +61,12 @@ pnpm harness:verify
 ### 2026-06-23
 
 - 상태: 계획 생성
-- 선행 조건: Phase 0 변경을 커밋·통합하고 새 Phase 1 worktree 생성
+- 완료: Phase 0 변경을 main에 fast-forward 통합
+- 완료: `task/phase-1-foundation` branch와 `.worktrees/phase-1-foundation` worktree 생성
+- handoff: 구현 파일은 아직 생성하지 않았으며 다음 실행기는 이 계획의 Acceptance부터 시작
+- 완료: 안전한 worktree 정리 순서와 PR evidence 템플릿 추가
+- 다음: 공식 안정 버전을 확인하고 workspace·Next.js 최소 기반 구성
+- 종료 방식: 전체 Gate 통과 후 커밋, 원격 branch push, Draft PR 리뷰·CI, merge 뒤 worktree 제거
 
 ## 결과
 

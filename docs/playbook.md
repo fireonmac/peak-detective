@@ -25,6 +25,26 @@
 | Medium | 여러 파일·계층, 하나 이상의 설계 판단 | `plans/active` 실행 계획 |
 | Large | 여러 Phase·도메인, migration·배포·복구 영향 | 실행 계획과 결정 기록 필수 |
 
+## 격리와 통합
+
+- Small 문서 수정과 충돌 위험이 낮은 순차 작업은 현재 checkout에서 수행할 수 있다.
+- Medium·Large 구현, 병렬 작업, 서로 다른 에이전트의 편집은 task branch별 worktree를 사용한다.
+- Medium·Large 구현은 검증·커밋 후 Draft PR을 만들고 diff, Gate 결과와 남은 위험을 리뷰 evidence로 남긴다.
+- Final Review와 CI를 통과한 뒤 merge하고 해당 worktree와 task branch를 정리한다.
+- push, PR 생성·merge와 원격 branch 삭제는 저장소 권한 정책에 따라 명시적으로 승인받는다.
+
+정리는 PR merge와 worktree의 clean 상태를 확인한 뒤 다음 순서로 수행한다.
+
+```bash
+git worktree remove <worktree-path>
+git branch -d <task-branch>
+git worktree list
+```
+
+`git branch -D`나 변경이 남은 worktree의 강제 제거는 기본 절차로 사용하지 않는다. 원격 branch 삭제는 별도 승인을 받은 경우에만 수행한다.
+
+PR 본문은 [저장소 PR 템플릿](../.github/pull_request_template.md)의 범위, 검증 결과와 남은 위험을 채운다.
+
 ## 작업 시작 계약
 
 ```md
@@ -73,6 +93,7 @@
 - [ ] 결정 변경이 관련 기록에 반영됨
 - [ ] 실행 계획에 실제 명령과 결과가 기록됨
 - [ ] roadmap의 상태와 다음 작업이 실제 결과와 일치함
+- [ ] Medium·Large 구현은 PR에 범위·검증·남은 위험이 기록됨
 
 ## 작업 종료 보고
 

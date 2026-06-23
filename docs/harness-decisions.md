@@ -13,7 +13,7 @@
 | H-005 | Gemma 4 26B는 advisory only | 채택 | 저장소 eval에서 편집 신뢰성 입증 |
 | H-006 | deterministic Gate가 모델 리뷰보다 우선 | 채택 | 재검토하지 않음 |
 | H-007 | 컨텍스트는 역할별로 선택 로드 | 채택 | 문서 규모가 별도 검색 index를 요구 |
-| H-008 | worktree와 최소 권한을 기본으로 사용 | 채택 | 재검토하지 않음 |
+| H-008 | Medium·Large/병렬 작업은 worktree, 구현 통합은 PR 사용 | 채택 | 격리·리뷰 비용이 효용보다 반복적으로 클 때 |
 | H-009 | Hermes·OpenHands·LangGraph 도입 보류 | 보류 | 현재 도구로 해결 못 하는 운영 요구 발생 |
 | H-010 | ChatGPT Pro는 사용량 병목 후 결정 | 보류 | 반복적인 한도 소진과 추가 credit 발생 |
 
@@ -68,9 +68,11 @@
 
 ## H-008 — 격리와 최소 권한
 
-- 결정: 실제 구현은 task별 worktree에서 실행한다.
-- 기준: 필요한 파일·명령만 허용하고 외부 경로, 파괴적 명령, production 변경은 막는다.
-- 이유: 병렬 작업 충돌, 범위 이탈, 복구 비용을 줄인다.
+- 결정: Medium·Large 구현과 병렬 에이전트 작업은 task별 worktree에서 실행하고 PR을 리뷰·CI·검증 evidence의 통합 경계로 사용한다.
+- 예외: Small 문서 수정처럼 충돌과 격리 위험이 낮은 순차 작업은 현재 checkout에서 수행할 수 있다.
+- 기준: 필요한 파일·명령만 허용하고 외부 경로, 파괴적 명령, production 변경은 막는다. push, PR 생성·merge와 원격 정리는 명시적 승인 대상으로 둔다.
+- 종료: PR merge 후 task worktree와 branch를 제거한다.
+- 이유: 병렬 작업 충돌과 범위 이탈을 줄이고, worktree의 격리 결과를 PR의 diff·Gate·리뷰 기록으로 연결한다.
 
 ## H-009 — 추가 framework 보류
 

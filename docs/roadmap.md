@@ -11,7 +11,7 @@
 | 활성 계획 | [Phase 1 개발 기반 구성](plans/active/phase-1-foundation.md) |
 | 마지막 완료 작업 | [Phase 0 시장 기준선과 첫 과열 단서 확정](plans/completed/2026-06-23-phase-0-scope-and-data.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | Phase 0 변경 통합 후 새 worktree에서 Phase 1 workspace 초기화 |
+| 다음 작업 | `task/phase-1-foundation` worktree에서 workspace·Next.js 최소 기반 구성 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
