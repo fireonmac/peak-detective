@@ -1,0 +1,11 @@
+version: 1
+
+result:
+  task_id: ""
+  status: partial
+  changed_files: []
+  verification: []
+  manual_checks: []
+  remaining_risks: []
+  next_task: ""
+  updated_artifacts: []

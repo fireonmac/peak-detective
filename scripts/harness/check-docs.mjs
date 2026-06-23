@@ -1,0 +1,128 @@
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+
+const root = process.cwd();
+const errors = [];
+
+function fail(message) {
+  errors.push(message);
+}
+
+function walk(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : [path];
+  });
+}
+
+function text(path) {
+  return readFileSync(resolve(root, path), "utf8");
+}
+
+const markdownFiles = ["README.md", "AGENTS.md", ...walk(resolve(root, "docs"))
+  .filter((path) => path.endsWith(".md"))
+  .map((path) => relative(root, path))];
+
+for (const file of markdownFiles) {
+  const body = text(file);
+  const links = body.matchAll(/\[[^\]]*\]\(([^)]+)\)/g);
+
+  for (const match of links) {
+    const raw = match[1].trim().replace(/^<|>$/g, "");
+    if (/^(https?:|mailto:|#)/.test(raw)) continue;
+
+    const target = raw.split("#", 1)[0];
+    if (!target) continue;
+
+    const resolved = resolve(root, dirname(file), target);
+    if (!existsSync(resolved)) {
+      fail(`${file}: missing local link target ${raw}`);
+    }
+  }
+}
+
+const docsIndex = text("docs/README.md");
+const roleRows = [...docsIndex.matchAll(/^\| `(@[^`]+)` \| \[[^\]]+\]\(([^)]+)\)/gm)];
+const roles = new Map();
+
+for (const [, alias, target] of roleRows) {
+  if (roles.has(alias)) fail(`docs/README.md: duplicate role alias ${alias}`);
+  roles.set(alias, target);
+}
+
+const requiredRoles = [
+  "@product",
+  "@design",
+  "@architecture",
+  "@decisions",
+  "@roadmap",
+  "@harness",
+  "@playbook",
+];
+
+for (const alias of requiredRoles) {
+  if (!roles.has(alias)) fail(`docs/README.md: missing required role ${alias}`);
+}
+
+const rootLinks = [...text("README.md").matchAll(/\[[^\]]+\]\(([^)]+)\)/g)]
+  .map((match) => match[1])
+  .filter((target) => !target.startsWith("http"));
+
+if (rootLinks.length !== 1 || rootLinks[0] !== "docs/README.md") {
+  fail("README.md: keep exactly one local documentation entry link to docs/README.md");
+}
+
+const activeFiles = markdownFiles.filter(
+  (file) =>
+    !file.startsWith("docs/archive/") &&
+    !file.startsWith("docs/plans/completed/"),
+);
+const stalePatterns = [
+  [/@implementation/g, "legacy @implementation alias"],
+  [/docs\/implementation\.md/g, "legacy implementation path"],
+  [/harness\/(README|playbook|decisions|references)\.md/g, "legacy harness documentation path"],
+  [/context-map\.yaml/g, "removed context-map reference"],
+];
+
+for (const file of activeFiles) {
+  const body = text(file);
+  for (const [pattern, label] of stalePatterns) {
+    pattern.lastIndex = 0;
+    if (pattern.test(body)) fail(`${file}: contains ${label}`);
+  }
+}
+
+const roadmap = text("docs/roadmap.md");
+const activePlanMatch = roadmap.match(/\| 활성 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
+
+if (!activePlanMatch) {
+  fail("docs/roadmap.md: missing active plan link in current state");
+} else {
+  const planPath = resolve(root, "docs", activePlanMatch[1]);
+  if (!existsSync(planPath)) {
+    fail(`docs/roadmap.md: active plan does not exist: ${activePlanMatch[1]}`);
+  } else if (!/^status:\s*active$/m.test(readFileSync(planPath, "utf8"))) {
+    fail(`${relative(root, planPath)}: active plan must declare status: active`);
+  }
+}
+
+const contextSkillPath = ".opencode/skills/project-context/SKILL.md";
+if (!existsSync(resolve(root, contextSkillPath))) {
+  fail(`${contextSkillPath}: missing OpenCode context routing adapter`);
+} else {
+  const skill = text(contextSkillPath);
+  for (const target of roles.values()) {
+    const normalized = target.replace(/^\.\//, "");
+    if (!skill.includes(`docs/${normalized}`)) {
+      fail(`${contextSkillPath}: missing route for docs/${normalized}`);
+    }
+  }
+}
+
+if (errors.length > 0) {
+  console.error(`Documentation harness failed with ${errors.length} error(s):`);
+  for (const error of errors) console.error(`- ${error}`);
+  process.exit(1);
+}
+
+console.log(`Documentation harness passed: ${markdownFiles.length} Markdown files, ${roles.size} role aliases.`);
