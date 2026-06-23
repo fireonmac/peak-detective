@@ -67,7 +67,7 @@
 - 상세 호가, 매매 화면, 복잡한 보조지표를 제공하는 범용 금융 포털로 확장하지 않는다.
 - 기준선 자체를 과열 신호로 단정하지 않고, 그 위에서 이상 징후와 특수 단서를 해석한다.
 
-초기 후보는 KOSPI, NASDAQ-100 또는 NASDAQ Composite, 미국 반도체 지수, Bitcoin, Gold, USD/KRW다. 정확한 상품·지수와 데이터 소스는 이용 조건을 확인한 뒤 Phase 0에서 확정한다.
+초기 기준선은 KOSPI Composite, NASDAQ Composite, Bitcoin/USD, Gold/USD, USD/KRW, JPY/KRW 여섯 개다. 미국 반도체 지수와 개별 종목은 기준선이 아니라 첫 관찰 테마의 특수 단서로 연결한다. 정확한 provider symbol과 데이터 소스는 이용 조건을 확인한 뒤 Phase 0에서 확정한다.
 
 ### 감정적 가치
 

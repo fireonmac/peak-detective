@@ -59,7 +59,7 @@
 - `USD/KRW 상승 = 원화 약세`처럼 숫자의 방향을 짧게 설명한다.
 - 휴장한 시장과 24시간 거래 자산을 같은 시점의 값처럼 표현하지 않는다.
 
-초기 후보: KOSPI, NASDAQ 계열, 미국 반도체 지수, Bitcoin, Gold, USD/KRW. 정확한 구성은 데이터 이용 조건과 화면 밀도를 확인한 뒤 확정한다.
+초기 구성: KOSPI Composite, NASDAQ Composite, Bitcoin/USD, Gold/USD, USD/KRW, JPY/KRW. 미국 반도체 지수와 개별 종목은 아래 특수 단서에서 다룬다.
 
 예시:
 

@@ -31,7 +31,7 @@ Checkpoint: 빈 DB migration, 중복 방지와 기간 조회가 실제 PostgreSQ
 - source 관측 시각 추출
 - Job 실행·부분 성공·실패 기록과 재실행
 - Application Service와 UI 독립 DTO
-- RSC 기준선 카드, 변화율, 30일 sparkline, 출처와 기준 시각
+- RSC 기준선 카드와 첫 과열 단서 카드, 변화율, 30일 sparkline, 출처와 기준 시각
 - 모든 freshness 상태와 반응형 확인
 
 Checkpoint: 외부 데이터 → DB → Application Service → RSC를 시연하고 API 중단과 중복 실행을 견뎌야 합니다.
