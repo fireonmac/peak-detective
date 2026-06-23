@@ -27,6 +27,7 @@ Checkpoint: 빈 DB migration, 중복 방지와 기간 조회가 실제 PostgreSQ
 
 ## Phase 3 — 첫 데이터 세로 슬라이스
 
+- 시장 기준선 provider 후보를 adapter 뒤에서 비교하고 접근성·비용·이용 조건에 따라 교체
 - 외부 응답 validation, timeout, HTTP 오류, rate limit
 - source 관측 시각 추출
 - Job 실행·부분 성공·실패 기록과 재실행
@@ -51,6 +52,8 @@ Checkpoint: 외부 데이터 → DB → Application Service → RSC를 시연하
 - 정규화, 방향, 가중치, 결측과 완전성
 - 경계값, stale, 누락, 버전 변경과 결정성 테스트
 - 포함·제외 단서와 변화 원인 설명
+- 상승·하락 근거를 비교하는 포지션 대결판과 구성 근거 drill-down
+- 실제 시장 전체 롱·숏 비율로 오인되지 않는 명칭·면책·불완전 상태 검증
 
 ## Phase 6 — 차트와 사건일지
 
@@ -85,6 +88,7 @@ Checkpoint: 외부 데이터 → DB → Application Service → RSC를 시연하
 
 ## Phase 10 — 배포와 공개
 
+- 공개 표시할 모든 외부 데이터의 상업 이용·재배포·출처 표시·보관 조건 최종 확인
 - 웹·DB·Scheduler·관측·백업 인프라 결정
 - install → verify → migration → deploy → smoke
 - rollback, migration 실패, 소스 장애와 backfill 절차

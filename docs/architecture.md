@@ -112,6 +112,8 @@ contracts ─┘
 ```text
 market_instruments
 market_bars
+source_filings
+insider_transactions
 indicator_definitions
 indicator_observations
 methodology_versions
@@ -136,6 +138,8 @@ notification_deliveries
 | 레코드 | 필수 정보 |
 |---|---|
 | 시장 기준선 봉 | 상품·출처·주기·시가·고가·저가·종가·거래량·기간 시작과 종료·저장 시각·상태 |
+| 원천 공시 | 출처·issuer CIK·accession number·form·제출·접수 시각·원문 URL·원문 hash·수정 대상·현재 버전 여부·파싱 상태 |
+| 내부자 거래 | 공시·reporting owner CIK·관계·거래 코드·일자·수량·가격·취득/처분·거래 후 보유량·직접/간접 소유·10b5-1·각주 참조 |
 | 시장 지표 관측 | 지표·시장·출처·원본 값·정규화 점수·관측 시각·저장 시각·상태 |
 | 점수 스냅샷 | 거래일·총점·구간·요약·방법론 버전·데이터 완전성 |
 | 점수 구성요소 | 스냅샷·지표 관측·정규화 값·가중치·포함 여부와 제외 이유 |
@@ -147,6 +151,8 @@ notification_deliveries
 
 ```text
 market_bars              가격·환율 등 시장 기준선 원천 시계열
+source_filings           SEC 제출 단위 원천 문서와 파싱 증거
+insider_transactions     Form 4에서 정규화한 거래 행
 indicator_observations   원천·정규화 관측값
 score_snapshots          특정 시점의 최종 점수
 score_components         계산에 포함된 구성요소
@@ -171,6 +177,24 @@ methodology_versions     공식과 가중치 버전
 
 가격 원값과 자체 해석을 구분하며, 공급자의 외부 표시·파생 데이터·과거 데이터 보관 조건을 source metadata에 기록한다. 기준선 하나의 실패는 다른 기준선과 과열 단서 조회를 막지 않는다.
 
+### 내부자 매도 레이더 계약
+
+SEC 제출 목록에서 Form 4와 Form 4/A를 증분 탐색하고 Ownership XML을 원천으로 사용한다. `accession_number`를 공시 중복 방지 키로, 공시·reporting owner·거래 행 식별값을 정규화 거래의 중복 방지 기준으로 삼는다. 수정 공시는 원본을 삭제하지 않고 `amends_accession_number`와 현재 버전 여부를 기록한다. 원본과 수정본을 결정적으로 연결하지 못하면 둘 다 집계에서 제외하고 검수 상태로 남기며, 집계에는 현재 유효한 버전의 거래만 포함한다.
+
+초기 적격 매도는 non-derivative 보통주의 거래 코드 `S`, 처분 코드 `D`, 유효한 수량과 가격이 있는 행이다. SEC의 `S`는 공개시장 또는 사적 매도를 함께 뜻하므로 추가 근거 없이 공개시장 거래로 분류하지 않는다. `F` 세금 원천징수, `A` 보상, `G` 증여, `M` 행사 등은 원천에는 보존하되 적격 매도 합계에서 제외한다. 같은 공시에서 `M` 뒤 `S`가 이어지면 행사 후 매도 맥락으로 표시하되 의도를 추론하지 않는다.
+
+문서 수준 `aff10b5One`과 거래 행의 각주 참조를 함께 보존해 각 거래의 `planned_status`를 `yes`, `no`, `unknown`으로 파생한다. 혼합 공시나 각주 연결이 불명확하면 `unknown`으로 두며 form-level checkbox만으로 모든 행을 예정 거래라고 단정하지 않는다. officer·director의 거래를 본문 집계로 사용하고 10% owner만 해당하는 보고자는 별도 유형으로 표시한다.
+
+초기 계산 입력:
+
+- 최근 30일 적격 매도 금액·건수와 고유 매도자 수
+- issuer별 과거 적격 매도 분포와 비교한 상대적 크기
+- 10b5-1 예정 거래 비중과 행사 후 매도 맥락
+- 같은 기간 내부자 매수 코드 `P`
+- 각 거래일 기준 52주 고점 거리·직전 30일 수익률과 현재 가격 맥락
+
+보유지분 대비 매도 비율은 v0 입력에서 제외한다. 직접·간접 소유와 여러 보유 주체를 결정적으로 연결하는 규칙과 fixture가 생긴 뒤에만 추가하며, 단순히 매도 수량을 Form 4의 모든 거래 후 보유량으로 나누지 않는다.
+
 ## 데이터 수집과 계산
 
 ```mermaid
@@ -192,6 +216,38 @@ Job 종류:
 - `send-push-notifications`
 
 모든 Job은 idempotency, 실행별 `job_runs`, 소스별 재시도와 backoff, 부분 성공 기록, 특정 날짜 재실행, 수동 backfill, 데이터 품질 검사를 지원해야 한다.
+
+### 외부 소스 수집과 조회 경계
+
+사용자 요청에서 SEC EDGAR나 시장 데이터 provider를 직접 호출하지 않는다. 외부 소스의 요청 제한과 화면 응답시간은 서로 다른 문제로 취급한다. 예를 들어 SEC EDGAR의 현재 Fair Access 기준인 초당 최대 10회 요청은 수집 Job이 지켜야 할 upstream 정책이지, 사용자 화면의 응답시간 계약이 아니다.
+
+```mermaid
+flowchart LR
+    E["SEC EDGAR·시장 provider"] --> J["증분 수집 Job"]
+    J --> R["원천·정규화 레코드"]
+    R --> P["PostgreSQL 조회 모델"]
+    P --> A["Application Service"]
+    A --> U["RSC·UI"]
+```
+
+초기 원칙:
+
+- 수집 Job은 명시적인 `User-Agent`, 소스별 rate limit, 재시도와 backoff를 적용한다.
+- accession number나 provider 관측 식별자를 기준으로 새 데이터만 증분 수집하고 중복 저장을 막는다.
+- 원천 응답 또는 재처리에 필요한 필드를 보존하고, 화면은 정규화된 DB 레코드만 조회한다.
+- PostgreSQL을 영속 캐시이자 애플리케이션 조회 정본으로 사용한다.
+- 외부 소스가 실패해도 마지막 정상 관측값과 `delayed`, `stale`, `failed` 상태를 제공한다.
+- 새 데이터가 없는 상태와 수집 실패를 구분한다. 예를 들어 `새로운 내부자 매도 없음`은 정상 결과이며 오류가 아니다.
+
+확장 순서:
+
+1. 초기에는 PostgreSQL 조회와 Next.js의 제한적인 서버 캐시만 사용한다.
+2. Job 완료 후 관련 종목·화면 경로만 무효화한다.
+3. 실제 조회 부하나 반복 계산이 병목으로 측정되면 materialized view 또는 사전 계산 snapshot을 추가한다.
+4. 다중 인스턴스 간 공유 캐시, 높은 읽기 부하, 짧은 TTL 데이터가 필요할 때만 Redis 같은 별도 캐시를 도입한다.
+5. 외부 요청 동시성, 독립 재시도와 처리량 제어가 command 기반 Job의 한계를 넘을 때 Queue로 전환한다.
+
+캐시는 원천의 이용 조건, 관측 시각과 신선도 표시를 지우지 않으며 데이터 영구 보관이 허용된다는 뜻으로 해석하지 않는다.
 
 ## 데이터 신선도와 캐시
 

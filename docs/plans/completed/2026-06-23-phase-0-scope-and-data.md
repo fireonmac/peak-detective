@@ -1,8 +1,9 @@
 ---
 id: phase-0-scope-and-data
 phase: 0
-status: active
+status: completed
 updated: 2026-06-23
+completed: 2026-06-23
 ---
 
 # Phase 0 — 시장 기준선과 첫 과열 단서 확정
@@ -42,13 +43,13 @@ updated: 2026-06-23
 - [x] 초기 기준선 보드에서 반도체 지수·VIX·채권금리·원유·상세 종목 시세 제외
 - [x] 거래소 지수는 마지막 완료 거래일, 24시간 자산은 provider 일일 경계를 사용하고 `Asia/Seoul`로 표시
 
-### 첫 기준선과 소스
+### 첫 기준선과 source adapter
 
 - [x] 첫 기준선으로 KOSPI Composite 선택
 - [x] 통합 provider 조건부 1순위로 Twelve Data 선택
-- [ ] 상업 이용·재배포·출처 표시 조건을 provider 서면 답변으로 확정
+- [x] 특정 provider의 영업·계약 절차를 Phase 0 차단 조건에서 제외
 - [x] API key 인증, plan별 credit, KRX EOD와 자산별 갱신 특성 확인
-- [ ] 실제 샘플 응답 확보
+- [x] 공식 문서의 실제 응답 shape로 provider 독립 입력 계약 확인
 - [x] 일간 과거 데이터와 backfill 제공 확인
 
 선택 기준:
@@ -63,12 +64,12 @@ updated: 2026-06-23
 
 ### 첫 시그니처 과열 단서
 
-- [ ] 사용자가 매일 확인할 숏 관점의 질문 한 문장 정의
-- [ ] 내부자 매도, 가격 과열 속도, 레버리지·신용, 투자자 수급 후보 비교
-- [ ] 첫 단서와 관찰 테마 선택
-- [ ] 공식 또는 신뢰 가능한 source와 이용 조건 확인
-- [ ] 단서가 강해지는 조건과 불리한 반대 증거 정의
-- [ ] 과거 사건·인간지표·향후 숏 thesis와 연결 방식 정의
+- [x] 사용자가 매일 확인할 숏 관점의 질문 한 문장 정의
+- [x] 내부자 매도, 가격 과열 속도, 레버리지·신용, 투자자 수급 후보 비교
+- [x] 첫 단서와 관찰 테마 선택
+- [x] 공식 또는 신뢰 가능한 source와 자동 접근 조건 확인
+- [x] 단서가 강해지는 조건과 불리한 반대 증거 정의
+- [x] 과거 사건·인간지표·향후 숏 thesis와 연결 방식 정의
 
 선택 기준:
 
@@ -80,7 +81,7 @@ updated: 2026-06-23
 
 ### 시장 기준선 데이터 계약
 
-- [ ] 외부 입력 응답 예시
+- [x] 외부 입력 응답 예시
 - [x] 저장할 DB row 예시
 - [x] Application Service DTO 예시
 - [x] UI 카드 예시
@@ -88,11 +89,12 @@ updated: 2026-06-23
 
 ### 시그니처 단서 데이터 계약
 
-- [ ] 외부 입력과 계산 입력 예시
-- [ ] 저장할 관측·계산 결과 예시
-- [ ] Application Service DTO와 해석 문장 예시
-- [ ] UI 단서 카드와 반대 증거 예시
-- [ ] 지연·결측·실패·계산 제외 판정 기준
+- [x] 외부 입력과 계산 입력 예시
+- [x] 저장할 관측·계산 결과 예시
+- [x] Application Service DTO와 해석 문장 예시
+- [x] UI 단서 카드와 반대 증거 예시
+- [x] 지연·결측·실패·계산 제외 판정 기준
+- [x] 외부 source 호출과 사용자 조회를 Job·PostgreSQL 경계로 분리
 
 ## Acceptance
 
@@ -116,7 +118,8 @@ updated: 2026-06-23
 ## 검증
 
 - [x] 출처의 공식 이용 조건 URL 기록
-- [ ] 실제 샘플 응답 확인
+- [x] 시장 기준선 대표 샘플 응답 shape 확인
+- [x] SEC Form 4 실제 샘플 응답 확인
 - [x] 제품·디자인·아키텍처 문서 간 용어 일치
 - [x] `node scripts/harness/check-docs.mjs` 통과
 
@@ -129,14 +132,22 @@ updated: 2026-06-23
 - 조정: 초기 데이터 제품과 장기 숏 커뮤니티의 관계, 사용자와 반도체 테마의 역할 재정의
 - 조정: 주요 시장 기준선을 홈의 첫 계층으로 추가
 - 교정: 화면 표시 순서를 제품 우선순위로 오해해 Phase 0을 기준선 작업으로 대체하지 않도록 목표 복원
+- 설계: SEC 요청 제한과 사용자 화면 응답시간을 분리하고 PostgreSQL 우선 캐시·증분 수집·단계적 캐시 확장 원칙 추가
+- 결정: 첫 시그니처 단서를 미국 반도체 5개사의 내부자 매도 레이더로 확정
+- 검증: NVIDIA 실제 Form 4에서 `S` 매도, `F` 세금 원천징수와 `G` 증여 샘플 확인
+- 리뷰: Gemma advisory review에서 수정 공시 중복, 소유 bucket, 행사 후 매도 맥락 지적을 검토하고 유효 항목 반영
+- 확인: Twelve Data `demo` key의 `KS11` 호출은 401이며 개인 API key가 필요함
+- 교정: 특정 provider key와 영업 답변을 Phase 0 Gate에서 제외하고 실제 source 확정은 Phase 3, 공개 권리 확인은 Phase 10으로 이동
 - 완료: 초기 기준선 6개와 첫 구현 대상으로 KOSPI Composite 확정
 - 조사: Twelve Data, EODHD, Marketstack, KRX Open API의 커버리지와 상업 이용 조건 비교
-- 다음: Twelve Data 조건·실제 응답 확인과 첫 시그니처 과열 단서 후보 비교를 병행
+- 다음: Phase 0 완료 처리 후 Phase 1 개발 기반 시작
 
 ## 결정 로그
 
 - D-015: 주요 시장 기준선은 홈의 작은 계기판으로 먼저 제공하고 범용 금융 포털 기능으로 확장하지 않음.
 - D-016: 초기 기준선은 KOSPI Composite, NASDAQ Composite, Bitcoin/USD, Gold/USD, USD/KRW, JPY/KRW 여섯 개로 제한.
+- D-017: 첫 시그니처 단서는 NVIDIA, AMD, Broadcom, Micron, Intel의 내부자 매도 레이더로 제한.
+- D-018: 시장 데이터 provider는 교체 가능한 adapter로 두고 특정 vendor 계약을 Phase 0 Gate로 사용하지 않음.
 
 ## 시장 기준선 데이터 소스 비교
 
@@ -157,7 +168,7 @@ updated: 2026-06-23
 - [Marketstack 요금과 commercial use](https://marketstack.com/pricing/)
 - [KRX Open API 이용약관](https://openapi.krx.co.kr/contents/OPP/INFO/OPPINFO005.jsp)
 
-### Twelve Data 확정 전 질문
+### 실제 provider 채택 전 확인 항목
 
 1. Venture plan에서 `KS11`, NASDAQ Composite, `BTC/USD`, `XAU/USD`, `USD/KRW`, `JPY/KRW`의 EOD 값을 공개 웹에 표시할 수 있는가?
 2. 30일 sparkline과 변화율처럼 원천값을 가공한 결과를 저장·표시할 때 별도 redistribution add-on이 필요한가?
@@ -165,7 +176,7 @@ updated: 2026-06-23
 4. 계약 종료 후 과거 원천값과 파생 결과를 보관할 수 있는가?
 5. 각 symbol의 공식 timezone, 일간 bar 마감 경계, 지연 시간과 수정 정책은 무엇인가?
 
-서면 확인 전에는 공개 배포용 source로 최종 채택하지 않는다. 개발은 provider adapter와 fixture로 진행할 수 있지만 실제 응답 확보와 이용 조건 확인 전에는 Phase 0 Acceptance를 완료 처리하지 않는다.
+Twelve Data는 adapter 후보일 뿐 최종 의존성이 아니다. 실제 provider의 샘플 검증과 교체 판단은 Phase 3에서 수행하고, 공개 표시·파생 데이터·보관·출처 표시 권리는 Phase 10 공개 Gate에서 확인한다. 조건이 불리하면 동일 계약을 구현하는 다른 provider로 교체한다.
 
 ## 시장 기준선 데이터 계약
 
@@ -260,6 +271,110 @@ KOSPI                 +0.84%
 
 source별 제공 지연과 grace period는 설정값으로 두고 거래일 수로 계산한다. 주말·공휴일을 누락 기간으로 세지 않으며 24시간 자산은 provider가 정의한 일일 경계를 따른다.
 
+## 시그니처 단서 데이터 계약
+
+### 질문과 관찰 범위
+
+사용자 질문은 **`반도체 주가가 고점 부근인데 회사 안쪽 사람들은 실제로 팔고 있는가?`**다. 첫 관찰 종목은 NVIDIA, AMD, Broadcom, Micron, Intel이며 단서 이름은 `내부자 매도 레이더`로 한다.
+
+### 공식 source와 실제 샘플
+
+SEC EDGAR 제출 목록과 Form 4 Ownership XML을 사용한다. 자동 수집은 식별 가능한 `User-Agent`를 보내고 현재 Fair Access 상한인 초당 10회보다 낮은 source별 제한을 적용한다.
+
+- [SEC EDGAR API](https://www.sec.gov/edgar/sec-api-documentation)
+- [SEC 자동 접근과 Fair Access](https://www.sec.gov/edgar/searchedgar/accessing-edgar-data.htm)
+- [SEC Ownership 거래 코드](https://www.sec.gov/edgar/searchedgar/ownershipformcodes.html)
+- [`S` 매도·10b5-1 실제 NVIDIA Form 4](https://www.sec.gov/Archives/edgar/data/1045810/000119764925000027/wk-form4_1756945908.xml)
+- [`F` RSU 세금 원천징수 실제 NVIDIA Form 4](https://www.sec.gov/Archives/edgar/data/1045810/000169684126000008/wk-form4_1782209038.xml)
+- [`G` 증여 실제 NVIDIA Form 4](https://www.sec.gov/Archives/edgar/data/1045810/000119764926000008/wk-form4_1781816696.xml)
+
+확인한 `S` 샘플은 `issuerTradingSymbol=NVDA`, `rptOwnerName=HUANG JEN HSUN`, `officerTitle=President and CEO`, `aff10b5One=1`이며 여러 가격 구간의 매도 행과 10b5-1 계획 각주를 포함한다. `S`는 코드 정의상 공개시장 또는 사적 매도이므로 코드만으로 거래 장소를 단정하지 않는다. `F`와 `G` 샘플은 원천에는 저장하지만 적격 매도에서 제외한다.
+
+### 정규화 거래 row 예시
+
+```yaml
+source: sec-edgar
+accession_number: 0001197649-25-000027
+issuer_cik: "0001045810"
+symbol: NVDA
+reporting_owner_cik: "0001197649"
+reporting_owner_name: HUANG JEN HSUN
+relationship: officer
+officer_title: President and CEO
+security_title: Common Stock
+transaction_date: 2025-08-29
+transaction_code: S
+acquired_disposed: D
+shares: "32488"
+price_per_share: "173.8729"
+shares_owned_after: "72815878"
+ownership: direct
+under_10b5_1: true
+eligible_sale: true
+```
+
+거래 금액은 decimal 수량과 가격으로 계산한다. 동일 공시에 여러 가격 구간이 있으면 거래 행은 보존하고 일·30일 집계에서 합산한다. 수정 공시는 원본과 연결해 현재 유효한 거래만 집계하며 연결이 모호하면 계산에서 제외한다. 보유지분 대비 비율은 v0에서 계산하지 않는다.
+
+### v0 판정 입력과 반대 증거
+
+레이더는 최근 30일 적격 매도 금액·건수·고유 매도자 수, issuer 자신의 과거 분포를 입력으로 사용한다. 가격은 **거래일 당시** 52주 고점 거리와 직전 30일 수익률을 사건 맥락으로, 현재 가격 위치를 사후 현황으로 분리한다. 정확한 구간 임계값은 과거 데이터를 backfill해 분포를 본 뒤 확정하며 임의의 절대 금액만으로 강도를 정하지 않는다.
+
+반대 증거:
+
+- 10b5-1 예정 거래 비중이 높음
+- 같은 기간 매수 코드 `P`가 존재
+- 같은 공시에서 옵션 행사 `M` 뒤 매도 `S`가 이어짐
+- 과거 본인·회사 분포에서 매도 규모가 이례적이지 않음
+- 주가가 52주 고점에서 멀거나 상승 과열 맥락이 약함
+- 고유 매도자가 한 명뿐이고 군집 매도가 아님
+
+### Application Service DTO 예시
+
+```yaml
+id: semiconductor-insider-selling
+headline: 내부자는 탈출 중인가?
+state: watch
+summary: 고점 부근에서 적격 매도가 늘었지만 대부분 예정 거래입니다.
+window: 30d
+eligibleSaleCount: 3
+sellerCount: 1
+saleValueUsd: "18240000.00"
+plannedSaleShare: "1.00"
+insiderPurchaseCount: 0
+distanceFrom52WeekHigh: "-4.8"
+evidence:
+  - label: Form 4 매도 증가
+    direction: bearish
+counterEvidence:
+  - label: 10b5-1 예정 거래
+    direction: mitigating
+observedAt: 2026-06-23T18:00:00-04:00
+freshness: fresh
+sourceLabel: SEC Form 4
+disclaimer: 공개된 행동 단서이며 매매 신호가 아닙니다.
+```
+
+숫자는 DTO 구조 설명용이며 실제 현재 집계가 아니다. UI 예시는 [@design의 내부자 매도 레이더](../../design.md#내부자-매도-레이더)를 따른다.
+
+### 상태와 제외 판정
+
+| 상태 | 판정과 표시 |
+|---|---|
+| `fresh` | 최근 예정 수집이 성공했으며 새 적격 매도가 없으면 `새로운 내부자 매도 없음` 표시 |
+| `delayed` | SEC 제출 또는 nightly index 예상 반영 시간이 지났지만 grace period 안이며 마지막 정상 집계 표시 |
+| `stale` | 연속 수집 누락으로 현재 30일 집계를 신뢰하기 어려워 오래된 기준 시각 강조 |
+| `missing` | 대상 issuer CIK·가격 맥락 또는 비교 가능한 이력이 없어 강도 계산 제외 |
+| `failed` | HTTP·rate limit·XML schema·파싱 오류를 기록하고 마지막 정상 결과가 있으면 함께 표시 |
+| `excluded` | `F`, `A`, `G`, `M` 등 적격 매도가 아닌 거래로 원천은 보존하되 점수에서 제외 이유 표시 |
+
+과거 사건일지는 공시일, 거래일, 당시 가격 위치, 이후 30·90일 결과를 연결한다. 인간지표와 미래 숏 thesis는 같은 사건에 연결하되 사후 결과로 최초 단서의 표현을 덮어쓰지 않는다.
+
 ## 결과
 
-진행 중.
+- 상태: complete
+- 완료: 시장 기준선 6개와 provider 독립 데이터 계약 확정
+- 완료: 미국 반도체 5개사의 내부자 매도 레이더와 SEC Form 4 계약 확정
+- 완료: 실제 `S`, `F`, `G` 샘플과 Gemma advisory review로 예외 검토
+- 완료: 특정 vendor 계약을 Phase 0 Gate에서 제거하고 Phase 3 adapter·Phase 10 공개 권리 Gate로 이동
+- 검증: `node scripts/harness/check-docs.mjs` 통과
+- 다음: Phase 1 PNPM workspace와 Next.js 개발 기반

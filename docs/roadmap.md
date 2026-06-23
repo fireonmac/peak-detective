@@ -6,12 +6,12 @@
 
 | 항목 | 상태 |
 |---|---|
-| 현재 Phase | Phase 0 — 범위와 첫 데이터 소스 확정 |
-| 현재 목표 | 시장 기준선과 고점탐정의 첫 과열 단서 세로 슬라이스 준비 |
-| 활성 계획 | [시장 기준선과 첫 과열 단서 확정](plans/active/phase-0-scope-and-data.md) |
-| 마지막 완료 작업 | [문서·하네스 구조 단순화](plans/completed/2026-06-23-harness-foundation.md) |
+| 현재 Phase | Phase 1 — 개발 기반 구성 |
+| 현재 목표 | PNPM workspace와 Next.js의 재현 가능한 개발 기반 구축 |
+| 활성 계획 | [Phase 1 개발 기반 구성](plans/active/phase-1-foundation.md) |
+| 마지막 완료 작업 | [Phase 0 시장 기준선과 첫 과열 단서 확정](plans/completed/2026-06-23-phase-0-scope-and-data.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | 기준선 source 계약을 확인하면서 첫 시그니처 과열 단서 후보 확정 |
+| 다음 작업 | Phase 0 변경 통합 후 새 worktree에서 Phase 1 workspace 초기화 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -19,11 +19,10 @@
 
 ### Now
 
-- Phase 0: 시장 기준선 계약과 첫 과열 단서·source·해석 모델 확정
+- Phase 1: PNPM workspace와 Next.js 개발 기반
 
 ### Next
 
-- Phase 1: PNPM workspace와 Next.js 개발 기반
 - Phase 2: PostgreSQL, Drizzle, Repository
 - Phase 3: 외부 데이터 → DB → Application Service → RSC 세로 슬라이스
 
@@ -40,7 +39,7 @@
 
 | 마일스톤 | 결과 | 다음 단계 허용 조건 |
 |---|---|---|
-| M0 범위 확정 | 기준선 계약과 첫 시그니처 과열 단서 정의 | 양쪽 이용 조건·샘플 응답과 해석 기준 확보 |
+| M0 범위 확정 | 기준선 계약과 첫 시그니처 과열 단서 정의 | provider 독립 계약·대표 샘플·해석 기준 확보 |
 | M1 개발 기반 | PNPM workspace와 Next.js 실행 | 새 환경에서 build 성공 |
 | M2 데이터 기반 | PostgreSQL, Drizzle, Repository | 실제 DB integration test |
 | M3 세로 슬라이스 | 기준선과 첫 과열 단서의 외부 데이터부터 RSC 카드까지 | 실패·재실행·반응형 검증 |
