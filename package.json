@@ -1,0 +1,23 @@
+{
+  "name": "phase-1-foundation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "pnpm -r run test",
+    "dev": "pnpm -r --parallel run dev",
+    "build": "pnpm -r run build",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r run typecheck",
+    "harness:verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.33.3",
+  "private": "true",
+  "engines": {
+    "node": ">=22.22.3",
+    "pnpm": ">=10.33.3"
+  }
+}
