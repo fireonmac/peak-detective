@@ -5,7 +5,7 @@
  * 지연 제공한 값은 `delayed`, 오래된 마지막 정상값은 `stale`, 수집 실패는
  * `failed`, 아직 관측값이 없으면 `missing`으로 표현한다.
  */
-export type ObservationStatus = "fresh" | "delayed" | "stale" | "failed" | "missing";
+export type IndicatorObservationStatus = "fresh" | "delayed" | "stale" | "failed" | "missing";
 
 /**
  * 고점탐정이 조사할 대상이다.
@@ -58,7 +58,7 @@ export interface IndicatorObservation {
   source: string;
   rawValue: string;
   normalizedScore: string | null;
-  status: ObservationStatus;
+  status: IndicatorObservationStatus;
   sourceMetadata: Record<string, unknown>;
 }
 
@@ -66,23 +66,25 @@ export interface IndicatorObservation {
  * 수집 Job이 새 관측값을 저장할 때 넘기는 입력이다.
  *
  * 같은 provider 응답을 다시 처리해도 중복 행을 만들지 않고 같은 관측값을
- * 갱신해야 하므로, observation 저장은 기본적으로 idempotent upsert로 동작한다.
+ * 갱신해야 하므로, indicator observation 저장은 기본적으로 idempotent upsert로
+ * 동작한다. 이 완충층 덕분에 사용자 화면 요청마다 외부 provider를 반복 호출하지
+ * 않고, 요금·rate limit·provider 장애 영향을 Job 경계에서 통제할 수 있다.
  */
-export interface UpsertObservationInput {
+export interface UpsertIndicatorObservationInput {
   instrument: Omit<Instrument, "id">;
   definition: Omit<IndicatorDefinition, "id">;
   observedAt: Date;
   source: string;
   rawValue: string;
   normalizedScore?: string | null;
-  status: ObservationStatus;
+  status: IndicatorObservationStatus;
   sourceMetadata?: Record<string, unknown>;
 }
 
 /**
  * 카드, 차트, 사건일지가 일정 기간의 단서 흐름을 요청할 때 쓰는 조회 조건이다.
  */
-export interface ObservationRangeQuery {
+export interface IndicatorObservationRangeQuery {
   instrumentSymbol: string;
   definitionKey: string;
   from: Date;
@@ -92,11 +94,16 @@ export interface ObservationRangeQuery {
 /**
  * 제품 로직이 단서 데이터를 저장하고 읽는 통로다.
  *
- * Application Service와 Job은 "어느 DB/ORM을 쓰는가"가 아니라 이 계약만 안다.
- * 구현체는 PostgreSQL/Drizzle일 수 있지만, core 관점에서는 시장 단서 저장소다.
+ * Application Service와 Job은 "어느 DB/ORM을 쓰는가"가 아니라 이 계약만 안다. 이
+ * repository는 사용자에게 직접 노출되는 API가 아니라, 저장된 indicator observation을
+ * 읽고 쓰는 내부 통로다. 화면은 외부 provider 응답이 아니라 이 계약 뒤의 DB 값을
+ * 읽으므로 같은 데이터를 보는 사용자 수가 늘어도 provider 호출이 선형으로 늘지 않는다.
  */
-export interface ObservationRepository {
-  upsertObservation(input: UpsertObservationInput): Promise<IndicatorObservation>;
-  findLatestObservation(instrumentSymbol: string, definitionKey: string): Promise<IndicatorObservation | null>;
-  findObservationsInRange(query: ObservationRangeQuery): Promise<IndicatorObservation[]>;
+export interface IndicatorObservationRepository {
+  upsertIndicatorObservation(input: UpsertIndicatorObservationInput): Promise<IndicatorObservation>;
+  findLatestIndicatorObservation(
+    instrumentSymbol: string,
+    definitionKey: string,
+  ): Promise<IndicatorObservation | null>;
+  findIndicatorObservationsInRange(query: IndicatorObservationRangeQuery): Promise<IndicatorObservation[]>;
 }

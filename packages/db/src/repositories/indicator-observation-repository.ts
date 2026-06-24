@@ -1,8 +1,8 @@
 import type {
   IndicatorObservation,
-  ObservationRangeQuery,
-  ObservationRepository,
-  UpsertObservationInput,
+  IndicatorObservationRangeQuery,
+  IndicatorObservationRepository,
+  UpsertIndicatorObservationInput,
 } from "@peak-detective/core";
 import { and, desc, eq, gte, lte } from "drizzle-orm";
 import type { DbClient } from "../connection.js";
@@ -12,10 +12,16 @@ import {
   marketInstruments,
 } from "../schema.js";
 
-export class DrizzleObservationRepository implements ObservationRepository {
+/**
+ * PostgreSQL/Drizzle 구현체다.
+ *
+ * 외부 provider 호출은 수집 Job에서만 수행하고, 사용자 화면과 application service는
+ * 이 repository를 통해 이미 저장된 indicator observation을 조회한다.
+ */
+export class DrizzleIndicatorObservationRepository implements IndicatorObservationRepository {
   constructor(private readonly db: DbClient) {}
 
-  async upsertObservation(input: UpsertObservationInput): Promise<IndicatorObservation> {
+  async upsertIndicatorObservation(input: UpsertIndicatorObservationInput): Promise<IndicatorObservation> {
     const instrument = await this.upsertInstrument(input);
     const definition = await this.upsertDefinition(input);
 
@@ -50,7 +56,7 @@ export class DrizzleObservationRepository implements ObservationRepository {
     return toCoreObservation(observation);
   }
 
-  async findLatestObservation(instrumentSymbol: string, definitionKey: string) {
+  async findLatestIndicatorObservation(instrumentSymbol: string, definitionKey: string) {
     const [observation] = await this.db
       .select()
       .from(indicatorObservations)
@@ -68,7 +74,7 @@ export class DrizzleObservationRepository implements ObservationRepository {
     return observation ? toCoreObservation(observation.indicator_observations) : null;
   }
 
-  async findObservationsInRange(query: ObservationRangeQuery) {
+  async findIndicatorObservationsInRange(query: IndicatorObservationRangeQuery) {
     const rows = await this.db
       .select()
       .from(indicatorObservations)
@@ -87,7 +93,7 @@ export class DrizzleObservationRepository implements ObservationRepository {
     return rows.map((row) => toCoreObservation(row.indicator_observations));
   }
 
-  private async upsertInstrument(input: UpsertObservationInput) {
+  private async upsertInstrument(input: UpsertIndicatorObservationInput) {
     const [instrument] = await this.db
       .insert(marketInstruments)
       .values({
@@ -109,7 +115,7 @@ export class DrizzleObservationRepository implements ObservationRepository {
     return instrument;
   }
 
-  private async upsertDefinition(input: UpsertObservationInput) {
+  private async upsertDefinition(input: UpsertIndicatorObservationInput) {
     const [definition] = await this.db
       .insert(indicatorDefinitions)
       .values({

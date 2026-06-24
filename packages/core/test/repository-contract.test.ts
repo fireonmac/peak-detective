@@ -1,16 +1,16 @@
 import { expect, test } from "vitest";
-import type { ObservationRepository } from "../src/index.ts";
+import type { IndicatorObservationRepository } from "../src/index.ts";
 
-test("observation repository contract stays framework independent", () => {
+test("indicator observation repository contract stays framework independent", () => {
   const requiredMethods = [
-    "upsertObservation",
-    "findLatestObservation",
-    "findObservationsInRange",
-  ] satisfies Array<keyof ObservationRepository>;
+    "upsertIndicatorObservation",
+    "findLatestIndicatorObservation",
+    "findIndicatorObservationsInRange",
+  ] satisfies Array<keyof IndicatorObservationRepository>;
 
   expect(requiredMethods).toEqual([
-    "upsertObservation",
-    "findLatestObservation",
-    "findObservationsInRange",
+    "upsertIndicatorObservation",
+    "findLatestIndicatorObservation",
+    "findIndicatorObservationsInRange",
   ]);
 });
