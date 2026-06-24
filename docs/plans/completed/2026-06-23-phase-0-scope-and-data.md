@@ -135,7 +135,7 @@ completed: 2026-06-23
 - 설계: SEC 요청 제한과 사용자 화면 응답시간을 분리하고 PostgreSQL 우선 캐시·증분 수집·단계적 캐시 확장 원칙 추가
 - 결정: 첫 시그니처 단서를 미국 반도체 5개사의 내부자 매도 레이더로 확정
 - 검증: NVIDIA 실제 Form 4에서 `S` 매도, `F` 세금 원천징수와 `G` 증여 샘플 확인
-- 리뷰: Gemma advisory review에서 수정 공시 중복, 소유 bucket, 행사 후 매도 맥락 지적을 검토하고 유효 항목 반영
+- 검토: 수정 공시 중복, 소유 bucket, 행사 후 매도 맥락 지적을 검토하고 유효 항목 반영
 - 확인: Twelve Data `demo` key의 `KS11` 호출은 401이며 개인 API key가 필요함
 - 교정: 특정 provider key와 영업 답변을 Phase 0 Gate에서 제외하고 실제 source 확정은 Phase 3, 공개 권리 확인은 Phase 10으로 이동
 - 완료: 초기 기준선 6개와 첫 구현 대상으로 KOSPI Composite 확정
@@ -374,7 +374,7 @@ disclaimer: 공개된 행동 단서이며 매매 신호가 아닙니다.
 - 상태: complete
 - 완료: 시장 기준선 6개와 provider 독립 데이터 계약 확정
 - 완료: 미국 반도체 5개사의 내부자 매도 레이더와 SEC Form 4 계약 확정
-- 완료: 실제 `S`, `F`, `G` 샘플과 Gemma advisory review로 예외 검토
+- 완료: 실제 `S`, `F`, `G` 샘플로 예외 검토
 - 완료: 특정 vendor 계약을 Phase 0 Gate에서 제거하고 Phase 3 adapter·Phase 10 공개 권리 Gate로 이동
 - 검증: `node scripts/harness/check-docs.mjs` 통과
 - 다음: Phase 1 PNPM workspace와 Next.js 개발 기반

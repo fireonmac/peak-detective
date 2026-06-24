@@ -6,6 +6,12 @@
 
 - [Using Codex with your ChatGPT plan](https://help.openai.com/en/articles/11369540-codex-and-chatgpt-plan-usage-limits)
 - [Codex rate card](https://help.openai.com/en/articles/20001106-codex-rate-card)
+- [Codex app features](https://developers.openai.com/codex/app/features)
+- [Codex skills](https://developers.openai.com/codex/skills)
+- [Codex automations](https://developers.openai.com/codex/app/automations)
+- [Codex non-interactive mode](https://developers.openai.com/codex/noninteractive)
+- [Codex SDK](https://developers.openai.com/codex/sdk)
+- [Codex GitHub Action](https://developers.openai.com/codex/github-action)
 - [OpenAI Prompt Caching](https://platform.openai.com/docs/guides/prompt-caching)
 - [OpenAI Agents SDK Sessions](https://openai.github.io/openai-agents-python/sessions/)
 
@@ -16,27 +22,15 @@
 - [Agent permissions](https://antigravity.google/docs/permissions?hl=en)
 - [Antigravity SDK](https://antigravity.google/docs/sdk-overview)
 
-## OpenCode
-
-- [Rules and AGENTS.md](https://opencode.ai/docs/rules/)
-- [Agents and permissions](https://opencode.ai/docs/agents/)
-- [Agent Skills](https://opencode.ai/docs/skills)
-- [Commands](https://opencode.ai/docs/commands/)
-- [Providers and Ollama](https://opencode.ai/docs/providers)
-- [CLI and non-interactive run](https://opencode.ai/docs/cli/)
-- [Server](https://opencode.ai/docs/server/)
-- [TypeScript SDK](https://opencode.ai/docs/sdk/)
-- [GitHub integration](https://opencode.ai/docs/github/)
-
-## 로컬 모델
-
-- [Gemma releases](https://ai.google.dev/gemma/docs/releases)
-
-## 보류 도구
+## Hermes
 
 - [Hermes Agent](https://hermes-agent.nousresearch.com/docs/)
 - [Hermes Skills](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills)
+- [Hermes providers](https://hermes-agent.nousresearch.com/docs/integrations/providers)
 - [Hermes Context Compression](https://hermes-agent.nousresearch.com/docs/developer-guide/context-compression-and-caching/)
+
+## 보류 도구
+
 - [OpenHands Software Agent SDK](https://docs.openhands.dev/sdk/index)
 - [OpenHands architecture](https://docs.openhands.dev/sdk/arch/overview)
 - [LangGraph memory](https://docs.langchain.com/oss/python/langgraph/memory)

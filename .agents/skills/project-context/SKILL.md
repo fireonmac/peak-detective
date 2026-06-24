@@ -11,15 +11,15 @@ Use before planning, implementing, reviewing, or changing project documentation.
 
 ## Routing
 
-- Product scope, users, metrics, community, monetization → `docs/product.md`
-- UI, interaction, chart, accessibility, responsive, data states → `docs/design.md`
-- Database, jobs, API, cache, security, code boundaries → `docs/architecture.md`
-- Product technology change or deferred technology → `docs/decisions.md`
-- Current phase, next task, milestone or expansion Gate → `docs/roadmap.md`
-- Agent workflow, context, permissions, verification architecture → `docs/harness.md`
-- Work protocol, completion claim and verification selection → `docs/playbook.md`
-- Current detailed work → the plan linked by `docs/roadmap.md`
-- Harness tool or model role change → `docs/harness-decisions.md`
+- Product scope, users, metrics, community, monetization -> `docs/product.md`
+- UI, interaction, chart, accessibility, responsive, data states -> `docs/design.md`
+- Database, jobs, API, cache, security, code boundaries -> `docs/architecture.md`
+- Product technology change or deferred technology -> `docs/decisions.md`
+- Current phase, next task, milestone or expansion Gate -> `docs/roadmap.md`
+- Agent workflow, context, permissions, verification architecture -> `docs/harness.md`
+- Work protocol, completion claim and verification selection -> `docs/playbook.md`
+- Current detailed work -> the plan linked by `docs/roadmap.md`
+- Harness tool or model role change -> `docs/harness-decisions.md`
 
 ## Procedure
 

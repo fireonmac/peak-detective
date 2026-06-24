@@ -82,6 +82,7 @@ const stalePatterns = [
   [/docs\/implementation\.md/g, "legacy implementation path"],
   [/harness\/(README|playbook|decisions|references)\.md/g, "legacy harness documentation path"],
   [/context-map\.yaml/g, "removed context-map reference"],
+  [/\.opencode\/skills\/project-context/g, "removed OpenCode-specific context skill path"],
 ];
 
 for (const file of activeFiles) {
@@ -106,9 +107,9 @@ if (!activePlanMatch) {
   }
 }
 
-const contextSkillPath = ".opencode/skills/project-context/SKILL.md";
+const contextSkillPath = ".agents/skills/project-context/SKILL.md";
 if (!existsSync(resolve(root, contextSkillPath))) {
-  fail(`${contextSkillPath}: missing OpenCode context routing adapter`);
+  fail(`${contextSkillPath}: missing project context routing skill`);
 } else {
   const skill = text(contextSkillPath);
   for (const target of roles.values()) {
