@@ -10,8 +10,8 @@
 | 현재 목표 | PNPM workspace와 Next.js의 재현 가능한 개발 기반 구축 |
 | 활성 계획 | [Phase 1 개발 기반 구성](plans/active/phase-1-foundation.md) |
 | 마지막 완료 작업 | [Phase 0 시장 기준선과 첫 과열 단서 확정](plans/completed/2026-06-23-phase-0-scope-and-data.md) |
-| 차단 사항 | 없음 |
-| 다음 작업 | `task/phase-1-foundation` worktree에서 workspace·Next.js 최소 기반 구성 |
+| 차단 사항 | Phase 1 변경의 커밋·Draft PR·원격 CI·Final Review·merge 대기 |
+| 다음 작업 | 검증된 Phase 1 변경을 PR로 통합한 뒤 Phase 2 실행 계획 생성 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 

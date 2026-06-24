@@ -9,7 +9,7 @@
 | H-001 | 하네스 정본은 저장소에 둔다 | 채택 | 재검토하지 않음 |
 | H-002 | Codex GPT-5.5를 설계·최종 리뷰에 사용 | 채택 | 품질·비용 실측이 다른 모델에 열세 |
 | H-003 | Antigravity를 주 구현 실행기로 사용 | 채택 | 자동화·모델 제어·안정성 병목 |
-| H-004 | OpenCode를 programmable runner로 사용 | 계획 | H1 진입 후 실제 구성 |
+| H-004 | OpenCode를 programmable runner로 사용 | 채택 | local review 운영 비용이나 신뢰성이 효용보다 클 때 |
 | H-005 | Gemma 4 26B는 advisory only | 채택 | 저장소 eval에서 편집 신뢰성 입증 |
 | H-006 | deterministic Gate가 모델 리뷰보다 우선 | 채택 | 재검토하지 않음 |
 | H-007 | 컨텍스트는 역할별로 선택 로드 | 채택 | 문서 규모가 별도 검색 index를 요구 |
@@ -43,6 +43,7 @@
 - 결정: OpenCode를 두 번째 구현자가 아니라 하네스 command, 로컬 모델, batch, 향후 GitHub 자동화 실행기로 사용한다.
 - 이유: `AGENTS.md`, on-demand skills, 세밀한 권한, Ollama, headless run, TypeScript SDK가 저장소 하네스와 잘 맞는다.
 - 초기 범위: 문서 검사, 실패 요약, local review, task artifact 처리.
+- 현재 구현: `advisory-review` skill과 `pnpm harness:review`가 deterministic Gate 이후 로컬 Gemma review를 실행한다.
 - 재검토: Antigravity보다 구현 자동화 성능이 명확히 우수하면 주 실행기 역할을 비교한다.
 
 ## H-005 — Gemma는 advisory only

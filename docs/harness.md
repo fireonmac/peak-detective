@@ -154,6 +154,13 @@ verification:
 node scripts/harness/check-docs.mjs
 ```
 
+H1 프로젝트 Gate와 advisory review는 다음 명령으로 실행합니다. `harness:review`는 내부에서 `harness:verify`를 먼저 실행하며, reviewer의 의견은 완료 승인을 대체하지 않습니다.
+
+```bash
+pnpm harness:verify
+pnpm harness:review
+```
+
 ## 측정
 
 - 새 세션의 현재 작업 파악 시간
