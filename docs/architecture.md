@@ -1,6 +1,6 @@
 # @architecture — 시스템 기준
 
-이 문서는 고점탐정의 **승인된 목표 구조, 코드 경계, 데이터 흐름, 저장 모델, 품질·운영 기준**의 정본입니다. 아직 실행 가능한 코드가 없으므로 아래 내용은 현재 구현 설명이 아니라 초기 구현 기준선입니다.
+이 문서는 고점탐정의 **승인된 목표 구조, 코드 경계, 데이터 흐름, 저장 모델, 품질·운영 기준**의 정본입니다. 실제 구현이 시작된 항목의 세부 버전·명령·타입 이름은 코드와 설정 파일을 정본으로 삼고, 이 문서는 경계와 의도를 설명합니다.
 
 - 제품 요구는 [@product](product.md)
 - 화면과 상태 표현은 [@design](design.md)
@@ -77,6 +77,7 @@ contracts ─┘
 
 - `core`는 React, Next.js, Drizzle에 의존하지 않는다.
 - `db`가 `core`의 Repository interface를 구현한다.
+- 초기 지표 관측 저장소 계약은 `IndicatorObservationRepository`다. 이 이름은 provider 응답 전체나 최종 점수가 아니라, 저장된 `indicator_observations` 레코드를 읽고 쓰는 통로임을 드러낸다.
 - `web`과 `jobs`가 Application Service를 사용한다.
 - `contracts`는 외부 경계 DTO와 런타임 검증만 담당한다.
 - 디자인 토큰은 공유할 수 있지만 플랫폼 UI 전체는 공유하지 않는다.
@@ -220,6 +221,8 @@ Job 종류:
 ### 외부 소스 수집과 조회 경계
 
 사용자 요청에서 SEC EDGAR나 시장 데이터 provider를 직접 호출하지 않는다. 외부 소스의 요청 제한과 화면 응답시간은 서로 다른 문제로 취급한다. 예를 들어 SEC EDGAR의 현재 Fair Access 기준인 초당 최대 10회 요청은 수집 Job이 지켜야 할 upstream 정책이지, 사용자 화면의 응답시간 계약이 아니다.
+
+사용자 화면은 수집 Job이 저장한 지표 관측값을 DB에서 조회한다. 이 완충층은 같은 화면을 여러 사용자가 보더라도 외부 provider 호출이 선형으로 늘지 않게 하며, 요금·쿼터·rate limit·provider 장애를 Job 경계에서 통제하게 한다.
 
 ```mermaid
 flowchart LR
