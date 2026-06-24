@@ -16,6 +16,7 @@
 | 패키지 관리 | PNPM Workspaces |
 | 데이터베이스 | PostgreSQL |
 | ORM | Drizzle ORM |
+| 테스트 러너 | Vitest |
 | 초기 런타임 | Next.js 단일 런타임 |
 | 읽기 | RSC → Application Service → Repository → DB |
 | 웹 변경 작업 | Server Actions → Application Service |
@@ -290,6 +291,8 @@ flowchart LR
 - 커뮤니티 도입 시 신고, 제재, 감사 로그를 추가한다.
 
 ## 테스트 기준
+
+단위, 통합, 패키지 테스트는 Vitest로 실행한다. Repository integration은 테스트 러너와 무관하게 실제 PostgreSQL을 사용하며 SQLite나 in-memory 대역으로 대체하지 않는다.
 
 | 계층 | 핵심 검증 |
 |---|---|

@@ -19,6 +19,14 @@ function text(path) {
   return readFileSync(resolve(root, path), "utf8");
 }
 
+function json(path) {
+  return JSON.parse(text(path));
+}
+
+function hasPackage(pkg, name) {
+  return Boolean(pkg.dependencies?.[name] || pkg.devDependencies?.[name]);
+}
+
 const markdownFiles = ["README.md", "AGENTS.md", ...walk(resolve(root, "docs"))
   .filter((path) => path.endsWith(".md"))
   .map((path) => relative(root, path))];
@@ -136,6 +144,52 @@ for (const snippet of requiredPrTemplateSnippets) {
   if (!prTemplate.includes(snippet)) {
     fail(`.github/pull_request_template.md: missing merge ownership snippet: ${snippet}`);
   }
+}
+
+const architecture = text("docs/architecture.md");
+const conventions = text("docs/conventions.md");
+const rootPackage = json("package.json");
+const webPackage = json("apps/web/package.json");
+const corePackage = json("packages/core/package.json");
+const dbPackage = json("packages/db/package.json");
+const coreIndex = text("packages/core/src/index.ts");
+
+const requiredArchitectureSnippets = [
+  [rootPackage.packageManager?.startsWith("pnpm@"), "| 패키지 관리 | PNPM Workspaces |", "PNPM workspace package manager"],
+  [hasPackage(webPackage, "next"), "| 웹 | Next.js App Router, React, TypeScript |", "Next.js web stack"],
+  [hasPackage(dbPackage, "pg"), "| 데이터베이스 | PostgreSQL |", "PostgreSQL dependency"],
+  [hasPackage(dbPackage, "drizzle-orm"), "| ORM | Drizzle ORM |", "Drizzle dependency"],
+  [
+    hasPackage(rootPackage, "vitest") ||
+      [webPackage, corePackage, dbPackage].some((pkg) => pkg.scripts?.test?.includes("vitest")),
+    "| 테스트 러너 | Vitest |",
+    "Vitest test runner",
+  ],
+  [
+    coreIndex.includes("IndicatorObservationRepository"),
+    "초기 지표 관측 저장소 계약은 `IndicatorObservationRepository`다.",
+    "IndicatorObservationRepository boundary",
+  ],
+];
+
+for (const [condition, snippet, label] of requiredArchitectureSnippets) {
+  if (condition && !architecture.includes(snippet)) {
+    fail(`docs/architecture.md: missing technology/boundary sync for ${label}`);
+  }
+}
+
+for (const [path, pkg] of [
+  ["apps/web/package.json", webPackage],
+  ["packages/core/package.json", corePackage],
+  ["packages/db/package.json", dbPackage],
+]) {
+  if (pkg.scripts?.test && !pkg.scripts.test.includes("vitest")) {
+    fail(`${path}: package test script must use Vitest`);
+  }
+}
+
+if (hasPackage(rootPackage, "vitest") && !conventions.includes("테스트 러너는 Vitest를 기본값으로 사용한다")) {
+  fail("docs/conventions.md: missing Vitest test runner convention");
 }
 
 if (errors.length > 0) {

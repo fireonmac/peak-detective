@@ -17,6 +17,7 @@
 | H-009 | Hermes·OpenHands·LangGraph 도입 보류 | 보류 | 현재 도구로 해결 못 하는 운영 요구 발생 |
 | H-010 | ChatGPT Pro는 사용량 병목 후 결정 | 보류 | 반복적인 한도 소진과 추가 credit 발생 |
 | H-011 | 최종 PR merge는 사용자 소유 | 채택 | 사용자가 특정 자동 merge 정책을 새로 승인 |
+| H-012 | 코드·설정과 역할 문서의 싱크를 구조 검사로 승격 | 채택 | 문서 규모가 별도 schema나 generated index를 요구 |
 
 ## H-001 — 저장소 기반 portable harness
 
@@ -106,6 +107,18 @@
 - 재검토 트리거: 사용자가 branch protection, required review, auto-merge 조건을 별도 정책으로 정의하고 특정 자동 merge 범위를 승인할 때.
 - 검증 방법: PR 템플릿과 문서 하네스가 merge owner 체크를 요구한다.
 - 영향받는 adapter: Codex Desktop GitHub 흐름, `gh` CLI fallback, GitHub connector PR workflow.
+
+## H-012 — 코드·설정과 역할 문서의 싱크 검사
+
+- 날짜: 2026-06-24
+- 상태: 채택
+- 맥락: Vitest를 package와 test script에 추가했지만 `@architecture` 기술 기준선에 즉시 반영하지 못했다. 기존 문서 하네스는 링크, alias, stale path, active plan처럼 구조적 존재만 검사했기 때문에 코드·설정과 문서 의미의 불일치를 잡지 못했다.
+- 결정: 핵심 dependency, package script, public contract 이름처럼 코드·설정에서 드러나는 정본 사실은 대응하는 역할 문서와 구조적으로 동기화한다. 반복 위반이 발생한 항목은 `scripts/harness/check-docs.mjs`의 실패 조건으로 승격한다.
+- 이유: 하네스가 대화 기억이나 수동 주의력에 의존하면 문서가 빠르게 레거시 설명서가 된다. 코드에서 확인 가능한 사실은 deterministic Gate가 잡아야 한다.
+- 포기한 것: 모든 의미 싱크를 사람 리뷰나 PR 본문 체크박스에만 맡기는 방식.
+- 재검토 트리거: 문서와 코드 매핑이 늘어나 수동 JavaScript rule보다 schema, generated inventory, 또는 별도 docs sync index가 더 안전해질 때.
+- 검증 방법: `node scripts/harness/check-docs.mjs`가 package manager, web stack, DB/ORM, 테스트 러너, 초기 repository contract 이름의 architecture sync를 검사한다.
+- 영향받는 adapter: 문서 하네스, PR 검증, Codex Desktop 작업 루프.
 
 ## 새 결정 템플릿
 
