@@ -35,6 +35,8 @@
 ## Safety
 
 - 브랜치, worktree, PR, merge 세부 규칙은 [@playbook](docs/playbook.md#격리와-통합)과 [@conventions](docs/conventions.md#merge-규칙)를 따른다.
+- 기능·수정 작업은 브랜치와 PR을 기본 통합 경계로 사용한다.
+- 별도 Git worktree는 병렬 작업, 장기 작업, main checkout을 유지해야 하는 경우에만 선택한다.
 - 최종 merge 실행은 사용자 소유다. 사용자의 해당 PR 명시 지시 없이는 merge하지 않는다.
 - 저장소 밖 파일 접근, 파괴적 명령, push, PR 생성, merge, 배포, production migration은 명시적 승인을 요구한다.
 - 로컬 LLM은 하네스나 리뷰 Gate에 사용하지 않는다.
