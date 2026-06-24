@@ -15,6 +15,9 @@
 
 ## PR 규칙
 
+- 작업 브랜치는 접두어보다 결과 중심 slug를 우선한다. 예: `phase-2-db-foundation`, `drizzle-repository`, `fix-doc-routes`.
+- PR은 Medium·Large 작업의 기본 통합 단위다. worktree 사용 여부와 무관하게 PR 본문에 범위, 검증, 남은 위험을 남긴다.
+- worktree는 PR 필수 조건이 아니다. 병렬 작업, 장기 작업, main checkout 보존이 필요할 때만 사용한다.
 - PR 제목과 본문은 저장소의 `pull_request_template.md` 언어를 따른다.
 - 이 저장소에서는 기본적으로 한국어를 사용한다.
 - 제목에는 도구 접두어를 붙이지 않는다.

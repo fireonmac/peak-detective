@@ -13,7 +13,7 @@
 | H-005 | 로컬 LLM 리뷰를 사용하지 않음 | 채택 | 비용·한도·보안 요구가 바뀌어도 별도 결정 필요 |
 | H-006 | deterministic Gate가 모델 리뷰보다 우선 | 채택 | 재검토하지 않음 |
 | H-007 | 컨텍스트는 역할별로 선택 로드 | 채택 | 문서 규모가 별도 검색 index를 요구 |
-| H-008 | Medium·Large/병렬 작업은 worktree, 구현 통합은 PR 사용 | 채택 | 격리·리뷰 비용이 효용보다 반복적으로 클 때 |
+| H-008 | 브랜치와 PR을 기본 통합 경계로 사용 | 채택 | 병렬 작업 충돌이나 격리 요구가 반복적으로 커질 때 |
 | H-009 | Hermes·OpenHands·LangGraph 도입 보류 | 보류 | 현재 도구로 해결 못 하는 운영 요구 발생 |
 | H-010 | ChatGPT Pro는 사용량 병목 후 결정 | 보류 | 반복적인 한도 소진과 추가 credit 발생 |
 
@@ -72,13 +72,14 @@
 - 도구: skill progressive disclosure, `rg`, heading range. 역할 라우팅은 `docs/README.md`만 정본으로 두고 `project-context`는 그 표를 읽는 adapter로 유지한다.
 - 캐시: prompt cache와 대화 압축은 보조 수단이며 불필요한 컨텍스트를 정당화하지 않는다.
 
-## H-008 — 격리와 최소 권한
+## H-008 — 브랜치와 PR 중심 통합
 
-- 결정: Medium·Large 구현과 병렬 에이전트 작업은 task별 worktree에서 실행하고 PR을 리뷰·CI·검증 evidence의 통합 경계로 사용한다.
-- 예외: Small 문서 수정처럼 충돌과 격리 위험이 낮은 순차 작업은 현재 checkout에서 수행할 수 있다.
+- 결정: 모든 기능·수정 작업은 브랜치를 기본 작업 단위로 삼고, PR을 리뷰·CI·검증 evidence의 통합 경계로 사용한다.
+- 기본: 현재 checkout에서 결과 중심의 짧은 slug 브랜치를 만들고 작업한다.
+- worktree: 병렬 작업, 장기 작업, main checkout 유지가 필요한 경우에만 선택한다.
 - 기준: 필요한 파일·명령만 허용하고 외부 경로, 파괴적 명령, production 변경은 막는다. push, PR 생성·merge와 원격 정리는 명시적 승인 대상으로 둔다.
-- 종료: PR merge 후 task worktree와 branch를 제거한다.
-- 이유: 병렬 작업 충돌과 범위 이탈을 줄이고, worktree의 격리 결과를 PR의 diff·Gate·리뷰 기록으로 연결한다.
+- 종료: PR merge 후 작업 브랜치와 선택적으로 만든 worktree를 제거한다.
+- 이유: PR 중심으로 diff·Gate·리뷰 기록을 모으면서, worktree가 불필요하게 작업 흐름을 복잡하게 만들지 않도록 한다.
 
 ## H-009 — 추가 framework 보류
 

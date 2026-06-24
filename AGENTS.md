@@ -28,9 +28,10 @@
 
 ## Safety
 
-- Medium·Large 구현이나 병렬 에이전트 작업은 task branch의 별도 Git worktree에서 수행한다.
-- Small 문서 수정처럼 충돌·격리 위험이 낮은 순차 작업은 현재 checkout에서 수행할 수 있다.
-- Medium·Large 구현은 검증·커밋 후 PR을 리뷰와 CI evidence 경계로 사용하고, merge 뒤 worktree를 제거한다.
+- 기능·수정 작업은 결과 중심의 짧은 브랜치 이름에서 수행하고 PR을 통합 경계로 사용한다.
+- 별도 Git worktree는 병렬 작업, 장기 작업, main checkout을 유지해야 하는 경우에만 선택한다.
+- Small 문서 수정처럼 충돌·격리 위험이 낮은 순차 작업은 현재 checkout에서 브랜치를 만든 뒤 수행할 수 있다.
+- Medium·Large 구현은 검증·커밋 후 PR을 리뷰와 CI evidence 경계로 사용하고, merge 뒤 임시 브랜치와 선택적으로 만든 worktree를 제거한다.
 - 저장소 밖 파일 접근, 파괴적 명령, push, 배포, production migration은 명시적 승인을 요구한다.
 - 로컬 LLM은 하네스나 리뷰 Gate에 사용하지 않는다.
 - 비밀 값, 원본 금융 데이터 응답의 민감 정보, 사용자 정보는 대화 메모리에 저장하지 않는다.
