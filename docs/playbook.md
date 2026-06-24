@@ -25,8 +25,8 @@
 |---|---|
 | Intake | 요청을 작업 종류와 크기로 분류한다. |
 | Route | 문서 지도와 project-context skill로 필요한 정본 문서만 고른다. |
-| Impact | 코드, 설정, 문서, 실행 계획, 결정 기록, CI, 보안·데이터 경계 영향을 확인한다. |
-| Plan | Medium·Large 또는 기술 스택·package·public contract·schema·하네스 변경이면 active plan을 만들거나 갱신한다. |
+| Impact | 코드, 설정, 문서, 실행 계획, 결정 기록, CI, 보안·데이터 경계 영향을 확인한다. 새 패키지를 만들면 이름이 책임을 설명하는지 확인한다. 예: `contracts`보다 `market-baselines`. 자세한 기준은 `@architecture`를 따른다. |
+| Plan | Medium·Large 또는 기술 스택·package·public contract·schema·하네스 변경이면 active plan을 만들거나 갱신한다. 패키지 경계를 새로 정했다면 이유를 한 줄 남긴다. |
 | Execute | 허용 범위 안에서 수정하고, 코드와 역할 문서를 함께 동기화한다. |
 | Verify | 변경 종류에 맞는 deterministic gate를 실행한다. |
 | Record | 실행 계획, 역할 문서, 결정 기록, PR 본문에 실제 결과와 생략 이유를 남긴다. |

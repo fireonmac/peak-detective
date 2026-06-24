@@ -83,6 +83,12 @@ market-baselines ─┘
 - `market-baselines`는 시장 기준선 provider 응답을 provider 독립 DTO와 실패 상태로 정규화한다.
 - 디자인 토큰은 공유할 수 있지만 플랫폼 UI 전체는 공유하지 않는다.
 
+### 패키지 경계 선택 원칙
+
+새 패키지 이름은 파일 종류가 아니라 책임을 말해야 한다. `contracts`, `types`, `utils`처럼 “무엇에 쓰는지”가 빠진 이름은 피한다.
+
+예를 들어 시장 기준선 provider 교체 계약은 `contracts` 패키지가 아니라 `market-baselines` 패키지 안에 둔다. 반대로 여러 기능이 함께 쓰는 공개 API 버전 계약이 생기면 그때 독립 `contracts` 패키지를 검토한다.
+
 ## 웹 경계
 
 ### Server Components

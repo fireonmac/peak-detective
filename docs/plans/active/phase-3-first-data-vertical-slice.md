@@ -74,6 +74,7 @@ pnpm harness:verify
 - 검증: `pnpm install --lockfile-only --offline` 통과, `pnpm --filter @peak-detective/market-baselines typecheck` 통과, `pnpm --filter @peak-detective/market-baselines test` 통과
 - 다음: `packages/jobs`에 `ingest-market-baselines` 실행기를 만들고 adapter DTO를 `IndicatorObservationRepository` upsert 입력으로 연결한다.
 - 명확화: provider contract는 독립 `contracts` 패키지가 아니라 `market-baselines` 경계 안에 둔다. 계약은 artifact가 아니라 시장 기준선 provider 교체 경계의 일부다.
+- 후속 문서화: 새 package나 public contract 작업은 artifact 종류가 아니라 소유 기능·외부 경계 기준으로 배치하도록 `@architecture`와 `@playbook`에 기준을 추가한다.
 
 ## 결과
 
