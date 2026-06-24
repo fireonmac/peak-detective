@@ -4,6 +4,7 @@ set -euo pipefail
 
 TARGET_BRANCH=${1:-main}
 ADVISORY_MODEL=${ADVISORY_MODEL:-gemma4:26b-mlx}
+MAX_UNTRACKED_BYTES=${MAX_UNTRACKED_BYTES:-262144}
 
 if ! git rev-parse --verify --quiet "${TARGET_BRANCH}^{commit}" >/dev/null; then
   echo "Target branch '${TARGET_BRANCH}' does not resolve to a commit." >&2
@@ -19,14 +20,28 @@ echo "Running deterministic verification before advisory review..."
 pnpm harness:verify
 
 MERGE_BASE=$(git merge-base "$TARGET_BRANCH" HEAD)
-DIFF_STAT=$(git diff --stat "$MERGE_BASE" -- .)
+DIFF_STAT=$(git diff --stat "$MERGE_BASE" -- . \
+  ':(exclude)pnpm-lock.yaml' \
+  ':(exclude)**/*.ico')
 DIFF_OUTPUT=$(git diff "$MERGE_BASE" -- . \
   ':(exclude)pnpm-lock.yaml' \
   ':(exclude)**/*.ico')
 
 while IFS= read -r -d '' FILE; do
+  case "$FILE" in
+    pnpm-lock.yaml|*.ico)
+      continue
+      ;;
+  esac
+
+  FILE_SIZE=$(wc -c < "$FILE")
+  if [ "$FILE_SIZE" -gt "$MAX_UNTRACKED_BYTES" ]; then
+    echo "Skipping untracked file over ${MAX_UNTRACKED_BYTES} bytes: $FILE" >&2
+    continue
+  fi
+
   set +e
-  FILE_DIFF=$(git diff --no-index --binary -- /dev/null "$FILE")
+  FILE_DIFF=$(git diff --no-index -- /dev/null "$FILE")
   DIFF_STATUS=$?
   set -e
 

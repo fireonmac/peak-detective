@@ -81,6 +81,15 @@ pnpm harness:review
 - advisory: 첫 리뷰의 유효 지적이었던 빈 test Gate를 실제 Node test로 수정; 최종 리뷰에서 추가 위험 없음
 - 다음: 변경 커밋, Draft PR 생성, GitHub CI와 Final Review 통과 후 merge 및 Phase 2 전환
 
+### 2026-06-24 리뷰 반영
+
+- 완료: advisory review가 지적한 `--binary` 사용을 제거하고, lockfile·ico는 통계와 입력 양쪽에서 제외하도록 정리
+- 완료: untracked 파일은 크기 상한을 두어 대용량 데이터가 리뷰 입력을 망치지 않도록 방어
+- 완료: `apps/web` 테스트 스크립트를 `node --test`로 단순화하고, tsconfig는 `typescript`의 JSONC 파서로 검증하도록 강화
+- 완료: 시작 페이지를 한국어 제품 소개 문구로 바꾸어 metadata와 본문 언어를 일치시킴
+- 검증: `bash -n scripts/advisory-review.sh`, `git diff --check`, `pnpm harness:verify` 통과
+- 메모: 새 advisory review는 검토 중이며, deterministic Gate는 다시 통과했다.
+
 ## 결과
 
 구현과 로컬 검증은 완료했다. 저장소 정책상 커밋·Draft PR·원격 CI·Final Review·merge가 남아 있어 계획은 통합 완료 전까지 active로 유지한다.
