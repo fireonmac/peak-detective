@@ -133,6 +133,7 @@ if (!existsSync(resolve(root, contextSkillPath))) {
 }
 
 const prTemplate = text(".github/pull_request_template.md");
+const agentsGuide = text("AGENTS.md");
 const requiredPrTemplateSnippets = [
   "## Merge 소유권",
   "`docs/conventions.md`의 Merge 규칙을 확인함",
@@ -143,6 +144,21 @@ const requiredPrTemplateSnippets = [
 for (const snippet of requiredPrTemplateSnippets) {
   if (!prTemplate.includes(snippet)) {
     fail(`.github/pull_request_template.md: missing merge ownership snippet: ${snippet}`);
+  }
+}
+
+const requiredAgentsSnippets = [
+  "## Automatic Trigger Rules",
+  "사용자는 스킬 이름이나 하네스 절차 이름을 기억할 필요가 없다.",
+  "dependency, package script, 테스트 러너",
+  "public contract, repository interface, schema, migration, package export 이름",
+  "`@architecture`, `@conventions`, `@playbook`",
+  "merge-ready 상태에서 멈춘다.",
+];
+
+for (const snippet of requiredAgentsSnippets) {
+  if (!agentsGuide.includes(snippet)) {
+    fail(`AGENTS.md: missing automatic trigger rule snippet: ${snippet}`);
   }
 }
 
