@@ -6,7 +6,11 @@ settings:
 
 importers:
 
-  .: {}
+  .:
+    devDependencies:
+      opencode-ai:
+        specifier: 1.17.9
+        version: 1.17.9
 
   apps/web:
     dependencies:
@@ -1634,6 +1638,75 @@ packages:
   object.values@1.2.1:
     resolution: {integrity: sha512-gXah6aZrcUxjWg2zR2MwouP2eHlCBzdV4pygudehaKXSGW4v2AsRQUK+lwwXhii6KFZcunEnmSUoYp5CXibxtA==}
     engines: {node: '>= 0.4'}
+
+  opencode-ai@1.17.9:
+    resolution: {integrity: sha512-Q2J6iFI4+dg1fZrHpq6FkxbNtlUD2A/u2+Y+tOcG5ROCHc3B3vlZkS32glqmVdIL6dkCYARuEhs/yWZIiD+04w==}
+    cpu: [arm64, x64]
+    os: [darwin, linux, win32]
+    hasBin: true
+
+  opencode-darwin-arm64@1.17.9:
+    resolution: {integrity: sha512-ICGSslfk6C4LQfaeAwpOsvZxHOqdiGXAXtC6XBimibVrs4P/ge8lO6Iwc+XmX28t4IFRPuVOLy42r+P5xCfVWA==}
+    cpu: [arm64]
+    os: [darwin]
+
+  opencode-darwin-x64-baseline@1.17.9:
+    resolution: {integrity: sha512-EhB5NUOoOvkNwSBzY2m+OImcUBHc84EIW4TCRokCVKPCG/KjT8RYov4vwuJ7uzrEELv6g108kRJEgEo8iAn+mQ==}
+    cpu: [x64]
+    os: [darwin]
+
+  opencode-darwin-x64@1.17.9:
+    resolution: {integrity: sha512-15qUEEv9JICCKCU9egwX8j4DjspV26ksI9Okk5yLx9O9HA/qJFdWB/3hfxMaA57fhlxW3z7jxX/JnkMuXCzX4w==}
+    cpu: [x64]
+    os: [darwin]
+
+  opencode-linux-arm64-musl@1.17.9:
+    resolution: {integrity: sha512-2sP723jmLqMVrkVbRhRWy2KR0DA1cyJcVEP5UydLi9Cvs6YecfLgygi7niIMJ3y1ZVR0j5te2jazmtLutf70PA==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  opencode-linux-arm64@1.17.9:
+    resolution: {integrity: sha512-W0KpNuz7l2etV7LNXbl0H99yhe7RmG3uZ/nyL0xGcxiMPFHQJ5a2TNbFz0nRaeqiSfY7VY+hziOMGX3cL48XqA==}
+    cpu: [arm64]
+    os: [linux]
+
+  opencode-linux-x64-baseline-musl@1.17.9:
+    resolution: {integrity: sha512-tuY7Zjue3KQMtITGsQzTvI4TMcPVDXiG2u+9ZiRgG5NgYLCTXacS/ri3M043cNAFY7bYA4lNThTySG+TYhJ1Ww==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  opencode-linux-x64-baseline@1.17.9:
+    resolution: {integrity: sha512-yke2Pi2FRsSRhCIMDEN+RmNICRgXiYBZNbI8hVJTQnETv9CPF6wwrqRALPoysflpo5d/xzURP4kqZvN7PvJdfA==}
+    cpu: [x64]
+    os: [linux]
+
+  opencode-linux-x64-musl@1.17.9:
+    resolution: {integrity: sha512-CqhEDkVlv1yfHJzbYoelrn2SO3RSHfDAUIwaaxlcfoSGTs2dwIUR3wL2Giufyc++J4tS7/s+Bp4jWxVIFmIkUg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  opencode-linux-x64@1.17.9:
+    resolution: {integrity: sha512-RQxL4Ed4XKbfaxO+pqCn3w2JTJwhq+gllYQ/lxmFqJmFHkg0GGINI3UzzPY5kKVLheD9Cu4yXcSgF/UBaxeUBg==}
+    cpu: [x64]
+    os: [linux]
+
+  opencode-windows-arm64@1.17.9:
+    resolution: {integrity: sha512-HlBeSsEyoUp87a9mWIh7du2OAgmtMv/JE+sncRLArTl8KF3Iq50+H6PGZOyBmHXMNsTpL7xunvPV9I5PHdQvRQ==}
+    cpu: [arm64]
+    os: [win32]
+
+  opencode-windows-x64-baseline@1.17.9:
+    resolution: {integrity: sha512-H2vurVlEAl3+fbjBLwgQ9/MiaqatdANmrd+2WXcapBx5FGdbjrqywiMxZrLD0HElDKbGcqcC+D28SbemYNEn8g==}
+    cpu: [x64]
+    os: [win32]
+
+  opencode-windows-x64@1.17.9:
+    resolution: {integrity: sha512-j+RDdFfiG0rstoJD0ZtaGOto+bJqFXns7IxSjls48RuiqvhacElaLHL2C+s2V8Ryy6HbA6HMSGqujbRsURsNEg==}
+    cpu: [x64]
+    os: [win32]
 
   optionator@0.9.4:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
@@ -3657,6 +3730,57 @@ snapshots:
       call-bound: 1.0.4
       define-properties: 1.2.1
       es-object-atoms: 1.1.2
+
+  opencode-ai@1.17.9:
+    optionalDependencies:
+      opencode-darwin-arm64: 1.17.9
+      opencode-darwin-x64: 1.17.9
+      opencode-darwin-x64-baseline: 1.17.9
+      opencode-linux-arm64: 1.17.9
+      opencode-linux-arm64-musl: 1.17.9
+      opencode-linux-x64: 1.17.9
+      opencode-linux-x64-baseline: 1.17.9
+      opencode-linux-x64-baseline-musl: 1.17.9
+      opencode-linux-x64-musl: 1.17.9
+      opencode-windows-arm64: 1.17.9
+      opencode-windows-x64: 1.17.9
+      opencode-windows-x64-baseline: 1.17.9
+
+  opencode-darwin-arm64@1.17.9:
+    optional: true
+
+  opencode-darwin-x64-baseline@1.17.9:
+    optional: true
+
+  opencode-darwin-x64@1.17.9:
+    optional: true
+
+  opencode-linux-arm64-musl@1.17.9:
+    optional: true
+
+  opencode-linux-arm64@1.17.9:
+    optional: true
+
+  opencode-linux-x64-baseline-musl@1.17.9:
+    optional: true
+
+  opencode-linux-x64-baseline@1.17.9:
+    optional: true
+
+  opencode-linux-x64-musl@1.17.9:
+    optional: true
+
+  opencode-linux-x64@1.17.9:
+    optional: true
+
+  opencode-windows-arm64@1.17.9:
+    optional: true
+
+  opencode-windows-x64-baseline@1.17.9:
+    optional: true
+
+  opencode-windows-x64@1.17.9:
+    optional: true
 
   optionator@0.9.4:
     dependencies:

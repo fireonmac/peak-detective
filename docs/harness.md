@@ -154,12 +154,20 @@ verification:
 node scripts/harness/check-docs.mjs
 ```
 
-H1 프로젝트 Gate와 advisory review는 다음 명령으로 실행합니다. `harness:review`는 내부에서 `harness:verify`를 먼저 실행하며, reviewer의 의견은 완료 승인을 대체하지 않습니다.
+H1 프로젝트 Gate와 advisory review는 다음 명령으로 실행합니다. `harness:verify`는 OpenCode 설정·스킬 발견 검사도 포함합니다. `harness:review`는 내부에서 `harness:verify`를 먼저 실행하며, reviewer의 의견은 완료 승인을 대체하지 않습니다.
 
 ```bash
 pnpm harness:verify
 pnpm harness:review
 ```
+
+OpenCode는 workspace에 고정된 버전을 `pnpm exec opencode`로 실행합니다. 프로젝트 adapter는 다음 세 명령을 제공합니다.
+
+- `/task <작업>`: `project-context`를 통해 최소 정본을 선택하고 작업 계약 선언
+- `/verify`: 결정적 Gate 실행과 실패 요약
+- `/review`: Gate 이후 읽기 전용 advisory review
+
+프로젝트별 권한과 Ollama provider는 `opencode.json`, 명령·agent·skill은 `.opencode/`를 구현 정본으로 삼습니다.
 
 ## 측정
 

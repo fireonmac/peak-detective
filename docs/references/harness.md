@@ -30,7 +30,7 @@
 
 ## 로컬 모델
 
-- [Gemma releases](https://ai.google.dev/gemma/docs/releases)
+- [Qwen](https://qwen.ai/home)
 
 ## 보류 도구
 

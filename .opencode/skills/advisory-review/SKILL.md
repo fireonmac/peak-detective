@@ -1,6 +1,6 @@
 ---
 name: advisory-review
-description: Provide an advisory review of changes using the local Gemma LLM model to catch semantic omissions and risks before a final human review.
+description: Provide an advisory review of changes using the local Qwen LLM model to catch semantic omissions and risks before a final human review.
 ---
 
 # Advisory Reviewer Skill
@@ -12,7 +12,7 @@ Use this skill AFTER a successful `pnpm harness:verify` (Deterministic Verifier)
 ## Procedure
 
 1. Run `pnpm harness:review`. The command first runs `pnpm harness:verify` and stops if a deterministic Gate fails.
-2. The command reviews committed, staged, unstaged, and untracked non-ignored changes against `main` with the local `gemma4:26b-mlx` model. Pass another target branch as the first argument when needed.
+2. The command reviews committed, staged, unstaged, and untracked non-ignored changes against `main` with the local `qwen3.6:27b` model. Pass another target branch as the first argument when needed.
    Generated lockfile bodies and binary assets are summarized rather than sent verbatim so the reviewer can focus on semantic changes.
 3. Wait for the model to output its analysis.
 4. If the model points out valid risks, architectural flaws, or semantic omissions, address them.

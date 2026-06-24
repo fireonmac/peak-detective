@@ -32,5 +32,5 @@
 - Small 문서 수정처럼 충돌·격리 위험이 낮은 순차 작업은 현재 checkout에서 수행할 수 있다.
 - Medium·Large 구현은 검증·커밋 후 PR을 리뷰와 CI evidence 경계로 사용하고, merge 뒤 worktree를 제거한다.
 - 저장소 밖 파일 접근, 파괴적 명령, push, 배포, production migration은 명시적 승인을 요구한다.
-- 로컬 Gemma는 초기에는 읽기 전용 advisory reviewer로만 사용한다.
+- 로컬 Qwen는 초기에는 읽기 전용 advisory reviewer로만 사용한다.
 - 비밀 값, 원본 금융 데이터 응답의 민감 정보, 사용자 정보는 대화 메모리에 저장하지 않는다.

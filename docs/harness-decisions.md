@@ -10,7 +10,7 @@
 | H-002 | Codex GPT-5.5를 설계·최종 리뷰에 사용 | 채택 | 품질·비용 실측이 다른 모델에 열세 |
 | H-003 | Antigravity를 주 구현 실행기로 사용 | 채택 | 자동화·모델 제어·안정성 병목 |
 | H-004 | OpenCode를 programmable runner로 사용 | 채택 | local review 운영 비용이나 신뢰성이 효용보다 클 때 |
-| H-005 | Gemma 4 26B는 advisory only | 채택 | 저장소 eval에서 편집 신뢰성 입증 |
+| H-005 | Qwen 3.6 27B는 advisory only | 채택 | 저장소 eval에서 편집 신뢰성 입증 |
 | H-006 | deterministic Gate가 모델 리뷰보다 우선 | 채택 | 재검토하지 않음 |
 | H-007 | 컨텍스트는 역할별로 선택 로드 | 채택 | 문서 규모가 별도 검색 index를 요구 |
 | H-008 | Medium·Large/병렬 작업은 worktree, 구현 통합은 PR 사용 | 채택 | 격리·리뷰 비용이 효용보다 반복적으로 클 때 |
@@ -43,12 +43,12 @@
 - 결정: OpenCode를 두 번째 구현자가 아니라 하네스 command, 로컬 모델, batch, 향후 GitHub 자동화 실행기로 사용한다.
 - 이유: `AGENTS.md`, on-demand skills, 세밀한 권한, Ollama, headless run, TypeScript SDK가 저장소 하네스와 잘 맞는다.
 - 초기 범위: 문서 검사, 실패 요약, local review, task artifact 처리.
-- 현재 구현: `advisory-review` skill과 `pnpm harness:review`가 deterministic Gate 이후 로컬 Gemma review를 실행한다.
+- 현재 구현: workspace에 OpenCode 버전을 고정하고 `opencode.json`에 최소 권한과 Ollama provider를 설정했다. `/task`, `/verify`, `/review`, 읽기 전용 `advisory-reviewer` agent가 저장소 명령과 로컬 Qwen를 연결하며 `pnpm opencode:check`가 실제 설정 해석과 skill 발견을 검사한다.
 - 재검토: Antigravity보다 구현 자동화 성능이 명확히 우수하면 주 실행기 역할을 비교한다.
 
-## H-005 — Gemma는 advisory only
+## H-005 — Qwen는 advisory only
 
-- 결정: Ollama의 Gemma 4 26B는 읽기 전용 보조 분석에 사용한다.
+- 결정: Ollama의 Qwen 3.6 27B는 읽기 전용 보조 분석에 사용한다.
 - 이유: 이미 보유한 M4 Max 64GB 서버를 반복 작업에 활용해 cloud token을 절약한다.
 - 허용: diff·로그 요약, 누락 후보, 문서 분류, PR 초안.
 - 금지: 완료 승인, 보안 통과, migration 안전성, 아키텍처 변경, 무검증 편집.
@@ -64,7 +64,7 @@
 
 - 결정: `AGENTS.md`만 항상 읽고 문서 지도와 project skill을 통해 역할 문서와 heading을 요청에 따라 로드한다.
 - 이유: 전체 문서 주입은 비용뿐 아니라 주의 분산과 충돌 가능성을 높인다.
-- 도구: skill progressive disclosure, `rg`, heading range.
+- 도구: skill progressive disclosure, `rg`, heading range. 역할 라우팅은 `docs/README.md`만 정본으로 두고 `project-context`는 그 표를 읽는 adapter로 유지한다.
 - 캐시: prompt cache와 대화 압축은 보조 수단이며 불필요한 컨텍스트를 정당화하지 않는다.
 
 ## H-008 — 격리와 최소 권한

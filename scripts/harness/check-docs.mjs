@@ -111,10 +111,14 @@ if (!existsSync(resolve(root, contextSkillPath))) {
   fail(`${contextSkillPath}: missing OpenCode context routing adapter`);
 } else {
   const skill = text(contextSkillPath);
+  if (!skill.includes("docs/README.md")) {
+    fail(`${contextSkillPath}: must route through docs/README.md`);
+  }
+
   for (const target of roles.values()) {
     const normalized = target.replace(/^\.\//, "");
-    if (!skill.includes(`docs/${normalized}`)) {
-      fail(`${contextSkillPath}: missing route for docs/${normalized}`);
+    if (skill.includes(`docs/${normalized}`)) {
+      fail(`${contextSkillPath}: duplicates the docs/README.md route for docs/${normalized}`);
     }
   }
 }

@@ -32,7 +32,7 @@
 | 문서 | 역할 |
 |---|---|
 | [하네스 결정 기록](harness-decisions.md) | 도구·모델·컨텍스트·검증 정책의 선택과 재검토 조건 |
-| [하네스 참고 자료](references/harness.md) | Codex, Antigravity, OpenCode, Gemma와 보류 도구의 공식 자료 |
+| [하네스 참고 자료](references/harness.md) | Codex, Antigravity, OpenCode, Qwen와 보류 도구의 공식 자료 |
 | [실행 계획](plans/README.md) | 활성 작업, 완료된 작업과 backlog의 수명주기 |
 
 ## 현재 작업
@@ -46,7 +46,7 @@
 3. 작업 상태는 `@roadmap`, 세부 체크와 검증 결과는 `@playbook`에서만 바꿉니다.
 4. 제품 기술 선택을 바꾸면 `@decisions`, 에이전트 하네스를 바꾸면 [하네스 결정 기록](harness-decisions.md)에 근거를 남깁니다.
 5. 구현 후 실제 버전·명령·스키마·환경변수는 문서가 아니라 코드와 설정 파일을 정본으로 삼습니다.
-6. 문서 구조나 별칭이 바뀌면 이 파일과 `.opencode/skills/project-context/SKILL.md`를 같은 변경에서 수정합니다. 루트 README에는 개별 문서 목록을 추가하지 않습니다.
+6. 역할 라우팅은 이 파일에서만 정의합니다. `.opencode/skills/project-context/SKILL.md`는 이 표를 읽는 adapter이며 개별 경로를 복제하지 않습니다. 루트 README에도 개별 문서 목록을 추가하지 않습니다.
 
 ## 구현 후 추가할 문서
 

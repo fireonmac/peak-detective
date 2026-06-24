@@ -3,7 +3,7 @@
 set -euo pipefail
 
 TARGET_BRANCH=${1:-main}
-ADVISORY_MODEL=${ADVISORY_MODEL:-gemma4:26b-mlx}
+ADVISORY_MODEL=${ADVISORY_MODEL:-qwen3.6:27b}
 MAX_UNTRACKED_BYTES=${MAX_UNTRACKED_BYTES:-262144}
 
 if ! git rev-parse --verify --quiet "${TARGET_BRANCH}^{commit}" >/dev/null; then
@@ -13,6 +13,11 @@ fi
 
 if ! command -v ollama >/dev/null 2>&1; then
   echo "Ollama is required for advisory review but was not found." >&2
+  exit 2
+fi
+
+if ! ollama show "$ADVISORY_MODEL" >/dev/null 2>&1; then
+  echo "Advisory model '$ADVISORY_MODEL' is not available. Run: ollama pull $ADVISORY_MODEL" >&2
   exit 2
 fi
 

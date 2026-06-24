@@ -9,7 +9,7 @@
 | 현재 Phase | Phase 2 — PostgreSQL과 Drizzle |
 | 현재 목표 | 개발 DB와 테스트 DB가 분리된 PostgreSQL·Drizzle 기반 구축 |
 | 활성 계획 | [Phase 2 PostgreSQL과 Drizzle](plans/active/phase-2-postgresql-drizzle-repository.md) |
-| 마지막 완료 작업 | [Phase 1 개발 기반 구성](plans/completed/2026-06-24-phase-1-foundation.md) |
+| 마지막 완료 작업 | [OpenCode runner 하드닝](plans/completed/2026-06-24-opencode-runner-hardening.md) |
 | 차단 사항 | 없음 |
 | 다음 작업 | Phase 2 스키마와 migration 구조를 먼저 고정 |
 

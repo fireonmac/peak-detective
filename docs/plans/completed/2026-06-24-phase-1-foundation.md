@@ -90,6 +90,12 @@ pnpm harness:review
 - 완료: 최종 재리뷰 누락을 방지하도록 `pr-review-loop` 스킬을 갱신
 - 다음: Phase 2 실행 계획을 활성화하고 PostgreSQL·Drizzle 기반을 시작
 
+### 2026-06-24 OpenCode 누락 보완
+
+- 발견: OpenCode adapter 파일은 있었지만 실행 패키지, 프로젝트 설정, 권한, command와 end-to-end 검증이 빠져 있었다.
+- 조치: 별도 [OpenCode runner 하드닝 기록](2026-06-24-opencode-runner-hardening.md)에서 원인, 변경과 검증 결과를 보존한다.
+- 결과: Phase 2 제품 작업에 들어가기 전 Phase 1 하네스 누락을 해소했다.
+
 ## 결과
 
 Phase 1의 구현과 로컬 검증은 완료했고, PR 머지와 후속 정리는 끝났다. 다음 작업은 Phase 2 실행 계획으로 넘어가는 것이다.
