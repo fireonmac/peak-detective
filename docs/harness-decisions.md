@@ -1,42 +1,44 @@
 # 하네스 결정 기록
 
-이 문서는 에이전트 작업 시스템의 도구 선택, 모델 역할, 컨텍스트와 검증 정책을 기록한다. 제품 런타임 기술 결정은 [@decisions](decisions.md)에 둔다.
+이 문서는 에이전트 작업 시스템의 도구 선택, 모델 역할, 컨텍스트와 검증 정책을 기록한다. 제품·기술·방향성 결정은 [@decisions](decisions.md)에 둔다.
 
 ## 결정 요약
 
 | ID | 결정 | 상태 | 재검토 트리거 |
 |---|---|---|---|
 | H-001 | 하네스 정본은 저장소에 둔다 | 채택 | 재검토하지 않음 |
-| H-002 | Codex GPT-5.5를 설계·최종 리뷰에 사용 | 채택 | 품질·비용 실측이 다른 모델에 열세 |
-| H-003 | Antigravity를 주 구현 실행기로 사용 | 채택 | 자동화·모델 제어·안정성 병목 |
+| H-002 | Codex를 설계·최종 리뷰에 사용 | 채택 | 품질·비용 실측이 다른 모델에 열세 |
+| H-003 | Codex를 주 구현 실행기로 사용 | 채택 | 자동화·모델 제어·안정성 병목 |
 | H-004 | Codex-first programmable runner로 전환 | 채택 | Codex 자동화가 반복 병목이 되거나 외부 runner 요구가 생김 |
 | H-005 | 로컬 LLM 리뷰를 사용하지 않음 | 채택 | 비용·한도·보안 요구가 바뀌어도 별도 결정 필요 |
 | H-006 | deterministic Gate가 모델 리뷰보다 우선 | 채택 | 재검토하지 않음 |
 | H-007 | 컨텍스트는 역할별로 선택 로드 | 채택 | 문서 규모가 별도 검색 index를 요구 |
 | H-008 | 브랜치와 PR을 기본 통합 경계로 사용 | 채택 | 병렬 작업 충돌이나 격리 요구가 반복적으로 커질 때 |
 | H-009 | Hermes·OpenHands·LangGraph 도입 보류 | 보류 | 현재 도구로 해결 못 하는 운영 요구 발생 |
-| H-010 | ChatGPT Pro는 사용량 병목 후 결정 | 보류 | 반복적인 한도 소진과 추가 credit 발생 |
+| H-010 | Codex Pro 요금제로 Codex 전용 실행면 사용 | 채택 | 비용·한도·품질 실측이 기대와 다를 때 |
 | H-011 | 최종 PR merge는 사용자 소유 | 채택 | 사용자가 특정 자동 merge 정책을 새로 승인 |
 | H-012 | 코드·설정과 역할 문서의 싱크를 구조 검사로 승격 | 채택 | 문서 규모가 별도 schema나 generated index를 요구 |
+| H-013 | AGENTS.md는 작업 intake 프로토콜을 강제 | 채택 | 더 강한 machine-readable task schema가 필요할 때 |
+| H-014 | 미사용 harness artifact 디렉터리를 두지 않음 | 채택 | CI나 자동화가 task/result/eval artifact를 실제 소비할 때 |
 
 ## H-001 — 저장소 기반 portable harness
 
-- 결정: `AGENTS.md`, `docs`, `harness`, 검증 스크립트와 eval을 정본으로 둔다.
+- 결정: `AGENTS.md`, `docs`, `scripts/harness`, PR 템플릿, CI를 하네스 정본과 실행면으로 둔다.
 - 이유: 모델·IDE·요금제 변경과 무관하게 작업 기준을 유지한다.
 - 포기: 특정 도구의 개인 메모리만으로 더 빠르게 시작하는 편의.
 - 원칙: 플랫폼 설정은 정본을 참조하는 얇은 adapter다.
 
 ## H-002 — Codex는 설계자와 리뷰어
 
-- 결정: 제품·디자인·아키텍처 설계, task contract, 최종 리뷰를 Codex GPT-5.5가 담당한다.
+- 결정: 제품·디자인·아키텍처 설계, task contract, 최종 리뷰를 Codex가 담당한다.
 - 이유: 현재 대부분의 설계가 이미 이 대화 흐름에서 이루어지고 있으며 깊은 문맥 판단에 강한 모델을 집중 사용한다.
 - 제한: 독립 검증이 중요한 작업에서는 같은 세션이 설계·구현·승인을 모두 맡지 않는다.
-- 비용: 현재 요금제로 사용량을 측정하고 Pro는 반복 병목 후 판단한다.
+- 비용: Codex Pro 요금제 안에서 사용량, 대기 시간, 병렬 작업 한도를 측정한다.
 
-## H-003 — Antigravity는 주 구현 실행기
+## H-003 — Codex는 주 구현 실행기
 
-- 결정: 코드 작성, 테스트, migration, 브라우저 확인은 Antigravity가 담당한다.
-- 이유: IDE·터미널·브라우저와 worktree 기반 구현 흐름이 주 실행 작업에 적합하다.
+- 결정: 코드 작성, 테스트, migration, 브라우저 확인은 Codex Desktop과 필요한 Codex 자동화면이 담당한다.
+- 이유: 현재 작업자는 Codex Pro 요금제로 Codex를 전용 실행면으로 사용하고 있으며, skills, worktree, terminal, GitHub, 브라우저 확인을 한 작업 루프에서 처리할 수 있다.
 - 제한: task contract 밖 설계 변경을 독자적으로 승인하지 않는다.
 - 안전: 저장소 밖 접근과 파괴적 명령은 막고 push·배포는 승인 대상으로 둔다.
 
@@ -90,11 +92,13 @@
 - LangGraph: 장기 실행 상태 머신, 중단·재개, human approval graph가 필요할 때 검토한다.
 - 현재 판단: Codex Desktop과 Codex 자동화면의 역할과 중복되므로 추가하지 않는다.
 
-## H-010 — ChatGPT Pro는 실측 후
+## H-010 — Codex Pro 사용
 
-- 결정: 선제 업그레이드하지 않는다.
-- 측정: 사용량 한도 도달 빈도, 추가 credit, 중단 시간, 병렬 Codex 작업 수.
-- 전환 후보: Plus 또는 현재 요금제 한도를 반복 소진하고 추가 credit이 지속 발생할 때.
+- 날짜: 2026-06-24
+- 상태: 채택
+- 결정: Codex Pro 요금제로 전환했고 하네스 기본 실행면은 Codex에 집중한다.
+- 측정: 사용량 한도 도달 빈도, 추가 credit, 중단 시간, 병렬 Codex 작업 수, CI·PR 자동화의 대기 시간을 계속 관찰한다.
+- 재검토: Codex Pro에서도 자동화 한도, 장기 실행, 원격 상주, 권한 분리 요구가 반복 병목이 될 때 H-009의 보류 도구를 다시 비교한다.
 
 ## H-011 — 최종 PR merge는 사용자 소유
 
@@ -117,8 +121,32 @@
 - 이유: 하네스가 대화 기억이나 수동 주의력에 의존하면 문서가 빠르게 레거시 설명서가 된다. 코드에서 확인 가능한 사실은 deterministic Gate가 잡아야 한다.
 - 포기한 것: 모든 의미 싱크를 사람 리뷰나 PR 본문 체크박스에만 맡기는 방식.
 - 재검토 트리거: 문서와 코드 매핑이 늘어나 수동 JavaScript rule보다 schema, generated inventory, 또는 별도 docs sync index가 더 안전해질 때.
-- 검증 방법: `node scripts/harness/check-docs.mjs`가 package manager, web stack, DB/ORM, 테스트 러너, 초기 repository contract 이름의 architecture sync를 검사한다.
+- 검증 방법: `node scripts/harness/check-docs.mjs`가 rule group catalog로 package manager, web stack, DB/ORM, 테스트 러너의 architecture sync와 public contract 문서화를 검사한다.
 - 영향받는 adapter: 문서 하네스, PR 검증, Codex Desktop 작업 루프.
+
+## H-013 — AGENTS.md 작업 intake 프로토콜
+
+- 날짜: 2026-06-24
+- 상태: 채택
+- 맥락: `AGENTS.md`의 자동 트리거 규칙이 예외 목록처럼 보였고, 실제 작업이 어떤 순서로 진행되어야 하는지 충분히 강제하지 못했다.
+- 결정: `AGENTS.md`는 모든 작업에 적용되는 Intake → Route → Impact → Plan → Execute → Verify → Record → PR 프로토콜을 명시한다. 사용자는 스킬명이나 절차명을 기억하지 않으며, 에이전트가 작업 종류와 크기를 분류해 필요한 정본 문서와 계획을 자동 선택한다.
+- 이유: 하네스는 특정 예외를 기억하는 체크리스트가 아니라, 매 작업의 진입·영향 분석·검증·기록을 강제하는 실행 계약이어야 한다.
+- 포기한 것: dependency, public contract, schema 같은 위험 항목만 나열하고 나머지는 에이전트 재량에 맡기는 방식.
+- 재검토 트리거: 작업 계약을 YAML/schema로 기계 검증하거나, PR 생성 전에 task manifest artifact를 요구하게 될 때.
+- 검증 방법: `node scripts/harness/check-docs.mjs`가 AGENTS intake protocol과 PR template intake 섹션의 존재를 검사한다.
+- 영향받는 adapter: AGENTS 진입점, 문서 하네스, PR 템플릿, Codex Desktop 작업 루프.
+
+## H-014 — 미사용 harness artifact 디렉터리를 두지 않음
+
+- 날짜: 2026-06-24
+- 상태: 채택
+- 맥락: 초기 하네스 설계에서 `harness/templates`와 `harness/evals`를 기계용 artifact 자리로 만들었지만, 실제 작업 루프는 active plan, PR 템플릿, `scripts/harness/check-docs.mjs`, CI가 담당하고 있었다.
+- 결정: 실제 CI나 자동화가 소비하지 않는 `harness/` artifact 디렉터리는 제거한다. task/result/eval artifact가 필요해지면 consumer, schema, 검증 명령을 함께 추가한다.
+- 이유: 쓰이지 않는 미래 구조는 에이전트가 현재 정본과 실제 Gate를 오해하게 만들고 토큰과 주의력을 낭비한다.
+- 포기한 것: 실행기가 사용하지 않는 YAML 템플릿과 eval placeholder를 미리 보존하는 방식.
+- 재검토 트리거: PR 생성 전 task manifest, 자동 replay, 회귀 eval fixture, machine-readable result artifact가 CI나 Codex 자동화에서 필요해질 때.
+- 검증 방법: `node scripts/harness/check-docs.mjs`가 미사용 `harness/templates`와 `harness/evals`의 재도입을 실패로 처리한다.
+- 영향받는 adapter: 문서 하네스, PR 템플릿, Codex Desktop 작업 루프.
 
 ## 새 결정 템플릿
 

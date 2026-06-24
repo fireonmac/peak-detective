@@ -15,13 +15,6 @@
 - [OpenAI Prompt Caching](https://platform.openai.com/docs/guides/prompt-caching)
 - [OpenAI Agents SDK Sessions](https://openai.github.io/openai-agents-python/sessions/)
 
-## Google Antigravity
-
-- [Antigravity overview](https://www.antigravity.google/docs/overview)
-- [Projects and worktrees](https://www.antigravity.google/docs/features)
-- [Agent permissions](https://antigravity.google/docs/permissions?hl=en)
-- [Antigravity SDK](https://antigravity.google/docs/sdk-overview)
-
 ## Hermes
 
 - [Hermes Agent](https://hermes-agent.nousresearch.com/docs/)

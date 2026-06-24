@@ -10,6 +10,7 @@
 Orient
 → Route context
 → Declare task contract
+→ Check impact and plan
 → Execute in isolation
 → Run deterministic gates
 → Review semantics
@@ -33,7 +34,7 @@ Orient
 | Planning | 현재 방향과 실행 계획 | `roadmap.md`, `plans/` |
 | Protocol | 범위·검증·완료 규약 | `playbook.md` |
 | Execution | 계획·구현·리뷰 역할 | 하네스 결정과 플랫폼 adapter |
-| Gates | 결정적 검사와 의미 기반 리뷰 | `scripts/harness/`, eval |
+| Gates | 결정적 검사와 의미 기반 리뷰 | `scripts/harness/`, CI, PR review |
 | Evidence | 명령 결과·결정·완료 기록 | 실행 계획, Git, CI artifact |
 
 ## 실행 역할
@@ -83,38 +84,23 @@ On demand
 
 ## 작업 계약
 
-모든 Medium·Large 작업은 다음을 명시합니다.
+작업 계약의 운영 정본은 [@playbook의 작업 시작 계약](playbook.md#작업-시작-계약)입니다. 하네스 관점에서는 다음 원칙만 고정합니다.
 
-```yaml
-id: first-indicator-card
-phase: 3
-objective: 첫 실제 지표를 RSC 카드로 표시
-contexts:
-  - design:data-state-model
-  - architecture:data-ingestion
-allowed_changes:
-  - apps/web/**
-  - packages/core/**
-acceptance:
-  - source and observed time visible
-  - stale and failed states visible
-verification:
-  - pnpm typecheck
-  - pnpm test
-```
-
-템플릿은 `harness/templates/`, 사람용 계획은 `docs/plans/`에서 관리합니다.
+- Medium·Large 작업은 active plan과 PR 본문에 목표, 범위, acceptance, verification을 남깁니다.
+- Small 작업은 대화와 Git 변경 기록으로 충분하지만, 하네스·기술 스택·public contract·schema 변경이면 영향 문서를 먼저 확인합니다.
+- 별도 YAML task/result artifact는 CI나 자동화가 실제 소비하게 될 때만 추가합니다.
 
 ## 실행 흐름
 
-1. Planner가 roadmap과 관련 역할 문서를 읽고 작업 계약을 작성합니다.
-2. Executor가 작업 브랜치에서 허용 범위만 변경합니다. 병렬·장기 작업이면 별도 worktree를 선택합니다.
-3. Deterministic Verifier가 변경 종류에 맞는 Gate를 실행합니다.
-4. Advisory Reviewer가 선택적으로 의미상 누락 후보를 제시합니다.
-5. 검증된 변경을 커밋하고 Medium·Large 구현은 [PR 템플릿](../.github/pull_request_template.md)에 범위, Gate 결과와 남은 위험을 기록한 Draft PR을 만듭니다.
-6. Final Reviewer와 CI가 PR의 acceptance를 판정합니다.
-7. PR이 준비되면 merge-ready 상태, 검증 결과, 추천 merge 방식을 보고하고 멈춥니다.
-8. 최종 merge는 사용자 소유입니다. 사용자가 특정 PR 번호와 merge 실행을 명시한 경우에만 에이전트가 merge와 후속 정리를 수행합니다.
+실제 순서와 완료 기준은 [@playbook의 작업 Intake](playbook.md#작업-intake)와 [격리와 통합](playbook.md#격리와-통합)이 소유합니다. 이 문서는 각 단계가 어떤 하네스 역할에 매핑되는지만 정의합니다.
+
+| 흐름 | 주 역할 | evidence |
+|---|---|---|
+| Intake, Route, Impact, Plan | Planner | active plan, 결정 기록, 선택한 정본 문서 |
+| Execute | Executor | diff, test fixture, migration, UI 확인 |
+| Verify | Deterministic Verifier | 명령 출력, CI, 구조 검사 |
+| Review | Advisory Reviewer, Final Reviewer | PR review, 남은 위험, acceptance 판정 |
+| Record, PR | Planner, Executor | 실행 계획 로그, PR 본문, Git commit |
 
 ## 검증 원칙
 
@@ -125,21 +111,13 @@ verification:
 - 검사 오류 메시지는 문제뿐 아니라 수정 방법을 알려야 합니다.
 - archive는 링크 유효성만 확인하고 현재 의미 검증에서는 제외합니다.
 
-## 권한 기준
+## 권한 모델
 
-- 저장소 내부 읽기: allow
-- task 허용 범위 편집: allow 또는 ask
-- 저장소 밖 접근: deny
-- 검증 명령: allow
-- 패키지 설치와 네트워크: ask
-- commit: ask
-- push, deploy, production migration: deny 또는 명시적 ask
-- PR 생성: 명시적 ask
-- PR merge: 사용자 소유. 특정 PR 번호와 merge 실행을 명시한 경우에만 ask 후 수행
-- 원격 branch 삭제: 명시적 ask
-- 파괴적 명령: deny
+권한의 상세 운영 규칙은 [@playbook의 격리와 통합](playbook.md#격리와-통합), [@conventions의 PR 규칙](conventions.md#pr-규칙), [Merge 규칙](conventions.md#merge-규칙)을 따릅니다. 하네스가 고정하는 경계는 세 가지입니다.
 
-플랫폼별 설정은 이 정책을 구현하는 adapter이며 정본이 아닙니다.
+- 저장소 정본, 허용 범위, 결정적 Gate를 벗어나는 변경은 에스컬레이션합니다.
+- push, PR 생성, merge, 원격 정리, 배포, production migration은 명시적 승인 경계로 둡니다.
+- 최종 merge는 사용자 소유이며, 플랫폼별 설정은 이 정책을 구현하는 adapter입니다.
 
 ## 성숙 단계
 
@@ -147,7 +125,7 @@ verification:
 |---|---|
 | H0 | 문서 지도, 역할 정본, 작업 규약, 기본 문서 검사 |
 | H1 | 프로젝트 명령, 변경 기반 검증, 실행 artifact, 플랫폼 adapter |
-| H2 | 데이터·Job·UI 회귀 eval과 구조적 아키텍처 검사 |
+| H2 | 데이터·Job·UI 회귀 fixture와 구조적 아키텍처 검사 |
 | H3 | GitHub 자동화, trace·비용 측정, 실패 replay, 정기 garbage collection |
 
 진행 상태는 실행 계획으로 관리하며 이 문서에 체크박스를 쌓지 않습니다.
@@ -157,6 +135,8 @@ verification:
 ```bash
 node scripts/harness/check-docs.mjs
 ```
+
+이 스크립트는 링크 검사, 역할 지도, intake contract, 문서·설정 싱크처럼 서로 다른 책임을 rule group으로 선언하고 공통 runner로 실행합니다. 문장 전체를 고정하기보다 heading, 필드, 단계 순서 같은 구조를 우선 검사합니다. 새 문서 규칙은 임의의 `if` 블록을 덧붙이기보다 기존 rule group을 확장하거나 새 group을 추가합니다.
 
 H1 프로젝트 Gate는 다음 명령으로 실행합니다. 모델 리뷰는 보조 증거일 뿐이며 완료 승인을 대체하지 않습니다.
 

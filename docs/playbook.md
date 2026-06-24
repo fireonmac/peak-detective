@@ -4,19 +4,33 @@
 
 - 현재 상태와 순서: [@roadmap](roadmap.md)
 - 실제 작업 체크와 로그: [실행 계획](plans/README.md)
-- 제품 기술 결정: [@decisions](decisions.md)
+- 제품·기술 결정: [@decisions](decisions.md)
 - 하네스 결정: [하네스 결정 기록](harness-decisions.md)
 
 ## 작업 원칙
 
 1. 한 세션에서는 검증 가능한 작업 묶음 하나를 완료합니다.
-2. 작업 전에 목표, 허용 변경 범위, 완료 조건, 검증을 선언합니다.
-3. 관련 없는 리팩터링과 의존성 추가를 섞지 않습니다.
-4. 외부 데이터는 이용 조건과 기준 시각을 확인한 뒤 연결합니다.
-5. 제품 기술 기준 변경은 `@decisions`, 하네스 변경은 하네스 결정 기록에 먼저 남깁니다.
-6. 실제 명령 출력이나 수동 확인 없이 완료를 주장하지 않습니다.
-7. 복잡한 작업은 실행 계획을 만들고 진행·결정·검증을 같은 파일에 기록합니다.
-8. dependency, 테스트 러너, package script, public contract 이름을 바꾸면 `@architecture`, `@conventions`, 관련 결정 기록 중 어느 정본이 함께 바뀌어야 하는지 확인합니다.
+2. 작업 전에 Intake → Route → Impact → Plan → Execute → Verify → Record → PR 순서를 적용합니다.
+3. 작업 전에 목표, 허용 변경 범위, 완료 조건, 검증을 선언합니다.
+4. 관련 없는 리팩터링과 의존성 추가를 섞지 않습니다.
+5. 외부 데이터는 이용 조건과 기준 시각을 확인한 뒤 연결합니다.
+6. 제품·기술·방향성 기준 변경은 `@decisions`, 하네스 변경은 하네스 결정 기록에 먼저 남깁니다.
+7. 실제 명령 출력이나 수동 확인 없이 완료를 주장하지 않습니다.
+8. 복잡한 작업은 실행 계획을 만들고 진행·결정·검증을 같은 파일에 기록합니다.
+9. dependency, 테스트 러너, package script, public contract 이름을 바꾸면 `@architecture`, `@conventions`, 관련 결정 기록 중 어느 정본이 함께 바뀌어야 하는지 확인합니다.
+
+## 작업 Intake
+
+| 단계 | 수행 |
+|---|---|
+| Intake | 요청을 작업 종류와 크기로 분류한다. |
+| Route | 문서 지도와 project-context skill로 필요한 정본 문서만 고른다. |
+| Impact | 코드, 설정, 문서, 실행 계획, 결정 기록, CI, 보안·데이터 경계 영향을 확인한다. |
+| Plan | Medium·Large 또는 기술 스택·package·public contract·schema·하네스 변경이면 active plan을 만들거나 갱신한다. |
+| Execute | 허용 범위 안에서 수정하고, 코드와 역할 문서를 함께 동기화한다. |
+| Verify | 변경 종류에 맞는 deterministic gate를 실행한다. |
+| Record | 실행 계획, 역할 문서, 결정 기록, PR 본문에 실제 결과와 생략 이유를 남긴다. |
+| PR | PR 템플릿을 채우고 merge-ready에서 멈춘다. |
 
 ## 작업 크기 판단
 
@@ -33,6 +47,7 @@
 - 별도 Git worktree는 병렬 작업, 장기 작업, main checkout 유지가 필요한 작업에만 선택한다.
 - Medium·Large 구현은 검증·커밋 후 Draft PR을 만들고 diff, Gate 결과와 남은 위험을 리뷰 evidence로 남긴다.
 - Final Review와 CI를 통과하면 merge-ready 상태로 보고하고 멈춘다.
+- 에이전트가 소유한 완료 조건과 검증이 끝났다면 실행 계획은 completed로 이동한다. 최종 merge가 사용자 소유라는 이유로 완료된 계획을 active에 남기지 않는다.
 - 최종 merge 실행은 사용자 소유다. 사용자가 특정 PR 번호와 merge 실행을 명시한 경우에만 에이전트가 merge를 수행할 수 있다.
 - push, PR 생성, merge와 원격 branch 삭제는 저장소 권한 정책에 따라 각각 명시적으로 승인받는다.
 
@@ -64,7 +79,7 @@ PR 본문은 [저장소 PR 템플릿](../.github/pull_request_template.md)의 �
 - 결정 변경: 없음 / @decisions / harness-decisions
 ```
 
-기계 실행이 필요하면 [task template](../harness/templates/task.yaml)을 사용합니다.
+기계 실행 artifact는 실제 CI나 자동화가 소비하게 될 때 추가합니다. 현재 작업 계약의 정본은 active plan과 PR 본문입니다.
 
 ## 작업 중 규칙
 
@@ -114,7 +129,7 @@ PR 본문은 [저장소 PR 템플릿](../.github/pull_request_template.md)의 �
 - 갱신한 계획·결정·roadmap:
 ```
 
-기계 실행 결과는 [result template](../harness/templates/result.yaml)을 사용합니다.
+기계 실행 결과 artifact는 실제 CI나 자동화가 소비하게 될 때 추가합니다. 현재 종료 보고의 정본은 작업 보고, active plan, PR 본문입니다.
 
 ## 차단과 에스컬레이션
 

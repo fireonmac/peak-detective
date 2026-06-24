@@ -10,6 +10,14 @@
 - 브랜치:
 - worktree 사용 여부: 사용 안 함 / 사용함
 
+## 작업 Intake
+
+- 작업 크기: Small / Medium / Large
+- 변경 종류: 문서 / UI / Domain / Repository / Job / 기술 스택 / package·dependency / public contract / schema·migration / 하네스
+- 확인한 정본 문서:
+- 실행 계획: 생성함 / 기존 계획 갱신 / small-scope 예외
+- 생략한 정본과 이유:
+
 ## 주요 변경
 
 <!-- 구현 결과와 중요한 설계 판단을 짧게 적습니다. -->
@@ -36,6 +44,7 @@ UI 변경이 있으면 확인 환경과 필요한 스크린샷을 첨부합니�
 
 - [ ] 제품 기술 결정 변경 없음 또는 `docs/decisions.md` 갱신
 - [ ] 하네스 결정 변경 없음 또는 `docs/harness-decisions.md` 갱신
+- [ ] `@architecture`, `@conventions`, `@playbook` 영향 없음 또는 갱신
 - [ ] 실행 계획과 `docs/roadmap.md`를 실제 결과에 맞게 갱신
 
 ## 남은 위험
