@@ -17,6 +17,7 @@
 - 작업 전에 목표, 허용 변경 범위, 완료 조건, 검증 명령을 선언한다.
 - 기존 아키텍처를 임의로 바꾸지 않는다.
 - 제품 기술 결정 변경은 `docs/decisions.md`, 하네스 변경은 `docs/harness-decisions.md`에 먼저 기록한다.
+- 커밋 메시지와 PR 메타데이터 규칙은 `docs/conventions.md`를 먼저 확인한다.
 - 관련 없는 리팩터링과 의존성 추가를 섞지 않는다.
 - 실제 검증 출력 없이 완료를 주장하지 않는다.
 - 작업 후 `@roadmap`, `@playbook`, 실행 기록을 실제 결과에 맞게 갱신한다.
@@ -27,7 +28,9 @@
 
 ## Safety
 
-- 기본 작업 위치는 별도 Git worktree다.
+- Medium·Large 구현이나 병렬 에이전트 작업은 task branch의 별도 Git worktree에서 수행한다.
+- Small 문서 수정처럼 충돌·격리 위험이 낮은 순차 작업은 현재 checkout에서 수행할 수 있다.
+- Medium·Large 구현은 검증·커밋 후 PR을 리뷰와 CI evidence 경계로 사용하고, merge 뒤 worktree를 제거한다.
 - 저장소 밖 파일 접근, 파괴적 명령, push, 배포, production migration은 명시적 승인을 요구한다.
 - 로컬 Gemma는 초기에는 읽기 전용 advisory reviewer로만 사용한다.
 - 비밀 값, 원본 금융 데이터 응답의 민감 정보, 사용자 정보는 대화 메모리에 저장하지 않는다.

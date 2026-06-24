@@ -6,12 +6,12 @@
 
 | 항목 | 상태 |
 |---|---|
-| 현재 Phase | Phase 0 — 범위와 첫 데이터 소스 확정 |
-| 현재 목표 | 숏 관점 일일 과열 레이더의 첫 데이터 세로 슬라이스 준비 |
-| 활성 계획 | [첫 과열 단서와 데이터 소스 확정](plans/active/phase-0-scope-and-data.md) |
-| 마지막 완료 작업 | [문서·하네스 구조 단순화](plans/completed/2026-06-23-harness-foundation.md) |
-| 차단 사항 | 없음 |
-| 다음 작업 | 첫 관찰 테마, 과열 단서 하나, 데이터 소스와 이용 조건 확정 |
+| 현재 Phase | Phase 1 — 개발 기반 구성 |
+| 현재 목표 | PNPM workspace와 Next.js의 재현 가능한 개발 기반 구축 |
+| 활성 계획 | [Phase 1 개발 기반 구성](plans/active/phase-1-foundation.md) |
+| 마지막 완료 작업 | [Phase 0 시장 기준선과 첫 과열 단서 확정](plans/completed/2026-06-23-phase-0-scope-and-data.md) |
+| 차단 사항 | Phase 1 변경의 커밋·Draft PR·원격 CI·Final Review·merge 대기 |
+| 다음 작업 | 검증된 Phase 1 변경을 PR로 통합한 뒤 Phase 2 실행 계획 생성 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -19,11 +19,10 @@
 
 ### Now
 
-- Phase 0: 첫 관찰 테마, 숏 관점의 과열 단서, 데이터 소스, 이용 조건과 상태 모델 확정
+- Phase 1: PNPM workspace와 Next.js 개발 기반
 
 ### Next
 
-- Phase 1: PNPM workspace와 Next.js 개발 기반
 - Phase 2: PostgreSQL, Drizzle, Repository
 - Phase 3: 외부 데이터 → DB → Application Service → RSC 세로 슬라이스
 
@@ -40,10 +39,10 @@
 
 | 마일스톤 | 결과 | 다음 단계 허용 조건 |
 |---|---|---|
-| M0 범위 확정 | 첫 관찰 테마, 과열 단서, 소스, 상태 정의 | 이용 조건과 샘플 응답 확보 |
+| M0 범위 확정 | 기준선 계약과 첫 시그니처 과열 단서 정의 | provider 독립 계약·대표 샘플·해석 기준 확보 |
 | M1 개발 기반 | PNPM workspace와 Next.js 실행 | 새 환경에서 build 성공 |
 | M2 데이터 기반 | PostgreSQL, Drizzle, Repository | 실제 DB integration test |
-| M3 세로 슬라이스 | 외부 데이터부터 RSC 카드까지 | 실패·재실행·반응형 검증 |
+| M3 세로 슬라이스 | 기준선과 첫 과열 단서의 외부 데이터부터 RSC 카드까지 | 실패·재실행·반응형 검증 |
 | M4 Web MVP | 다중 지표, 점수, 차트, 사건일지 | 설명 가능성·접근성 검증 |
 | M5 PWA | 설치, 오프라인, 업데이트 | 플랫폼별 수동 검증 |
 | M6 관심 종목·Push | 조건 기반 알림 | 중복 방지·deep link 검증 |

@@ -43,7 +43,7 @@ Orient
 | 역할 | 책임 | 권한 기본값 |
 |---|---|---|
 | Planner | 컨텍스트 선택, 작업 계약, 결정 영향 분석 | 읽기 중심 |
-| Executor | 허용 범위 구현과 자체 검증 | worktree 내부 편집 |
+| Executor | 허용 범위 구현과 자체 검증 | Medium·Large/병렬 작업의 worktree 내부 편집 |
 | Deterministic Verifier | 링크·lint·test·build 등 재현 가능한 검사 | 실행 전용 |
 | Advisory Reviewer | 의미상 누락과 위험 후보 탐색 | 읽기 전용 |
 | Final Reviewer | acceptance와 결정 적합성 판정 | 읽기·승인 |
@@ -108,11 +108,12 @@ verification:
 ## 실행 흐름
 
 1. Planner가 roadmap과 관련 역할 문서를 읽고 작업 계약을 작성합니다.
-2. Executor가 별도 worktree에서 허용 범위만 변경합니다.
+2. Medium·Large 또는 병렬 작업이면 Executor가 task branch의 별도 worktree에서 허용 범위만 변경합니다.
 3. Deterministic Verifier가 변경 종류에 맞는 Gate를 실행합니다.
 4. Advisory Reviewer가 선택적으로 의미상 누락 후보를 제시합니다.
-5. Final Reviewer가 diff, Gate 결과, 역할 정본으로 acceptance를 판정합니다.
-6. 결과와 다음 작업을 실행 계획과 roadmap에 반영합니다.
+5. 검증된 변경을 커밋하고 Medium·Large 구현은 [PR 템플릿](../.github/pull_request_template.md)에 범위, Gate 결과와 남은 위험을 기록한 Draft PR을 만듭니다.
+6. Final Reviewer와 CI가 PR의 acceptance를 판정합니다.
+7. 승인 후 merge하고 clean 상태를 확인한 worktree와 task branch를 안전하게 제거한 뒤 결과와 다음 작업을 실행 계획과 roadmap에 반영합니다.
 
 ## 검증 원칙
 
@@ -131,6 +132,7 @@ verification:
 - 패키지 설치와 네트워크: ask
 - commit: ask
 - push, deploy, production migration: deny 또는 명시적 ask
+- PR 생성·merge·원격 branch 삭제: 명시적 ask
 - 파괴적 명령: deny
 
 플랫폼별 설정은 이 정책을 구현하는 adapter이며 정본이 아닙니다.
@@ -150,6 +152,13 @@ verification:
 
 ```bash
 node scripts/harness/check-docs.mjs
+```
+
+H1 프로젝트 Gate와 advisory review는 다음 명령으로 실행합니다. `harness:review`는 내부에서 `harness:verify`를 먼저 실행하며, reviewer의 의견은 완료 승인을 대체하지 않습니다.
+
+```bash
+pnpm harness:verify
+pnpm harness:review
 ```
 
 ## 측정
