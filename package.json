@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "pnpm -r run test",
+    "test": "pnpm test:harness && pnpm -r run test",
+    "test:harness": "vitest run scripts/harness/check-docs.test.mjs",
     "dev": "pnpm -r --parallel run dev",
     "build": "pnpm -r run build",
     "lint": "pnpm -r run lint",

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
 const errors = [];
@@ -186,7 +187,7 @@ function acceptanceCheckboxes(body) {
   );
 }
 
-function githubHeadingSlug(heading) {
+export function githubHeadingSlug(heading) {
   return heading
     .replace(/`([^`]*)`/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
@@ -198,7 +199,7 @@ function githubHeadingSlug(heading) {
     .replace(/^-|-$/g, "");
 }
 
-function markdownAnchors(file) {
+export function markdownAnchors(file) {
   const counts = new Map();
   const anchors = new Set();
   const headings = text(file).matchAll(/^#{1,6}\s+(.+)$/gm);
@@ -499,18 +500,24 @@ const rules = [
   },
 ];
 
-const context = buildContext();
+export function run() {
+  const context = buildContext();
 
-for (const rule of rules) {
-  rule.run(context);
+  for (const rule of rules) {
+    rule.run(context);
+  }
+
+  if (errors.length > 0) {
+    console.error(`Documentation harness failed with ${errors.length} error(s):`);
+    for (const error of errors) console.error(`- ${error}`);
+    process.exit(1);
+  }
+
+  console.log(
+    `Documentation harness passed: ${context.markdownFiles.length} Markdown files, ${context.roles.size} role aliases, ${rules.length} rule groups.`,
+  );
 }
 
-if (errors.length > 0) {
-  console.error(`Documentation harness failed with ${errors.length} error(s):`);
-  for (const error of errors) console.error(`- ${error}`);
-  process.exit(1);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  run();
 }
-
-console.log(
-  `Documentation harness passed: ${context.markdownFiles.length} Markdown files, ${context.roles.size} role aliases, ${rules.length} rule groups.`,
-);
