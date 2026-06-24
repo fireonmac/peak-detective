@@ -43,7 +43,7 @@
 - 결정: OpenCode를 두 번째 구현자가 아니라 하네스 command, 로컬 모델, batch, 향후 GitHub 자동화 실행기로 사용한다.
 - 이유: `AGENTS.md`, on-demand skills, 세밀한 권한, Ollama, headless run, TypeScript SDK가 저장소 하네스와 잘 맞는다.
 - 초기 범위: 문서 검사, 실패 요약, local review, task artifact 처리.
-- 현재 구현: workspace에 OpenCode 버전을 고정하고 `opencode.json`에 최소 권한과 Ollama provider를 설정했다. `/task`, `/verify`, `/review`, 읽기 전용 `advisory-reviewer` agent가 저장소 명령과 로컬 Qwen를 연결하며 `pnpm opencode:check`가 실제 설정 해석과 skill 발견을 검사한다.
+- 현재 구현: workspace에 OpenCode 버전을 고정하고 `opencode.json`에 최소 권한과 Ollama provider를 설정했다. `/task`, `/verify`, `/review`, 읽기 전용 `advisory-reviewer` agent가 저장소 명령과 로컬 Qwen를 연결하며 `pnpm opencode:check`가 실제 설정 해석과 skill 발견을 검사한다. advisory review는 로컬 실행과 별개로 self-hosted GitHub Actions 러너에서 PR 코멘트로 비동기 게시된다.
 - 재검토: Antigravity보다 구현 자동화 성능이 명확히 우수하면 주 실행기 역할을 비교한다.
 
 ## H-005 — Qwen는 advisory only

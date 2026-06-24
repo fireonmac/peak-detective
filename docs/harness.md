@@ -169,6 +169,8 @@ OpenCode는 workspace에 고정된 버전을 `pnpm exec opencode`로 실행합�
 
 프로젝트별 권한과 Ollama provider는 `opencode.json`, 명령·agent·skill은 `.opencode/`를 구현 정본으로 삼습니다.
 
+GitHub Actions의 advisory review는 `self-hosted` + `peak-detective-review` 라벨을 가진 러너에서 비동기로 돌고, 결과는 PR 코멘트로 게시합니다. 로컬 `pnpm harness:review`는 같은 로컬 모델을 쓰는 동기식 수동 실행용입니다.
+
 ## 측정
 
 - 새 세션의 현재 작업 파악 시간

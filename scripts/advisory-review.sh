@@ -64,6 +64,9 @@ if [ -z "$DIFF_OUTPUT" ]; then
 fi
 
 echo "Sending committed, staged, unstaged, and untracked changes to ${ADVISORY_MODEL}..."
+if [ "${ADVISORY_REVIEW_MARKERS:-0}" = "1" ]; then
+  echo "__ADVISORY_REVIEW_START__"
+fi
 {
   printf '%s\n' \
     "You are the read-only Advisory Reviewer for Peak Detective." \
@@ -78,3 +81,6 @@ echo "Sending committed, staged, unstaged, and untracked changes to ${ADVISORY_M
     "Git diff follows:"
   printf '%s\n' "$DIFF_OUTPUT"
 } | ollama run "$ADVISORY_MODEL" --hidethinking --nowordwrap
+if [ "${ADVISORY_REVIEW_MARKERS:-0}" = "1" ]; then
+  echo "__ADVISORY_REVIEW_END__"
+fi
