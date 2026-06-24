@@ -178,4 +178,28 @@ describe("market baseline provider contract", () => {
       retryable: false,
     });
   });
+
+  test("rejects provider responses for a different symbol than requested", () => {
+    const result = normalizeTwelveDataQuote(
+      {
+        symbol: "BTC/USD",
+        timestamp: 1782335400,
+        close: "64210.12000",
+      },
+      {
+        baselineId: "nasdaq-composite",
+        providerSymbol: "IXIC",
+        receivedAt,
+        staleAfterMs,
+      },
+    );
+
+    expect(result).toMatchObject({
+      ok: false,
+      status: "failed",
+      reason: "invalid_response",
+      retryable: false,
+      message: "Provider response symbol BTC/USD did not match requested symbol IXIC.",
+    });
+  });
 });

@@ -65,6 +65,7 @@ test("ingest-market-baselines records partial success when one baseline fails", 
     status: "partial",
     processedCount: 1,
     metadata: {
+      providers: ["twelve-data"],
       attemptedCount: 2,
       failureCount: 1,
     },

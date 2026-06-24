@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "ingest-market-baselines": "tsx src/cli/ingest-market-baselines.ts",
+    "ingest-market-baselines:fixture": "tsx src/cli/ingest-market-baselines.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

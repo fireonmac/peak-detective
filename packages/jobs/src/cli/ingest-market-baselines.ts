@@ -11,6 +11,8 @@ const pool = createPool();
 const db = createDbClient(pool);
 
 try {
+  console.warn("ingest-market-baselines:fixture writes deterministic fixture data, not live provider data.");
+
   const summary = await ingestMarketBaselines({
     observationRepository: new DrizzleIndicatorObservationRepository(db),
     jobRunRepository: new DrizzleJobRunRepository(db),

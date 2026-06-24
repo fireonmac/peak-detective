@@ -48,13 +48,14 @@ export async function ingestMarketBaselines(
   options: IngestMarketBaselinesOptions = {},
 ): Promise<IngestMarketBaselinesSummary> {
   const mappings = options.mappings ?? twelveDataBaselineMappings;
+  const providers = [...new Set(mappings.map((mapping) => mapping.provider))];
   const now = dependencies.now ?? (() => new Date());
   const startedAt = now();
   const jobRun = await dependencies.jobRunRepository.startJobRun({
     kind: ingestMarketBaselinesJobKind,
     target: "market-baselines",
     metadata: {
-      provider: "twelve-data",
+      providers,
       baselineCount: mappings.length,
       startedAt: startedAt.toISOString(),
     },
@@ -94,7 +95,7 @@ export async function ingestMarketBaselines(
     processedCount,
     errorSummary: failures.length === 0 ? null : summarizeFailures(failures),
     metadata: {
-      provider: "twelve-data",
+      providers,
       attemptedCount: mappings.length,
       processedCount,
       failureCount: failures.length,

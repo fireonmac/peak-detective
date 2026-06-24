@@ -83,6 +83,12 @@ pnpm harness:verify
 - 검증: `pnpm --filter @peak-detective/jobs typecheck` 통과, `pnpm --filter @peak-detective/jobs test` 통과. Integration test는 실제 PostgreSQL에 migration 후 같은 기준선 2개를 두 번 실행해 observation 2개와 job run 2개를 확인했다.
 - 다음: Application Service가 market baseline 조회 모델을 Repository interface로 읽도록 만들고, RSC 기준선 카드가 DB 조회 모델만 사용하게 연결한다.
 
+### 2026-06-25 — Job runner review fixes
+
+- 상태: 리뷰 반영
+- 범위: provider 응답 symbol과 요청 symbol 불일치 검증 추가, fixture CLI를 `ingest-market-baselines:fixture`로 명시, Job metadata provider 값을 mapping에서 유도
+- 검증: `pnpm --filter @peak-detective/market-baselines typecheck` 통과, `pnpm --filter @peak-detective/market-baselines test` 통과, `pnpm --filter @peak-detective/jobs typecheck` 통과, `pnpm --filter @peak-detective/jobs test` 통과, 테스트 DB 대상 `pnpm --filter @peak-detective/jobs ingest-market-baselines:fixture` 통과
+
 ## 결과
 
 진행 중.

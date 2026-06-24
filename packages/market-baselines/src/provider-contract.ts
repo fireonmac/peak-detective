@@ -223,6 +223,13 @@ export function normalizeTwelveDataQuote(
     });
   }
 
+  if (parsed.value.symbol !== context.providerSymbol) {
+    return providerFailure("invalid_response", {
+      ...context,
+      message: `Provider response symbol ${parsed.value.symbol} did not match requested symbol ${context.providerSymbol}.`,
+    });
+  }
+
   const definition = findMarketBaselineDefinition(context.baselineId);
   const observedAt = parsed.value.timestamp ?? parseProviderDate(parsed.value.datetime);
   if (observedAt === null) {
