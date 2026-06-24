@@ -1,17 +1,16 @@
-import assert from "node:assert/strict";
-import test from "node:test";
-import type { ObservationRepository } from "../src/index.ts";
+import { expect, test } from "vitest";
+import type { IndicatorObservationRepository } from "../src/index.ts";
 
-test("observation repository contract stays framework independent", () => {
+test("indicator observation repository contract stays framework independent", () => {
   const requiredMethods = [
-    "upsertObservation",
-    "findLatestObservation",
-    "findObservationsInRange",
-  ] satisfies Array<keyof ObservationRepository>;
+    "upsertIndicatorObservation",
+    "findLatestIndicatorObservation",
+    "findIndicatorObservationsInRange",
+  ] satisfies Array<keyof IndicatorObservationRepository>;
 
-  assert.deepEqual(requiredMethods, [
-    "upsertObservation",
-    "findLatestObservation",
-    "findObservationsInRange",
+  expect(requiredMethods).toEqual([
+    "upsertIndicatorObservation",
+    "findLatestIndicatorObservation",
+    "findIndicatorObservationsInRange",
   ]);
 });
