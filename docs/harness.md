@@ -113,7 +113,7 @@ On demand
 
 ## 권한 모델
 
-권한의 상세 운영 규칙은 [@playbook의 격리와 통합](playbook.md#격리와-통합)과 [@conventions의 Git 규칙](conventions.md#git과-pr)을 따릅니다. 하네스가 고정하는 경계는 세 가지입니다.
+권한의 상세 운영 규칙은 [@playbook의 격리와 통합](playbook.md#격리와-통합), [@conventions의 PR 규칙](conventions.md#pr-규칙), [Merge 규칙](conventions.md#merge-규칙)을 따릅니다. 하네스가 고정하는 경계는 세 가지입니다.
 
 - 저장소 정본, 허용 범위, 결정적 Gate를 벗어나는 변경은 에스컬레이션합니다.
 - push, PR 생성, merge, 원격 정리, 배포, production migration은 명시적 승인 경계로 둡니다.

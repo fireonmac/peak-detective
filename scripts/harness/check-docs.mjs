@@ -186,6 +186,41 @@ function acceptanceCheckboxes(body) {
   );
 }
 
+function githubHeadingSlug(heading) {
+  return heading
+    .replace(/`([^`]*)`/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{Letter}\p{Number}\s-]/gu, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function markdownAnchors(file) {
+  const counts = new Map();
+  const anchors = new Set();
+  const headings = text(file).matchAll(/^#{1,6}\s+(.+)$/gm);
+
+  for (const [, heading] of headings) {
+    const base = githubHeadingSlug(heading);
+    const count = counts.get(base) ?? 0;
+    counts.set(base, count + 1);
+    anchors.add(count === 0 ? base : `${base}-${count}`);
+  }
+
+  return anchors;
+}
+
+function decodeFragment(fragment) {
+  try {
+    return decodeURIComponent(fragment);
+  } catch {
+    return fragment;
+  }
+}
+
 function buildContext() {
   const markdownFiles = readMarkdownFiles();
   const rootPackage = json("package.json");
@@ -249,20 +284,35 @@ const rules = [
   {
     name: "Markdown local links resolve",
     run(ctx) {
+      const anchorCache = new Map();
+
       for (const file of ctx.markdownFiles) {
         const body = text(file);
         const links = body.matchAll(/\[[^\]]*\]\(([^)]+)\)/g);
 
         for (const match of links) {
           const raw = match[1].trim().replace(/^<|>$/g, "");
-          if (/^(https?:|mailto:|#)/.test(raw)) continue;
+          if (/^(https?:|mailto:)/.test(raw)) continue;
 
-          const target = raw.split("#", 1)[0];
-          if (!target) continue;
+          const [target, fragment] = raw.split("#", 2);
+          const targetFile = target || file;
 
-          const resolved = resolve(root, dirname(file), target);
+          const resolved = resolve(root, dirname(file), targetFile);
           if (!existsSync(resolved)) {
             fail(`${file}: missing local link target ${raw}`);
+            continue;
+          }
+
+          if (fragment && resolved.endsWith(".md")) {
+            const markdownFile = relative(root, resolved);
+            if (!anchorCache.has(markdownFile)) {
+              anchorCache.set(markdownFile, markdownAnchors(markdownFile));
+            }
+
+            const anchor = githubHeadingSlug(decodeFragment(fragment));
+            if (!anchorCache.get(markdownFile).has(anchor)) {
+              fail(`${file}: missing local link heading ${raw}`);
+            }
           }
         }
       }
