@@ -1,8 +1,9 @@
 ---
 id: phase-1-foundation
 phase: 1
-status: active
+status: completed
 updated: 2026-06-24
+completed: 2026-06-24
 ---
 
 # Phase 1 — 개발 기반 구성
@@ -46,7 +47,7 @@ DB schema, 외부 provider 연결, 실제 지표 계산과 제품 UI는 변경�
 
 ## 검증
 
-최종 Gate는 다음 명령으로 실행한다.
+최종 Gate는 다음 명령으로 실행했다.
 
 ```text
 pnpm install --frozen-lockfile
@@ -81,18 +82,17 @@ pnpm harness:review
 - advisory: 첫 리뷰의 유효 지적이었던 빈 test Gate를 실제 Node test로 수정; 최종 리뷰에서 추가 위험 없음
 - 다음: 변경 커밋, Draft PR 생성, GitHub CI와 Final Review 통과 후 merge 및 Phase 2 전환
 
-### 2026-06-24 리뷰 반영
+### 2026-06-24 머지 후 정리
 
-- 완료: advisory review가 지적한 `--binary` 사용을 제거하고, lockfile·ico는 통계와 입력 양쪽에서 제외하도록 정리
-- 완료: untracked 파일은 크기 상한을 두어 대용량 데이터가 리뷰 입력을 망치지 않도록 방어
-- 완료: `apps/web` 테스트 스크립트를 `node --test`로 단순화하고, tsconfig는 `typescript`의 JSONC 파서로 검증하도록 강화
-- 완료: 시작 페이지를 한국어 제품 소개 문구로 바꾸어 metadata와 본문 언어를 일치시킴
-- 검증: `bash -n scripts/advisory-review.sh`, `git diff --check`, `pnpm harness:verify` 통과
-- 메모: 새 advisory review는 검토 중이며, deterministic Gate는 다시 통과했다.
+- 완료: PR `#1`을 머지하고 작업 브랜치 기준 히스토리를 한국어 Conventional Commits으로 정리
+- 완료: 커밋·PR 규칙을 `docs/conventions.md`로 문서화하고 문서 지도와 라우터에 연결
+- 완료: 로컬 작업 트리에서 `.pnpm-store` 찌꺼기를 제거
+- 완료: 최종 재리뷰 누락을 방지하도록 `pr-review-loop` 스킬을 갱신
+- 다음: Phase 2 실행 계획을 활성화하고 PostgreSQL·Drizzle 기반을 시작
 
 ## 결과
 
-구현과 로컬 검증은 완료했다. 저장소 정책상 커밋·Draft PR·원격 CI·Final Review·merge가 남아 있어 계획은 통합 완료 전까지 active로 유지한다.
+Phase 1의 구현과 로컬 검증은 완료했고, PR 머지와 후속 정리는 끝났다. 다음 작업은 Phase 2 실행 계획으로 넘어가는 것이다.
 
 ## 수정사항 보고서
 
@@ -104,6 +104,8 @@ pnpm harness:review
   - 실제로 실행되는 Node test를 추가해 현재 검증이 허수 체크가 아니도록 만들었다.
   - GitHub Actions CI를 추가해 새 checkout 기준의 frozen install과 전체 검증을 자동화했다.
   - advisory review 입력에 committed, staged, unstaged, untracked 변경을 모두 포함하도록 조정했다.
+  - 커밋·PR 규칙을 별도 `@conventions` 문서로 고정하고 project-context 라우팅에 연결했다.
+  - 최종 재리뷰 누락을 막도록 `pr-review-loop` 스킬을 갱신했다.
 - 검증 결과:
   - `node scripts/harness/check-docs.mjs`
   - `pnpm install --frozen-lockfile`
@@ -116,5 +118,4 @@ pnpm harness:review
   - 새 checkout 상당 복사본에서도 install과 `harness:verify` 통과
 - 현재 판단:
   - Phase 1의 구현과 로컬 검증은 끝났다.
-  - 아직 남은 건 커밋, Draft PR, 원격 CI, Final Review, merge다.
-  - 그 다음에야 phase-2 전환이 깔끔하게 가능하다.
+  - Phase 2 PostgreSQL·Drizzle·Repository 작업을 시작할 준비가 됐다.
