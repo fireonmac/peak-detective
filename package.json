@@ -9,13 +9,14 @@
     "build": "pnpm -r run build",
     "lint": "pnpm -r run lint",
     "typecheck": "pnpm -r run typecheck",
-    "harness:verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "harness:verify": "node scripts/harness/check-docs.mjs && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "harness:review": "./scripts/advisory-review.sh"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.33.3",
-  "private": "true",
+  "private": true,
   "engines": {
     "node": ">=22.22.3",
     "pnpm": ">=10.33.3"
