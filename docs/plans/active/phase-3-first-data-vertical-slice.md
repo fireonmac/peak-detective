@@ -41,7 +41,8 @@ PWA, push, 다중 지표 점수, 장기 캐시·queue·Hono 도입은 변경하�
 - [x] 중복 실행이 observation 중복 저장을 만들지 않음
 - [x] Application Service가 Repository interface만 통해 조회함
 - [x] RSC 카드가 DB 조회 모델을 표시하고 외부 provider를 직접 호출하지 않음
-- [ ] 실패·지연·빈 상태와 모바일·데스크톱 표시를 검증함
+- [x] 실패·지연·빈 상태와 모바일·데스크톱 표시를 검증함
+- [ ] 30일 sparkline/history 조회 계약과 카드 표현 범위를 확정함
 
 ## 검증
 
@@ -96,6 +97,14 @@ pnpm harness:verify
 - 검증: `pnpm install --frozen-lockfile` 통과, `pnpm --filter @peak-detective/market-baselines typecheck` 통과, `pnpm --filter @peak-detective/market-baselines test` 통과, `pnpm --filter web typecheck` 통과, `pnpm --filter web test` 통과, `pnpm --filter @peak-detective/jobs typecheck` 통과, `pnpm --filter @peak-detective/jobs test` 통과, `pnpm --filter web lint` 통과, `pnpm --filter web build` 통과, `pnpm typecheck` 통과, `pnpm test` 통과, `pnpm lint` 통과, `pnpm harness:verify` 통과
 - 비고: sandbox 안에서는 PostgreSQL integration test가 `localhost:55432` 접근 `EPERM`으로 실패하고 Next/Turbopack build가 worker port binding 권한으로 실패해 권한 있는 실행으로 재검증했다.
 - 다음: 실패·지연·빈 상태가 카드 UI에서 의도대로 보이는지 확인하고 모바일·데스크톱 표시를 검증한다.
+
+### 2026-06-25 — 기준선 카드 상태와 반응형 검증
+
+- 상태: 상태 UI 검증 완료
+- 범위: 기준선 카드 presenter를 테스트 가능한 컴포넌트로 분리하고 delayed, stale, missing, failed 문구와 반응형 grid contract를 component test로 고정
+- 자동 검증: `pnpm --filter web test` 통과, `pnpm --filter web typecheck` 통과, `pnpm --filter web lint` 통과
+- 수동 검증: in-app browser에서 `http://localhost:3000/`을 390x844 viewport로 확인해 첫 줄 2개, 1280x800 viewport로 확인해 첫 줄 6개와 가로 overflow 없음, browser console error 없음
+- 다음: 30일 sparkline/history 조회 계약과 카드 표현 범위를 확정한다.
 
 ## 결과
 
