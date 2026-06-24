@@ -1,0 +1,25 @@
+{
+  "name": "@peak-detective/jobs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "ingest-market-baselines": "tsx src/cli/ingest-market-baselines.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@peak-detective/core": "workspace:*",
+    "@peak-detective/db": "workspace:*",
+    "@peak-detective/market-baselines": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "drizzle-orm": "0.45.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5"
+  }
+}

@@ -37,8 +37,8 @@ PWA, push, 다중 지표 점수, 장기 캐시·queue·Hono 도입은 변경하�
 - [x] provider 응답을 런타임 검증하고 adapter 출력 DTO로 정규화함
 - [x] timeout, HTTP 오류, rate limit, 빈 응답을 도메인 상태로 다룸
 - [x] source 관측 시각, 저장 시각, freshness 상태를 분리함
-- [ ] Job 실행이 `job_runs`에 성공·부분 성공·실패와 처리량을 기록함
-- [ ] 중복 실행이 observation 중복 저장을 만들지 않음
+- [x] Job 실행이 `job_runs`에 성공·부분 성공·실패와 처리량을 기록함
+- [x] 중복 실행이 observation 중복 저장을 만들지 않음
 - [ ] Application Service가 Repository interface만 통해 조회함
 - [ ] RSC 카드가 DB 조회 모델을 표시하고 외부 provider를 직접 호출하지 않음
 - [ ] 실패·지연·빈 상태와 모바일·데스크톱 표시를 검증함
@@ -75,6 +75,13 @@ pnpm harness:verify
 - 다음: `packages/jobs`에 `ingest-market-baselines` 실행기를 만들고 adapter DTO를 `IndicatorObservationRepository` upsert 입력으로 연결한다.
 - 명확화: provider contract는 독립 `contracts` 패키지가 아니라 `market-baselines` 경계 안에 둔다. 계약은 artifact가 아니라 시장 기준선 provider 교체 경계의 일부다.
 - 후속 문서화: 새 package나 public contract 작업은 artifact 종류가 아니라 소유 기능·외부 경계 기준으로 배치하도록 `@architecture`와 `@playbook`에 기준을 추가한다.
+
+### 2026-06-25 — Job runner
+
+- 상태: `ingest-market-baselines` CLI runner 구현
+- 범위: `@peak-detective/jobs` 패키지 추가, `JobRunRepository` 계약과 Drizzle 구현 추가, fixture provider로 adapter DTO를 `IndicatorObservationRepository` upsert 입력에 연결
+- 검증: `pnpm --filter @peak-detective/jobs typecheck` 통과, `pnpm --filter @peak-detective/jobs test` 통과. Integration test는 실제 PostgreSQL에 migration 후 같은 기준선 2개를 두 번 실행해 observation 2개와 job run 2개를 확인했다.
+- 다음: Application Service가 market baseline 조회 모델을 Repository interface로 읽도록 만들고, RSC 기준선 카드가 DB 조회 모델만 사용하게 연결한다.
 
 ## 결과
 

@@ -107,3 +107,37 @@ export interface IndicatorObservationRepository {
   ): Promise<IndicatorObservation | null>;
   findIndicatorObservationsInRange(query: IndicatorObservationRangeQuery): Promise<IndicatorObservation[]>;
 }
+
+export type JobRunStatus = "running" | "succeeded" | "failed" | "partial";
+
+export interface JobRun {
+  id: string;
+  kind: string;
+  target: string | null;
+  startedAt: Date;
+  finishedAt: Date | null;
+  status: JobRunStatus;
+  processedCount: number;
+  errorSummary: string | null;
+  metadata: Record<string, unknown>;
+}
+
+export interface StartJobRunInput {
+  kind: string;
+  target?: string | null;
+  metadata?: Record<string, unknown>;
+}
+
+export interface FinishJobRunInput {
+  id: string;
+  status: Exclude<JobRunStatus, "running">;
+  processedCount: number;
+  errorSummary?: string | null;
+  metadata?: Record<string, unknown>;
+  finishedAt?: Date;
+}
+
+export interface JobRunRepository {
+  startJobRun(input: StartJobRunInput): Promise<JobRun>;
+  finishJobRun(input: FinishJobRunInput): Promise<JobRun>;
+}

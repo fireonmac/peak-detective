@@ -216,7 +216,7 @@ flowchart LR
 
 Job 종류:
 
-- `ingest-market-data`
+- `ingest-market-baselines`
 - `normalize-indicators`
 - `calculate-score-snapshots`
 - `backfill-range`

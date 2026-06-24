@@ -11,7 +11,7 @@
 | 활성 계획 | [Phase 3 첫 데이터 세로 슬라이스](plans/active/phase-3-first-data-vertical-slice.md) |
 | 마지막 완료 작업 | [Phase 2 PostgreSQL과 Drizzle](plans/completed/2026-06-24-phase-2-postgresql-drizzle-repository.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | `ingest-market-baselines` Job을 만들고 adapter DTO를 Repository upsert로 연결 |
+| 다음 작업 | market baseline Application Service 조회 모델을 만들고 RSC 카드와 연결 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -19,7 +19,7 @@
 
 ### Now
 
-- Phase 3 준비: 첫 provider adapter contract 구현, Job 연결 준비
+- Phase 3 준비: 첫 provider adapter contract와 `ingest-market-baselines` Job runner 구현
 
 ### Next
 
