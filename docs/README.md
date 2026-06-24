@@ -32,7 +32,7 @@
 | 문서 | 역할 |
 |---|---|
 | [하네스 결정 기록](harness-decisions.md) | 도구·모델·컨텍스트·검증 정책의 선택과 재검토 조건 |
-| [하네스 참고 자료](references/harness.md) | Codex, Antigravity, Hermes와 보류 도구의 공식 자료 |
+| [하네스 참고 자료](references/harness.md) | Codex, Hermes와 보류 도구의 공식 자료 |
 | [실행 계획](plans/README.md) | 활성 작업, 완료된 작업과 backlog의 수명주기 |
 
 ## 현재 작업

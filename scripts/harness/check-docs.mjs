@@ -91,6 +91,7 @@ const stalePatterns = [
   [/harness\/(README|playbook|decisions|references)\.md/g, "legacy harness documentation path"],
   [/context-map\.yaml/g, "removed context-map reference"],
   [/\.opencode\/skills\/project-context/g, "removed OpenCode-specific context skill path"],
+  [/Antigravity/gi, "removed alternate runner reference"],
 ];
 
 for (const file of activeFiles) {

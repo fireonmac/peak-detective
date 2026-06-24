@@ -58,6 +58,7 @@ git diff --check
 - 완료: `@harness`, `@playbook`, 하네스 결정 기록에 intake protocol을 반영
 - 완료: `check-docs`가 AGENTS intake protocol과 PR template intake 섹션을 검사하도록 보강
 - 검증: `node scripts/harness/check-docs.mjs`, `pnpm harness:verify`, `git diff --check` 통과
+- 완료: Codex Pro 전환 상태에 맞춰 활성 문서의 이전 runner 참조를 제거하고 재유입 방지 검사를 추가
 - 다음: PR에서 review 후 merge되면 이 계획을 completed로 이동
 
 ## 결과
