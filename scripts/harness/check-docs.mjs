@@ -119,6 +119,12 @@ function readMarkdownFiles() {
     .map((path) => relative(root, path))];
 }
 
+function readPlanFiles(kind) {
+  return walk(absolute(`docs/plans/${kind}`))
+    .filter((path) => path.endsWith(".md"))
+    .map((path) => relative(root, path));
+}
+
 function isActiveMarkdown(file) {
   return !file.startsWith("docs/archive/") && !file.startsWith("docs/plans/completed/");
 }
@@ -287,6 +293,26 @@ const rules = [
 
       if (!/^status:\s*active$/m.test(readFileSync(planPath, "utf8"))) {
         fail(`${relative(root, planPath)}: active plan must declare status: active`);
+      }
+    },
+  },
+  {
+    name: "Plan files match their lifecycle directories",
+    run() {
+      for (const file of readPlanFiles("active")) {
+        if (!/^status:\s*active$/m.test(text(file))) {
+          fail(`${file}: active plan must declare status: active`);
+        }
+      }
+
+      for (const file of readPlanFiles("completed")) {
+        const body = text(file);
+        if (!/^status:\s*completed$/m.test(body)) {
+          fail(`${file}: completed plan must declare status: completed`);
+        }
+        if (!/^completed:\s*\d{4}-\d{2}-\d{2}$/m.test(body)) {
+          fail(`${file}: completed plan must declare completed: YYYY-MM-DD`);
+        }
       }
     },
   },

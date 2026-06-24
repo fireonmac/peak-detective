@@ -1,8 +1,8 @@
 ---
 id: harness-work-intake
 phase: harness
-status: active
-updated: 2026-06-24
+status: completed
+completed: 2026-06-24
 ---
 
 # Harness — 작업 Intake 프로토콜 정리
@@ -66,8 +66,9 @@ git diff --check
 - 완료: `@decisions` 범위를 제품·기술·방향성 결정으로 명확히 하고, 미사용 `harness/` artifact placeholder를 제거
 - 완료: `check-docs`를 선언형 rule group catalog와 공통 runner 구조로 리팩터링해 새 규칙 추가 지점을 명확히 함
 - 완료: 특정 repository 계약명 검사를 `PUBLIC_CONTRACT_DOC_SYNC` 카탈로그로 분리해 예외성 하드코딩을 줄임
-- 다음: PR에서 review 후 merge되면 이 계획을 completed로 이동
+- 완료: 완료된 intake 계획을 `completed/`로 이동하고 active/completed plan lifecycle 검사를 추가
+- 다음: PR #7 merge 후 Phase 3 active plan을 이어서 실행
 
 ## 결과
 
-구현과 검증은 완료했다. PR merge 후 완료 계획으로 이동한다.
+구현과 검증은 완료했다. PR #7은 merge-ready 상태이며 최종 merge는 사용자 소유다.
