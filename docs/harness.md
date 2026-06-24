@@ -43,7 +43,7 @@ Orient
 | 역할 | 책임 | 권한 기본값 |
 |---|---|---|
 | Planner | 컨텍스트 선택, 작업 계약, 결정 영향 분석 | 읽기 중심 |
-| Executor | 허용 범위 구현과 자체 검증 | Medium·Large/병렬 작업의 worktree 내부 편집 |
+| Executor | 허용 범위 구현과 자체 검증 | 작업 브랜치 내부 편집, 필요 시 별도 worktree |
 | Deterministic Verifier | 링크·lint·test·build 등 재현 가능한 검사 | 실행 전용 |
 | Advisory Reviewer | 의미상 누락과 위험 후보 탐색 | 읽기 전용 |
 | Final Reviewer | acceptance와 결정 적합성 판정 | 읽기·승인 |
@@ -108,12 +108,12 @@ verification:
 ## 실행 흐름
 
 1. Planner가 roadmap과 관련 역할 문서를 읽고 작업 계약을 작성합니다.
-2. Medium·Large 또는 병렬 작업이면 Executor가 task branch의 별도 worktree에서 허용 범위만 변경합니다.
+2. Executor가 작업 브랜치에서 허용 범위만 변경합니다. 병렬·장기 작업이면 별도 worktree를 선택합니다.
 3. Deterministic Verifier가 변경 종류에 맞는 Gate를 실행합니다.
 4. Advisory Reviewer가 선택적으로 의미상 누락 후보를 제시합니다.
 5. 검증된 변경을 커밋하고 Medium·Large 구현은 [PR 템플릿](../.github/pull_request_template.md)에 범위, Gate 결과와 남은 위험을 기록한 Draft PR을 만듭니다.
 6. Final Reviewer와 CI가 PR의 acceptance를 판정합니다.
-7. 승인 후 merge하고 clean 상태를 확인한 worktree와 task branch를 안전하게 제거한 뒤 결과와 다음 작업을 실행 계획과 roadmap에 반영합니다.
+7. 승인 후 merge하고 작업 브랜치와 선택적으로 만든 worktree를 안전하게 제거한 뒤 결과와 다음 작업을 실행 계획과 roadmap에 반영합니다.
 
 ## 검증 원칙
 

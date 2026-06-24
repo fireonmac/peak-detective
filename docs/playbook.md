@@ -27,13 +27,14 @@
 
 ## 격리와 통합
 
-- Small 문서 수정과 충돌 위험이 낮은 순차 작업은 현재 checkout에서 수행할 수 있다.
-- Medium·Large 구현, 병렬 작업, 서로 다른 에이전트의 편집은 task branch별 worktree를 사용한다.
+- 모든 기능·수정 작업은 브랜치를 통합 단위로 삼는다. 기본 이름은 `codex/<slug>`이며 기존 phase branch는 `task/<slug>`를 사용할 수 있다.
+- Small 문서 수정과 충돌 위험이 낮은 순차 작업은 현재 checkout에서 브랜치를 만든 뒤 수행할 수 있다.
+- 별도 Git worktree는 병렬 작업, 장기 작업, main checkout 유지가 필요한 작업에만 선택한다.
 - Medium·Large 구현은 검증·커밋 후 Draft PR을 만들고 diff, Gate 결과와 남은 위험을 리뷰 evidence로 남긴다.
-- Final Review와 CI를 통과한 뒤 merge하고 해당 worktree와 task branch를 정리한다.
+- Final Review와 CI를 통과한 뒤 merge하고 임시 브랜치와 선택적으로 만든 worktree를 정리한다.
 - push, PR 생성·merge와 원격 branch 삭제는 저장소 권한 정책에 따라 명시적으로 승인받는다.
 
-정리는 PR merge와 worktree의 clean 상태를 확인한 뒤 다음 순서로 수행한다.
+worktree를 사용한 경우 정리는 PR merge와 worktree의 clean 상태를 확인한 뒤 다음 순서로 수행한다.
 
 ```bash
 git worktree remove <worktree-path>
@@ -41,7 +42,7 @@ git branch -d <task-branch>
 git worktree list
 ```
 
-`git branch -D`나 변경이 남은 worktree의 강제 제거는 기본 절차로 사용하지 않는다. 원격 branch 삭제는 별도 승인을 받은 경우에만 수행한다.
+worktree를 쓰지 않은 일반 브랜치 작업은 merge 후 `git branch -d <branch>`로 정리한다. `git branch -D`나 변경이 남은 worktree의 강제 제거는 기본 절차로 사용하지 않는다. 원격 branch 삭제는 별도 승인을 받은 경우에만 수행한다.
 
 PR 본문은 [저장소 PR 템플릿](../.github/pull_request_template.md)의 범위, 검증 결과와 남은 위험을 채운다.
 
