@@ -72,6 +72,16 @@ const PACKAGE_TEST_SCRIPT_PATHS = [
   "packages/db/package.json",
 ];
 
+const PUBLIC_CONTRACT_DOC_SYNC = [
+  {
+    sourceFile: "packages/core/src/index.ts",
+    symbol: "IndicatorObservationRepository",
+    docsFile: "docs/architecture.md",
+    requiredText: "초기 지표 관측 저장소 계약은 `IndicatorObservationRepository`다.",
+    label: "initial indicator repository contract",
+  },
+];
+
 function fail(message) {
   errors.push(message);
 }
@@ -190,11 +200,6 @@ function architectureSyncRules(ctx) {
         ),
       snippet: "| 테스트 러너 | Vitest |",
       label: "Vitest test runner",
-    },
-    {
-      when: ctx.coreIndex.includes("IndicatorObservationRepository"),
-      snippet: "초기 지표 관측 저장소 계약은 `IndicatorObservationRepository`다.",
-      label: "IndicatorObservationRepository boundary",
     },
   ];
 }
@@ -320,11 +325,21 @@ const rules = [
     },
   },
   {
-    name: "Architecture mirrors package and public contract facts",
+    name: "Architecture mirrors package facts",
     run(ctx) {
       for (const { when, snippet, label } of architectureSyncRules(ctx)) {
         if (when && !ctx.architecture.includes(snippet)) {
           fail(`docs/architecture.md: missing technology/boundary sync for ${label}`);
+        }
+      }
+    },
+  },
+  {
+    name: "Public contracts are documented in their role docs",
+    run() {
+      for (const { sourceFile, symbol, docsFile, requiredText, label } of PUBLIC_CONTRACT_DOC_SYNC) {
+        if (text(sourceFile).includes(symbol) && !text(docsFile).includes(requiredText)) {
+          fail(`${docsFile}: missing public contract sync for ${label}`);
         }
       }
     },
