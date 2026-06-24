@@ -27,7 +27,7 @@
 
 ## 격리와 통합
 
-- 모든 기능·수정 작업은 브랜치를 통합 단위로 삼는다. 기본 이름은 `codex/<slug>`이며 기존 phase branch는 `task/<slug>`를 사용할 수 있다.
+- 모든 기능·수정 작업은 브랜치를 통합 단위로 삼는다. 브랜치 이름은 결과 중심의 짧은 slug를 사용한다.
 - Small 문서 수정과 충돌 위험이 낮은 순차 작업은 현재 checkout에서 브랜치를 만든 뒤 수행할 수 있다.
 - 별도 Git worktree는 병렬 작업, 장기 작업, main checkout 유지가 필요한 작업에만 선택한다.
 - Medium·Large 구현은 검증·커밋 후 Draft PR을 만들고 diff, Gate 결과와 남은 위험을 리뷰 evidence로 남긴다.
@@ -38,7 +38,7 @@ worktree를 사용한 경우 정리는 PR merge와 worktree의 clean 상태를 �
 
 ```bash
 git worktree remove <worktree-path>
-git branch -d <task-branch>
+git branch -d <branch>
 git worktree list
 ```
 

@@ -75,7 +75,7 @@
 ## H-008 — 브랜치와 PR 중심 통합
 
 - 결정: 모든 기능·수정 작업은 브랜치를 기본 작업 단위로 삼고, PR을 리뷰·CI·검증 evidence의 통합 경계로 사용한다.
-- 기본: 현재 checkout에서 `codex/<slug>` 또는 `task/<slug>` 브랜치를 만들고 작업한다.
+- 기본: 현재 checkout에서 결과 중심의 짧은 slug 브랜치를 만들고 작업한다.
 - worktree: 병렬 작업, 장기 작업, main checkout 유지가 필요한 경우에만 선택한다.
 - 기준: 필요한 파일·명령만 허용하고 외부 경로, 파괴적 명령, production 변경은 막는다. push, PR 생성·merge와 원격 정리는 명시적 승인 대상으로 둔다.
 - 종료: PR merge 후 작업 브랜치와 선택적으로 만든 worktree를 제거한다.
