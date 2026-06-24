@@ -10,6 +10,7 @@
 Orient
 → Route context
 → Declare task contract
+→ Check impact and plan
 → Execute in isolation
 → Run deterministic gates
 → Review semantics
@@ -107,14 +108,17 @@ verification:
 
 ## 실행 흐름
 
-1. Planner가 roadmap과 관련 역할 문서를 읽고 작업 계약을 작성합니다.
-2. Executor가 작업 브랜치에서 허용 범위만 변경합니다. 병렬·장기 작업이면 별도 worktree를 선택합니다.
-3. Deterministic Verifier가 변경 종류에 맞는 Gate를 실행합니다.
-4. Advisory Reviewer가 선택적으로 의미상 누락 후보를 제시합니다.
-5. 검증된 변경을 커밋하고 Medium·Large 구현은 [PR 템플릿](../.github/pull_request_template.md)에 범위, Gate 결과와 남은 위험을 기록한 Draft PR을 만듭니다.
-6. Final Reviewer와 CI가 PR의 acceptance를 판정합니다.
-7. PR이 준비되면 merge-ready 상태, 검증 결과, 추천 merge 방식을 보고하고 멈춥니다.
-8. 최종 merge는 사용자 소유입니다. 사용자가 특정 PR 번호와 merge 실행을 명시한 경우에만 에이전트가 merge와 후속 정리를 수행합니다.
+1. Planner가 요청을 작업 종류와 크기로 분류합니다.
+2. Planner가 roadmap, 문서 지도, project-context skill을 통해 필요한 역할 문서를 선택합니다.
+3. Planner가 코드, 설정, 문서, 실행 계획, 결정 기록, CI, 보안·데이터 경계의 영향 여부를 점검합니다.
+4. Medium·Large 작업 또는 기술 스택·package/dependency·public contract·schema/migration·하네스 변경은 구현 전에 active plan을 만들거나 갱신합니다.
+5. Executor가 작업 브랜치에서 허용 범위만 변경합니다. 병렬·장기 작업이면 별도 worktree를 선택합니다.
+6. Deterministic Verifier가 변경 종류에 맞는 Gate를 실행합니다.
+7. Advisory Reviewer가 선택적으로 의미상 누락 후보를 제시합니다.
+8. 검증된 변경을 커밋하고 Medium·Large 구현은 [PR 템플릿](../.github/pull_request_template.md)에 작업 분류, 확인한 정본 문서, 계획/예외, Gate 결과와 남은 위험을 기록한 Draft PR을 만듭니다.
+9. Final Reviewer와 CI가 PR의 acceptance를 판정합니다.
+10. PR이 준비되면 merge-ready 상태, 검증 결과, 추천 merge 방식을 보고하고 멈춥니다.
+11. 최종 merge는 사용자 소유입니다. 사용자가 특정 PR 번호와 merge 실행을 명시한 경우에만 에이전트가 merge와 후속 정리를 수행합니다.
 
 ## 검증 원칙
 

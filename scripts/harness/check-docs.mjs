@@ -135,6 +135,11 @@ if (!existsSync(resolve(root, contextSkillPath))) {
 const prTemplate = text(".github/pull_request_template.md");
 const agentsGuide = text("AGENTS.md");
 const requiredPrTemplateSnippets = [
+  "## 작업 Intake",
+  "작업 크기: Small / Medium / Large",
+  "변경 종류: 문서 / UI / Domain / Repository / Job / 기술 스택 / package·dependency / public contract / schema·migration / 하네스",
+  "확인한 정본 문서:",
+  "실행 계획: 생성함 / 기존 계획 갱신 / small-scope 예외",
   "## Merge 소유권",
   "`docs/conventions.md`의 Merge 규칙을 확인함",
   "최종 merge 실행은 사용자가 직접 하거나",
@@ -148,11 +153,16 @@ for (const snippet of requiredPrTemplateSnippets) {
 }
 
 const requiredAgentsSnippets = [
-  "## Automatic Trigger Rules",
-  "사용자는 스킬 이름이나 하네스 절차 이름을 기억할 필요가 없다.",
-  "dependency, package script, 테스트 러너",
-  "public contract, repository interface, schema, migration, package export 이름",
-  "`@architecture`, `@conventions`, `@playbook`",
+  "## Work Intake Protocol",
+  "에이전트가 모든 요청에 대해 아래 절차를 자동 적용한다.",
+  "1. Intake: 요청을 작업 종류와 크기로 분류한다.",
+  "2. Route: `docs/README.md`와 project-context skill을 사용해 필요한 정본 문서만 선택한다.",
+  "3. Impact: 코드, 설정, 문서, 실행 계획, 결정 기록, CI, 보안·데이터 경계 중 무엇이 영향을 받는지 점검한다.",
+  "4. Plan: Medium·Large 작업 또는 기술 스택·package/dependency·public contract·schema/migration·하네스 변경",
+  "5. Execute: 허용 변경 범위 안에서만 수정한다.",
+  "6. Verify: 변경 종류에 맞는 deterministic gate를 실행한다.",
+  "7. Record: 실행 계획, 관련 역할 문서, 결정 기록, PR 본문에 실제 변경·검증·남은 위험·생략 이유를 기록한다.",
+  "8. PR: PR 템플릿의 작업 분류, 확인한 정본 문서, 계획/예외, 검증, merge 소유권을 채운다.",
   "merge-ready 상태에서 멈춘다.",
 ];
 

@@ -11,16 +11,18 @@
 
 모든 문서를 선제적으로 읽지 않는다. [문서 지도](docs/README.md)와 `.agents/skills/project-context` skill의 설명에 맞춰 필요한 문서와 heading만 읽는다.
 
-## Automatic Trigger Rules
+## Work Intake Protocol
 
-사용자는 스킬 이름이나 하네스 절차 이름을 기억할 필요가 없다. 에이전트가 요청을 변경 유형으로 분류하고 필요한 정본 문서와 검증을 자동으로 선택한다.
+사용자는 스킬 이름이나 하네스 절차 이름을 기억할 필요가 없다. 에이전트가 모든 요청에 대해 아래 절차를 자동 적용한다.
 
-- dependency, package script, 테스트 러너, 빌드 도구, CI 도구를 추가·제거·교체하면 구현 전에 `@architecture`, `@conventions`, `@playbook`을 확인하고 기술 기준선·작업 규칙·검증 범위를 함께 갱신한다.
-- public contract, repository interface, schema, migration, package export 이름을 추가·변경·삭제하면 구현 전에 `@architecture`와 활성 계획을 확인하고 경계 설명과 코드 이름이 동기화되는지 점검한다.
-- 하네스 동작, PR 권한, 문서 라우팅, 검증 gate를 바꾸면 `docs/harness-decisions.md`에 결정과 재검토 조건을 먼저 남긴다.
-- Medium·Large 변경이거나 기술 스택·public contract 변경이면 `docs/plans/active`의 실행 계획을 먼저 만들거나 기존 활성 계획에 목표, 허용 범위, 완료 조건, 검증을 기록한다.
-- 위 트리거에 해당하는데 문서 갱신이 불필요하다고 판단하면, 구현 전에 그 이유를 작업 보고와 PR 본문에 명시한다.
-- PR을 올릴 때는 확인한 정본 문서, 실행한 gate, 남은 위험, merge 소유권을 PR 템플릿에 기록하고 merge-ready 상태에서 멈춘다.
+1. Intake: 요청을 작업 종류와 크기로 분류한다. 변경 종류는 문서, UI, domain, repository, job, 기술 스택, package/dependency, public contract, schema/migration, 하네스 중 해당 항목을 표시한다.
+2. Route: `docs/README.md`와 project-context skill을 사용해 필요한 정본 문서만 선택한다. 기술 스택·package·public contract·schema·하네스 변경은 구현 전에 `@architecture`, `@conventions`, `@playbook`, 필요한 결정 기록을 확인한다.
+3. Impact: 코드, 설정, 문서, 실행 계획, 결정 기록, CI, 보안·데이터 경계 중 무엇이 영향을 받는지 점검한다. 영향을 받지 않는다고 판단한 정본은 생략 이유를 남긴다.
+4. Plan: Medium·Large 작업 또는 기술 스택·package/dependency·public contract·schema/migration·하네스 변경은 구현 전에 `docs/plans/active` 계획을 만들거나 기존 활성 계획에 목표, 허용 범위, 완료 조건, 검증을 기록한다. Small 작업만 명시적 small-scope 예외로 계획을 생략할 수 있다.
+5. Execute: 허용 변경 범위 안에서만 수정한다. 새 dependency, package script, 테스트 러너, 빌드 도구, public export 이름은 코드와 역할 문서가 함께 바뀌어야 한다.
+6. Verify: 변경 종류에 맞는 deterministic gate를 실행한다. 검증 출력 없이 완료를 주장하지 않는다.
+7. Record: 실행 계획, 관련 역할 문서, 결정 기록, PR 본문에 실제 변경·검증·남은 위험·생략 이유를 기록한다.
+8. PR: PR 템플릿의 작업 분류, 확인한 정본 문서, 계획/예외, 검증, merge 소유권을 채운다. PR이 준비되면 merge-ready 상태에서 멈춘다.
 
 ## Working Contract
 

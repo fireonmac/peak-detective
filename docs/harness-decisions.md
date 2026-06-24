@@ -18,6 +18,7 @@
 | H-010 | ChatGPT Pro는 사용량 병목 후 결정 | 보류 | 반복적인 한도 소진과 추가 credit 발생 |
 | H-011 | 최종 PR merge는 사용자 소유 | 채택 | 사용자가 특정 자동 merge 정책을 새로 승인 |
 | H-012 | 코드·설정과 역할 문서의 싱크를 구조 검사로 승격 | 채택 | 문서 규모가 별도 schema나 generated index를 요구 |
+| H-013 | AGENTS.md는 작업 intake 프로토콜을 강제 | 채택 | 더 강한 machine-readable task schema가 필요할 때 |
 
 ## H-001 — 저장소 기반 portable harness
 
@@ -119,6 +120,18 @@
 - 재검토 트리거: 문서와 코드 매핑이 늘어나 수동 JavaScript rule보다 schema, generated inventory, 또는 별도 docs sync index가 더 안전해질 때.
 - 검증 방법: `node scripts/harness/check-docs.mjs`가 package manager, web stack, DB/ORM, 테스트 러너, 초기 repository contract 이름의 architecture sync를 검사한다.
 - 영향받는 adapter: 문서 하네스, PR 검증, Codex Desktop 작업 루프.
+
+## H-013 — AGENTS.md 작업 intake 프로토콜
+
+- 날짜: 2026-06-24
+- 상태: 채택
+- 맥락: `AGENTS.md`의 자동 트리거 규칙이 예외 목록처럼 보였고, 실제 작업이 어떤 순서로 진행되어야 하는지 충분히 강제하지 못했다.
+- 결정: `AGENTS.md`는 모든 작업에 적용되는 Intake → Route → Impact → Plan → Execute → Verify → Record → PR 프로토콜을 명시한다. 사용자는 스킬명이나 절차명을 기억하지 않으며, 에이전트가 작업 종류와 크기를 분류해 필요한 정본 문서와 계획을 자동 선택한다.
+- 이유: 하네스는 특정 예외를 기억하는 체크리스트가 아니라, 매 작업의 진입·영향 분석·검증·기록을 강제하는 실행 계약이어야 한다.
+- 포기한 것: dependency, public contract, schema 같은 위험 항목만 나열하고 나머지는 에이전트 재량에 맡기는 방식.
+- 재검토 트리거: 작업 계약을 YAML/schema로 기계 검증하거나, PR 생성 전에 task manifest artifact를 요구하게 될 때.
+- 검증 방법: `node scripts/harness/check-docs.mjs`가 AGENTS intake protocol과 PR template intake 섹션의 존재를 검사한다.
+- 영향받는 adapter: AGENTS 진입점, 문서 하네스, PR 템플릿, Codex Desktop 작업 루프.
 
 ## 새 결정 템플릿
 
