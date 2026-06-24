@@ -9,8 +9,8 @@
 | H-001 | 하네스 정본은 저장소에 둔다 | 채택 | 재검토하지 않음 |
 | H-002 | Codex GPT-5.5를 설계·최종 리뷰에 사용 | 채택 | 품질·비용 실측이 다른 모델에 열세 |
 | H-003 | Antigravity를 주 구현 실행기로 사용 | 채택 | 자동화·모델 제어·안정성 병목 |
-| H-004 | OpenCode를 programmable runner로 사용 | 채택 | local review 운영 비용이나 신뢰성이 효용보다 클 때 |
-| H-005 | Qwen 3.6 27B는 advisory only | 채택 | 저장소 eval에서 편집 신뢰성 입증 |
+| H-004 | Codex-first programmable runner로 전환 | 채택 | Codex 자동화가 반복 병목이 되거나 외부 runner 요구가 생김 |
+| H-005 | 로컬 LLM 리뷰를 사용하지 않음 | 채택 | 비용·한도·보안 요구가 바뀌어도 별도 결정 필요 |
 | H-006 | deterministic Gate가 모델 리뷰보다 우선 | 채택 | 재검토하지 않음 |
 | H-007 | 컨텍스트는 역할별로 선택 로드 | 채택 | 문서 규모가 별도 검색 index를 요구 |
 | H-008 | Medium·Large/병렬 작업은 worktree, 구현 통합은 PR 사용 | 채택 | 격리·리뷰 비용이 효용보다 반복적으로 클 때 |
@@ -38,21 +38,26 @@
 - 제한: task contract 밖 설계 변경을 독자적으로 승인하지 않는다.
 - 안전: 저장소 밖 접근과 파괴적 명령은 막고 push·배포는 승인 대상으로 둔다.
 
-## H-004 — OpenCode는 runner
+## H-004 — Codex-first programmable runner
 
-- 결정: OpenCode를 두 번째 구현자가 아니라 하네스 command, 로컬 모델, batch, 향후 GitHub 자동화 실행기로 사용한다.
-- 이유: `AGENTS.md`, on-demand skills, 세밀한 권한, Ollama, headless run, TypeScript SDK가 저장소 하네스와 잘 맞는다.
-- 초기 범위: 문서 검사, 실패 요약, local review, task artifact 처리.
-- 현재 구현: workspace에 OpenCode 버전을 고정하고 `opencode.json`에 최소 권한과 Ollama provider를 설정했다. `/task`, `/verify`, `/review`, 읽기 전용 `advisory-reviewer` agent가 저장소 명령과 로컬 Qwen를 연결하며 `pnpm opencode:check`가 실제 설정 해석과 skill 발견을 검사한다. advisory review는 로컬 실행과 별개로 self-hosted GitHub Actions 러너에서 PR 코멘트로 비동기 게시된다.
-- 재검토: Antigravity보다 구현 자동화 성능이 명확히 우수하면 주 실행기 역할을 비교한다.
+- 날짜: 2026-06-24
+- 상태: 채택
+- 결정: OpenCode 전용 runner 계획과 구현을 제거하고 Codex Desktop, Codex worktree, `codex exec`, Codex SDK, Codex GitHub Action을 기본 자동화 실행면으로 사용한다.
+- 이유: Codex Desktop이 이미 skills, worktree, review pane, Git 작업, MCP, automations를 지원하고, 비대화형·CI 작업은 `codex exec`, SDK, GitHub Action으로 분리할 수 있다.
+- 패턴: 사람-대화형 설계·리뷰는 Codex Desktop, 반복 로컬 검사는 Codex app automation 또는 `codex exec`, CI·PR 자동화는 Codex GitHub Action, 내부 도구화는 Codex SDK를 우선한다.
+- adapter: repo skill은 OpenCode 전용 `.opencode/skills`가 아니라 Codex와 여러 agent가 공유 가능한 `.agents/skills`에 둔다.
+- 포기: OpenCode server, TypeScript SDK, OpenCode provider 설정을 이 저장소 하네스의 정식 실행면으로 유지하지 않는다.
+- 재검토: Codex SDK/Action이 필요한 승인·비용·격리 요구를 충족하지 못하거나, Hermes 같은 외부 agent가 메시징·원격 상주·장기 메모리 요구를 명확히 해결할 때 비교한다.
 
-## H-005 — Qwen는 advisory only
+## H-005 — 로컬 LLM 리뷰 제외
 
-- 결정: Ollama의 Qwen 3.6 27B는 읽기 전용 보조 분석에 사용한다.
-- 이유: 이미 보유한 M4 Max 64GB 서버를 반복 작업에 활용해 cloud token을 절약한다.
-- 허용: diff·로그 요약, 누락 후보, 문서 분류, PR 초안.
-- 금지: 완료 승인, 보안 통과, migration 안전성, 아키텍처 변경, 무검증 편집.
-- 승격 조건: 저장소 전용 eval에서 충분한 tool-use, scope 준수, 수정 정확도를 입증한다.
+- 날짜: 2026-06-24
+- 상태: 채택
+- 결정: Gemma, Qwen, Ollama 등 로컬 LLM을 하네스 runner, advisory review, 완료 Gate에 사용하지 않는다.
+- 이유: 하네스 실행면을 Codex Desktop과 Codex 자동화면으로 단순화하고, 로컬 모델 설치·상태·성능 편차를 검증 체계에서 제거한다.
+- 정리: 과거 로컬 LLM 리뷰 로그도 현재 작업 기록에서 제거한다.
+- 금지: 새 작업의 필수 검증, PR 리뷰, 자동화, 완료 판단에 로컬 LLM 출력을 요구하는 것.
+- 재검토: 없음. 다시 도입하려면 새 하네스 결정으로 비용, 보안, 재현성, 실패 처리 기준을 먼저 정의한다.
 
 ## H-006 — 결정적 검증 우선
 
@@ -77,10 +82,10 @@
 
 ## H-009 — 추가 framework 보류
 
-- Hermes: 개인 메모리·cron·메시징 요구가 생길 때 검토한다.
+- Hermes: 개인 메모리, 메시징 gateway, 원격/VPS 상주 agent, Nous Portal 또는 Codex OAuth provider를 통한 다중 모델 라우팅 요구가 생길 때 검토한다. 현재는 repo 하네스의 정본이나 runner로 채택하지 않는다.
 - OpenHands: GitHub Issue → 격리 구현 → PR의 대규모 자동화가 필요할 때 검토한다.
 - LangGraph: 장기 실행 상태 머신, 중단·재개, human approval graph가 필요할 때 검토한다.
-- 현재 판단: Codex, Antigravity, OpenCode의 역할과 중복되므로 추가하지 않는다.
+- 현재 판단: Codex Desktop과 Codex 자동화면의 역할과 중복되므로 추가하지 않는다.
 
 ## H-010 — ChatGPT Pro는 실측 후
 

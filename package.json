@@ -9,9 +9,7 @@
     "build": "pnpm -r run build",
     "lint": "pnpm -r run lint",
     "typecheck": "pnpm -r run typecheck",
-    "opencode:check": "node scripts/harness/check-opencode.mjs",
-    "harness:verify": "node scripts/harness/check-docs.mjs && pnpm opencode:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
-    "harness:review": "./scripts/advisory-review.sh"
+    "harness:verify": "node scripts/harness/check-docs.mjs && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "keywords": [],
   "author": "",
@@ -21,13 +19,5 @@
   "engines": {
     "node": ">=22.22.3",
     "pnpm": ">=10.33.3"
-  },
-  "devDependencies": {
-    "opencode-ai": "1.17.9"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "opencode-ai"
-    ]
   }
 }

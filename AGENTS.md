@@ -9,7 +9,7 @@
 3. [실행 체크리스트](docs/playbook.md)에서 대상 항목과 완료 기준을 확인한다.
 4. 하네스 동작이나 실행기 선택이 필요하면 [@harness](docs/harness.md)를 따른다.
 
-모든 문서를 선제적으로 읽지 않는다. [문서 지도](docs/README.md)와 `project-context` skill의 설명에 맞춰 필요한 문서와 heading만 읽는다.
+모든 문서를 선제적으로 읽지 않는다. [문서 지도](docs/README.md)와 `.agents/skills/project-context` skill의 설명에 맞춰 필요한 문서와 heading만 읽는다.
 
 ## Working Contract
 
@@ -32,5 +32,5 @@
 - Small 문서 수정처럼 충돌·격리 위험이 낮은 순차 작업은 현재 checkout에서 수행할 수 있다.
 - Medium·Large 구현은 검증·커밋 후 PR을 리뷰와 CI evidence 경계로 사용하고, merge 뒤 worktree를 제거한다.
 - 저장소 밖 파일 접근, 파괴적 명령, push, 배포, production migration은 명시적 승인을 요구한다.
-- 로컬 Qwen는 초기에는 읽기 전용 advisory reviewer로만 사용한다.
+- 로컬 LLM은 하네스나 리뷰 Gate에 사용하지 않는다.
 - 비밀 값, 원본 금융 데이터 응답의 민감 정보, 사용자 정보는 대화 메모리에 저장하지 않는다.
