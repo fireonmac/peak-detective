@@ -1,6 +1,8 @@
-# @decisions — 기술 결정 기록
+# @decisions — 제품·기술 결정 기록
 
-이 문서는 현재 유효한 기술 결정과 재검토 조건의 정본입니다. 구현 방법은 [@architecture](architecture.md), 작업 순서는 [@roadmap](roadmap.md)을 따릅니다.
+이 문서는 현재 유효한 제품 방향, 범위, 정보 구조, 런타임 기술 결정과 재검토 조건의 정본입니다. 현재 상태는 [@product](product.md), [@design](design.md), [@architecture](architecture.md)에 두고, 이 문서는 왜 그런 선택을 했는지와 언제 바꿀지를 기록합니다. 작업 순서는 [@roadmap](roadmap.md)을 따릅니다.
+
+커밋 메시지, 파일 배치, PR 메타데이터 같은 일상 작업 관례는 [@conventions](conventions.md)에 둡니다. 에이전트 도구, 권한, 컨텍스트 로딩, 검증 Gate 같은 하네스 결정은 [하네스 결정 기록](harness-decisions.md)에 둡니다.
 
 결정이 바뀌면 기존 항목을 조용히 덮어쓰지 않습니다. 상태를 `대체됨`으로 바꾸고 날짜가 있는 새 결정을 추가합니다. 재구성 전의 상세 논의는 [기존 기술 결정 저널](archive/2026-06-23/peak-detective-technical-decision-journal.md)에 보존되어 있습니다.
 

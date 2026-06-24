@@ -1,6 +1,6 @@
 # 하네스 결정 기록
 
-이 문서는 에이전트 작업 시스템의 도구 선택, 모델 역할, 컨텍스트와 검증 정책을 기록한다. 제품 런타임 기술 결정은 [@decisions](decisions.md)에 둔다.
+이 문서는 에이전트 작업 시스템의 도구 선택, 모델 역할, 컨텍스트와 검증 정책을 기록한다. 제품·기술·방향성 결정은 [@decisions](decisions.md)에 둔다.
 
 ## 결정 요약
 
@@ -19,10 +19,11 @@
 | H-011 | 최종 PR merge는 사용자 소유 | 채택 | 사용자가 특정 자동 merge 정책을 새로 승인 |
 | H-012 | 코드·설정과 역할 문서의 싱크를 구조 검사로 승격 | 채택 | 문서 규모가 별도 schema나 generated index를 요구 |
 | H-013 | AGENTS.md는 작업 intake 프로토콜을 강제 | 채택 | 더 강한 machine-readable task schema가 필요할 때 |
+| H-014 | 미사용 harness artifact 디렉터리를 두지 않음 | 채택 | CI나 자동화가 task/result/eval artifact를 실제 소비할 때 |
 
 ## H-001 — 저장소 기반 portable harness
 
-- 결정: `AGENTS.md`, `docs`, `harness`, 검증 스크립트와 eval을 정본으로 둔다.
+- 결정: `AGENTS.md`, `docs`, `scripts/harness`, PR 템플릿, CI를 하네스 정본과 실행면으로 둔다.
 - 이유: 모델·IDE·요금제 변경과 무관하게 작업 기준을 유지한다.
 - 포기: 특정 도구의 개인 메모리만으로 더 빠르게 시작하는 편의.
 - 원칙: 플랫폼 설정은 정본을 참조하는 얇은 adapter다.
@@ -134,6 +135,18 @@
 - 재검토 트리거: 작업 계약을 YAML/schema로 기계 검증하거나, PR 생성 전에 task manifest artifact를 요구하게 될 때.
 - 검증 방법: `node scripts/harness/check-docs.mjs`가 AGENTS intake protocol과 PR template intake 섹션의 존재를 검사한다.
 - 영향받는 adapter: AGENTS 진입점, 문서 하네스, PR 템플릿, Codex Desktop 작업 루프.
+
+## H-014 — 미사용 harness artifact 디렉터리를 두지 않음
+
+- 날짜: 2026-06-24
+- 상태: 채택
+- 맥락: 초기 하네스 설계에서 `harness/templates`와 `harness/evals`를 기계용 artifact 자리로 만들었지만, 실제 작업 루프는 active plan, PR 템플릿, `scripts/harness/check-docs.mjs`, CI가 담당하고 있었다.
+- 결정: 실제 CI나 자동화가 소비하지 않는 `harness/` artifact 디렉터리는 제거한다. task/result/eval artifact가 필요해지면 consumer, schema, 검증 명령을 함께 추가한다.
+- 이유: 쓰이지 않는 미래 구조는 에이전트가 현재 정본과 실제 Gate를 오해하게 만들고 토큰과 주의력을 낭비한다.
+- 포기한 것: 실행기가 사용하지 않는 YAML 템플릿과 eval placeholder를 미리 보존하는 방식.
+- 재검토 트리거: PR 생성 전 task manifest, 자동 replay, 회귀 eval fixture, machine-readable result artifact가 CI나 Codex 자동화에서 필요해질 때.
+- 검증 방법: `node scripts/harness/check-docs.mjs`가 미사용 `harness/templates`와 `harness/evals`의 재도입을 실패로 처리한다.
+- 영향받는 adapter: 문서 하네스, PR 템플릿, Codex Desktop 작업 루프.
 
 ## 새 결정 템플릿
 

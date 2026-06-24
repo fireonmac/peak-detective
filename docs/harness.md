@@ -34,7 +34,7 @@ Orient
 | Planning | 현재 방향과 실행 계획 | `roadmap.md`, `plans/` |
 | Protocol | 범위·검증·완료 규약 | `playbook.md` |
 | Execution | 계획·구현·리뷰 역할 | 하네스 결정과 플랫폼 adapter |
-| Gates | 결정적 검사와 의미 기반 리뷰 | `scripts/harness/`, eval |
+| Gates | 결정적 검사와 의미 기반 리뷰 | `scripts/harness/`, CI, PR review |
 | Evidence | 명령 결과·결정·완료 기록 | 실행 계획, Git, CI artifact |
 
 ## 실행 역할
@@ -104,7 +104,7 @@ verification:
   - pnpm test
 ```
 
-템플릿은 `harness/templates/`, 사람용 계획은 `docs/plans/`에서 관리합니다.
+현재 작업 계약의 정본은 `docs/plans/`의 active plan과 PR 본문입니다. 별도 YAML task/result artifact는 실제 CI나 자동화가 소비하게 될 때만 추가합니다.
 
 ## 실행 흐름
 
@@ -151,7 +151,7 @@ verification:
 |---|---|
 | H0 | 문서 지도, 역할 정본, 작업 규약, 기본 문서 검사 |
 | H1 | 프로젝트 명령, 변경 기반 검증, 실행 artifact, 플랫폼 adapter |
-| H2 | 데이터·Job·UI 회귀 eval과 구조적 아키텍처 검사 |
+| H2 | 데이터·Job·UI 회귀 fixture와 구조적 아키텍처 검사 |
 | H3 | GitHub 자동화, trace·비용 측정, 실패 replay, 정기 garbage collection |
 
 진행 상태는 실행 계획으로 관리하며 이 문서에 체크박스를 쌓지 않습니다.

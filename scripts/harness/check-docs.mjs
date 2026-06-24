@@ -94,6 +94,14 @@ const stalePatterns = [
   [/Antigravity/gi, "removed alternate runner reference"],
 ];
 
+const unusedHarnessPaths = ["harness/templates", "harness/evals"];
+
+for (const path of unusedHarnessPaths) {
+  if (existsSync(resolve(root, path))) {
+    fail(`${path}: remove unused harness artifact placeholder or wire it into CI/automation first`);
+  }
+}
+
 for (const file of activeFiles) {
   const body = text(file);
   for (const [pattern, label] of stalePatterns) {

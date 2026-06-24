@@ -23,9 +23,12 @@ updated: 2026-06-24
 - `AGENTS.md`
 - `docs/harness.md`
 - `docs/playbook.md`
+- `docs/README.md`
+- `docs/decisions.md`
 - `docs/harness-decisions.md`
 - `.github/pull_request_template.md`
 - `scripts/harness/check-docs.mjs`
+- `harness/**`
 - 이 실행 계획
 
 제품 기능, DB schema, 테스트 러너, 앱 UI, Phase 3 구현은 변경하지 않는다.
@@ -38,6 +41,7 @@ updated: 2026-06-24
 - [x] PR 템플릿이 작업 분류, 확인한 정본 문서, 계획/예외 사유를 기록하게 함
 - [x] `check-docs`가 intake protocol과 PR template 섹션 누락을 실패로 처리함
 - [x] 하네스 결정 기록에 이번 정책 변경의 이유와 재검토 조건이 남음
+- [x] 미사용 `harness/` artifact placeholder를 제거하고 실제 작동 중인 Gate 중심으로 문서를 정리함
 
 ## 검증
 
@@ -59,6 +63,7 @@ git diff --check
 - 완료: `check-docs`가 AGENTS intake protocol과 PR template intake 섹션을 검사하도록 보강
 - 검증: `node scripts/harness/check-docs.mjs`, `pnpm harness:verify`, `git diff --check` 통과
 - 완료: Codex Pro 전환 상태에 맞춰 활성 문서의 이전 runner 참조를 제거하고 재유입 방지 검사를 추가
+- 완료: `@decisions` 범위를 제품·기술·방향성 결정으로 명확히 하고, 미사용 `harness/` artifact placeholder를 제거
 - 다음: PR에서 review 후 merge되면 이 계획을 completed로 이동
 
 ## 결과

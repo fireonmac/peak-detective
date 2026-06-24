@@ -9,7 +9,7 @@
 | `@product` | [product.md](product.md) | 누구의 어떤 문제를 왜 해결하는가? 무엇을 만들고 만들지 않는가? | 화면 구현법, 기술 스택 |
 | `@design` | [design.md](design.md) | 사용자가 무엇을 보고 어떻게 탐색하는가? 어떤 상태와 표현이 필요한가? | 데이터 저장법, 배포 구조 |
 | `@architecture` | [architecture.md](architecture.md) | 시스템을 어떤 경계와 데이터 흐름으로 구현하는가? | 제품 우선순위, 작업 완료 상태 |
-| `@decisions` | [decisions.md](decisions.md) | 왜 이 선택을 했고 언제 재검토하는가? | 현재 작업 순서, 상세 구현법 |
+| `@decisions` | [decisions.md](decisions.md) | 제품·기술·방향성 선택을 왜 했고 언제 재검토하는가? | 현재 작업 순서, 상세 구현법 |
 | `@roadmap` | [roadmap.md](roadmap.md) | 현재 어디에 있고 다음에 무엇을 만드는가? | 개별 작업의 세부 완료 조건 |
 | `@harness` | [harness.md](harness.md) | 에이전트가 문맥을 선택하고 작업·검증·보고하는 시스템은 무엇인가? | 제품 기능과 런타임 구조 |
 | `@playbook` | [playbook.md](playbook.md) | 이번 작업을 어떻게 완료·검증하는가? | 제품 비전, 장기 전략 |
@@ -44,7 +44,7 @@
 1. 한 사실은 가장 가까운 역할 문서 한 곳에서만 정의합니다.
 2. 다른 문서에서 필요하면 요약을 복사하지 않고 링크합니다.
 3. 작업 상태는 `@roadmap`, 세부 체크와 검증 결과는 `@playbook`에서만 바꿉니다.
-4. 제품 기술 선택을 바꾸면 `@decisions`, 에이전트 하네스를 바꾸면 [하네스 결정 기록](harness-decisions.md)에 근거를 남깁니다.
+4. 제품·기술·방향성 선택을 바꾸면 `@decisions`, 에이전트 하네스를 바꾸면 [하네스 결정 기록](harness-decisions.md)에 근거를 남깁니다.
 5. 구현 후 실제 버전·명령·스키마·환경변수는 문서가 아니라 코드와 설정 파일을 정본으로 삼습니다.
 6. 역할 라우팅은 이 파일에서만 정의합니다. `.agents/skills/project-context/SKILL.md`는 이 표를 읽는 adapter이며 개별 경로를 복제하지 않습니다. 루트 README에도 개별 문서 목록을 추가하지 않습니다.
 
