@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: peak-detective-postgres
+    environment:
+      POSTGRES_USER: peak
+      POSTGRES_PASSWORD: peak
+      POSTGRES_DB: peak_detective_dev
+    ports:
+      - "55432:5432"
+    volumes:
+      - peak-detective-postgres:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U peak -d peak_detective_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  peak-detective-postgres:

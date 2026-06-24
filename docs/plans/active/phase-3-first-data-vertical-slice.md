@@ -1,0 +1,71 @@
+---
+id: phase-3-first-data-vertical-slice
+phase: 3
+status: active
+updated: 2026-06-24
+---
+
+# Phase 3 — 첫 데이터 세로 슬라이스
+
+## 목표
+
+첫 외부 데이터 흐름을 provider adapter 뒤에 숨기고, Job에서 PostgreSQL에 저장한 뒤 Application Service와 RSC가 DB 조회 모델만 읽도록 만든다.
+
+## 관련 컨텍스트
+
+- [@architecture](../../architecture.md): 외부 소스 수집 경계, Application Service, RSC 조회 흐름
+- [@decisions](../../decisions.md): 초기 API와 provider 도입 Gate
+- [@playbook](../../playbook.md): Job, Repository, UI 변경 검증 기준
+- [@design](../../design.md): 데이터 상태와 첫 화면 표현
+
+## 허용 변경 범위
+
+- `packages/core/**`
+- `packages/db/**`
+- `packages/jobs/**`
+- `packages/contracts/**`
+- `apps/web/**`
+- 외부 데이터 fixture와 adapter test
+- root package, workspace, CI 설정
+- `docs/roadmap.md`
+- 이 실행 계획
+
+PWA, push, 다중 지표 점수, 장기 캐시·queue·Hono 도입은 변경하지 않는다.
+
+## Acceptance
+
+- [ ] provider 응답을 런타임 검증하고 adapter 출력 DTO로 정규화함
+- [ ] timeout, HTTP 오류, rate limit, 빈 응답을 도메인 상태로 다룸
+- [ ] source 관측 시각, 저장 시각, freshness 상태를 분리함
+- [ ] Job 실행이 `job_runs`에 성공·부분 성공·실패와 처리량을 기록함
+- [ ] 중복 실행이 observation 중복 저장을 만들지 않음
+- [ ] Application Service가 Repository interface만 통해 조회함
+- [ ] RSC 카드가 DB 조회 모델을 표시하고 외부 provider를 직접 호출하지 않음
+- [ ] 실패·지연·빈 상태와 모바일·데스크톱 표시를 검증함
+
+## 검증
+
+최소 Gate는 다음을 포함한다.
+
+```text
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm harness:verify
+```
+
+외부 provider 호출은 fixture와 adapter contract test로 먼저 고정하고, 실제 provider 연결은 이용 조건과 rate limit를 확인한 뒤 별도 결과로 기록한다.
+
+## 진행 로그
+
+### 2026-06-24
+
+- 상태: 계획 생성
+- 선행 조건: Phase 2 PostgreSQL·Drizzle·Repository foundation 완료
+- 다음: 첫 provider 후보와 기준선 카드 범위를 확정하고 adapter contract부터 구현
+
+## 결과
+
+진행 중.
