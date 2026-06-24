@@ -84,41 +84,23 @@ On demand
 
 ## 작업 계약
 
-모든 Medium·Large 작업은 다음을 명시합니다.
+작업 계약의 운영 정본은 [@playbook의 작업 시작 계약](playbook.md#작업-시작-계약)입니다. 하네스 관점에서는 다음 원칙만 고정합니다.
 
-```yaml
-id: first-indicator-card
-phase: 3
-objective: 첫 실제 지표를 RSC 카드로 표시
-contexts:
-  - design:data-state-model
-  - architecture:data-ingestion
-allowed_changes:
-  - apps/web/**
-  - packages/core/**
-acceptance:
-  - source and observed time visible
-  - stale and failed states visible
-verification:
-  - pnpm typecheck
-  - pnpm test
-```
-
-현재 작업 계약의 정본은 `docs/plans/`의 active plan과 PR 본문입니다. 별도 YAML task/result artifact는 실제 CI나 자동화가 소비하게 될 때만 추가합니다.
+- Medium·Large 작업은 active plan과 PR 본문에 목표, 범위, acceptance, verification을 남깁니다.
+- Small 작업은 대화와 Git 변경 기록으로 충분하지만, 하네스·기술 스택·public contract·schema 변경이면 영향 문서를 먼저 확인합니다.
+- 별도 YAML task/result artifact는 CI나 자동화가 실제 소비하게 될 때만 추가합니다.
 
 ## 실행 흐름
 
-1. Planner가 요청을 작업 종류와 크기로 분류합니다.
-2. Planner가 roadmap, 문서 지도, project-context skill을 통해 필요한 역할 문서를 선택합니다.
-3. Planner가 코드, 설정, 문서, 실행 계획, 결정 기록, CI, 보안·데이터 경계의 영향 여부를 점검합니다.
-4. Medium·Large 작업 또는 기술 스택·package/dependency·public contract·schema/migration·하네스 변경은 구현 전에 active plan을 만들거나 갱신합니다.
-5. Executor가 작업 브랜치에서 허용 범위만 변경합니다. 병렬·장기 작업이면 별도 worktree를 선택합니다.
-6. Deterministic Verifier가 변경 종류에 맞는 Gate를 실행합니다.
-7. Advisory Reviewer가 선택적으로 의미상 누락 후보를 제시합니다.
-8. 검증된 변경을 커밋하고 Medium·Large 구현은 [PR 템플릿](../.github/pull_request_template.md)에 작업 분류, 확인한 정본 문서, 계획/예외, Gate 결과와 남은 위험을 기록한 Draft PR을 만듭니다.
-9. Final Reviewer와 CI가 PR의 acceptance를 판정합니다.
-10. PR이 준비되면 merge-ready 상태, 검증 결과, 추천 merge 방식을 보고하고 멈춥니다.
-11. 최종 merge는 사용자 소유입니다. 사용자가 특정 PR 번호와 merge 실행을 명시한 경우에만 에이전트가 merge와 후속 정리를 수행합니다.
+실제 순서와 완료 기준은 [@playbook의 작업 Intake](playbook.md#작업-intake)와 [격리와 통합](playbook.md#격리와-통합)이 소유합니다. 이 문서는 각 단계가 어떤 하네스 역할에 매핑되는지만 정의합니다.
+
+| 흐름 | 주 역할 | evidence |
+|---|---|---|
+| Intake, Route, Impact, Plan | Planner | active plan, 결정 기록, 선택한 정본 문서 |
+| Execute | Executor | diff, test fixture, migration, UI 확인 |
+| Verify | Deterministic Verifier | 명령 출력, CI, 구조 검사 |
+| Review | Advisory Reviewer, Final Reviewer | PR review, 남은 위험, acceptance 판정 |
+| Record, PR | Planner, Executor | 실행 계획 로그, PR 본문, Git commit |
 
 ## 검증 원칙
 
@@ -129,21 +111,13 @@ verification:
 - 검사 오류 메시지는 문제뿐 아니라 수정 방법을 알려야 합니다.
 - archive는 링크 유효성만 확인하고 현재 의미 검증에서는 제외합니다.
 
-## 권한 기준
+## 권한 모델
 
-- 저장소 내부 읽기: allow
-- task 허용 범위 편집: allow 또는 ask
-- 저장소 밖 접근: deny
-- 검증 명령: allow
-- 패키지 설치와 네트워크: ask
-- commit: ask
-- push, deploy, production migration: deny 또는 명시적 ask
-- PR 생성: 명시적 ask
-- PR merge: 사용자 소유. 특정 PR 번호와 merge 실행을 명시한 경우에만 ask 후 수행
-- 원격 branch 삭제: 명시적 ask
-- 파괴적 명령: deny
+권한의 상세 운영 규칙은 [@playbook의 격리와 통합](playbook.md#격리와-통합)과 [@conventions의 Git 규칙](conventions.md#git과-pr)을 따릅니다. 하네스가 고정하는 경계는 세 가지입니다.
 
-플랫폼별 설정은 이 정책을 구현하는 adapter이며 정본이 아닙니다.
+- 저장소 정본, 허용 범위, 결정적 Gate를 벗어나는 변경은 에스컬레이션합니다.
+- push, PR 생성, merge, 원격 정리, 배포, production migration은 명시적 승인 경계로 둡니다.
+- 최종 merge는 사용자 소유이며, 플랫폼별 설정은 이 정책을 구현하는 adapter입니다.
 
 ## 성숙 단계
 

@@ -70,6 +70,7 @@ git diff --check
 - 완료: AGENTS와 PR 템플릿 검사를 긴 문장 snippet 고정에서 heading, field, 단계 순서 중심 구조 검사로 완화
 - 완료: `AGENTS.md`의 Intake 상세 설명을 `@playbook` 링크와 단계명 한 줄로 줄여 절차 중복을 축소
 - 완료: `AGENTS.md`의 Safety 상세 브랜치·worktree·PR 설명을 `@playbook`과 `@conventions` 링크로 줄임
+- 완료: `@harness`의 작업 계약·실행 흐름·권한 상세 설명을 `@playbook`과 `@conventions`로 위임하고, 하네스 문서는 역할·계층·검증 구조 중심으로 줄임
 - 다음: PR #7 merge 후 Phase 3 active plan을 이어서 실행
 
 ## 원인 분석과 재발 방지
