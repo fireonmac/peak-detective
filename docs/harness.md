@@ -162,7 +162,7 @@ verification:
 node scripts/harness/check-docs.mjs
 ```
 
-이 스크립트는 링크 검사, 역할 지도, intake contract, 문서·설정 싱크처럼 서로 다른 책임을 rule group으로 선언하고 공통 runner로 실행합니다. 새 문서 규칙은 임의의 `if` 블록을 덧붙이기보다 기존 rule group을 확장하거나 새 group을 추가합니다.
+이 스크립트는 링크 검사, 역할 지도, intake contract, 문서·설정 싱크처럼 서로 다른 책임을 rule group으로 선언하고 공통 runner로 실행합니다. 문장 전체를 고정하기보다 heading, 필드, 단계 순서 같은 구조를 우선 검사합니다. 새 문서 규칙은 임의의 `if` 블록을 덧붙이기보다 기존 rule group을 확장하거나 새 group을 추가합니다.
 
 H1 프로젝트 Gate는 다음 명령으로 실행합니다. 모델 리뷰는 보조 증거일 뿐이며 완료 승인을 대체하지 않습니다.
 

@@ -67,6 +67,7 @@ git diff --check
 - 완료: `check-docs`를 선언형 rule group catalog와 공통 runner 구조로 리팩터링해 새 규칙 추가 지점을 명확히 함
 - 완료: 특정 repository 계약명 검사를 `PUBLIC_CONTRACT_DOC_SYNC` 카탈로그로 분리해 예외성 하드코딩을 줄임
 - 완료: 완료된 intake 계획을 `completed/`로 이동하고 active/completed plan lifecycle 검사를 추가
+- 완료: AGENTS와 PR 템플릿 검사를 긴 문장 snippet 고정에서 heading, field, 단계 순서 중심 구조 검사로 완화
 - 다음: PR #7 merge 후 Phase 3 active plan을 이어서 실행
 
 ## 원인 분석과 재발 방지
