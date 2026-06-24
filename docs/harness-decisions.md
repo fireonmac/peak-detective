@@ -16,6 +16,7 @@
 | H-008 | 브랜치와 PR을 기본 통합 경계로 사용 | 채택 | 병렬 작업 충돌이나 격리 요구가 반복적으로 커질 때 |
 | H-009 | Hermes·OpenHands·LangGraph 도입 보류 | 보류 | 현재 도구로 해결 못 하는 운영 요구 발생 |
 | H-010 | ChatGPT Pro는 사용량 병목 후 결정 | 보류 | 반복적인 한도 소진과 추가 credit 발생 |
+| H-011 | 최종 PR merge는 사용자 소유 | 채택 | 사용자가 특정 자동 merge 정책을 새로 승인 |
 
 ## H-001 — 저장소 기반 portable harness
 
@@ -93,6 +94,18 @@
 - 결정: 선제 업그레이드하지 않는다.
 - 측정: 사용량 한도 도달 빈도, 추가 credit, 중단 시간, 병렬 Codex 작업 수.
 - 전환 후보: Plus 또는 현재 요금제 한도를 반복 소진하고 추가 credit이 지속 발생할 때.
+
+## H-011 — 최종 PR merge는 사용자 소유
+
+- 날짜: 2026-06-24
+- 상태: 채택
+- 맥락: PR 중심 작업 흐름에서 에이전트가 구현, 커밋, push, PR 생성, CI 확인까지 수행할 수 있지만 최종 통합 권한까지 자동으로 행사하면 사용자의 리뷰·승인 경계가 흐려진다.
+- 결정: 에이전트의 기본 정지선은 `merge-ready`다. 에이전트는 PR 생성, CI 확인, 리뷰 요약, merge 방식 추천까지만 수행하고, 사용자가 특정 PR 번호와 merge 실행을 명시하지 않으면 merge하지 않는다.
+- 이유: 하네스는 자동화 속도보다 권한 경계, 검증 evidence, 사용자 최종 판단을 우선한다.
+- 포기한 것: `마무리해`, `진행해` 같은 포괄 지시를 merge 승인으로 해석하는 편의.
+- 재검토 트리거: 사용자가 branch protection, required review, auto-merge 조건을 별도 정책으로 정의하고 특정 자동 merge 범위를 승인할 때.
+- 검증 방법: PR 템플릿과 문서 하네스가 merge owner 체크를 요구한다.
+- 영향받는 adapter: Codex Desktop GitHub 흐름, `gh` CLI fallback, GitHub connector PR workflow.
 
 ## 새 결정 템플릿
 

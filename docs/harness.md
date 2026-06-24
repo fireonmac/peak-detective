@@ -113,7 +113,8 @@ verification:
 4. Advisory Reviewer가 선택적으로 의미상 누락 후보를 제시합니다.
 5. 검증된 변경을 커밋하고 Medium·Large 구현은 [PR 템플릿](../.github/pull_request_template.md)에 범위, Gate 결과와 남은 위험을 기록한 Draft PR을 만듭니다.
 6. Final Reviewer와 CI가 PR의 acceptance를 판정합니다.
-7. 승인 후 merge하고 작업 브랜치와 선택적으로 만든 worktree를 안전하게 제거한 뒤 결과와 다음 작업을 실행 계획과 roadmap에 반영합니다.
+7. PR이 준비되면 merge-ready 상태, 검증 결과, 추천 merge 방식을 보고하고 멈춥니다.
+8. 최종 merge는 사용자 소유입니다. 사용자가 특정 PR 번호와 merge 실행을 명시한 경우에만 에이전트가 merge와 후속 정리를 수행합니다.
 
 ## 검증 원칙
 
@@ -132,7 +133,9 @@ verification:
 - 패키지 설치와 네트워크: ask
 - commit: ask
 - push, deploy, production migration: deny 또는 명시적 ask
-- PR 생성·merge·원격 branch 삭제: 명시적 ask
+- PR 생성: 명시적 ask
+- PR merge: 사용자 소유. 특정 PR 번호와 merge 실행을 명시한 경우에만 ask 후 수행
+- 원격 branch 삭제: 명시적 ask
 - 파괴적 명령: deny
 
 플랫폼별 설정은 이 정책을 구현하는 adapter이며 정본이 아닙니다.

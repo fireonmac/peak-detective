@@ -124,6 +124,20 @@ if (!existsSync(resolve(root, contextSkillPath))) {
   }
 }
 
+const prTemplate = text(".github/pull_request_template.md");
+const requiredPrTemplateSnippets = [
+  "## Merge 소유권",
+  "`docs/conventions.md`의 Merge 규칙을 확인함",
+  "최종 merge 실행은 사용자가 직접 하거나",
+  "추천 merge 방식",
+];
+
+for (const snippet of requiredPrTemplateSnippets) {
+  if (!prTemplate.includes(snippet)) {
+    fail(`.github/pull_request_template.md: missing merge ownership snippet: ${snippet}`);
+  }
+}
+
 if (errors.length > 0) {
   console.error(`Documentation harness failed with ${errors.length} error(s):`);
   for (const error of errors) console.error(`- ${error}`);
