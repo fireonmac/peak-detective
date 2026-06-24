@@ -5,7 +5,7 @@
 ## Phase 1 — 저장소와 개발 환경
 
 - PNPM 버전과 workspace 구성
-- `apps/web`, `packages/core`, `db`, `jobs`, `contracts`, `design-tokens`
+- `apps/web`, `packages/core`, `db`, `jobs`, `market-baselines`, `design-tokens`
 - TypeScript strict, lint, `.gitignore`, `.env.example`
 - Next.js App Router, metadata, viewport
 - 루트 dev, build, lint, typecheck, test 명령

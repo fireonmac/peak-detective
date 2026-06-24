@@ -2,7 +2,7 @@
 id: phase-3-first-data-vertical-slice
 phase: 3
 status: active
-updated: 2026-06-24
+updated: 2026-06-25
 ---
 
 # Phase 3 — 첫 데이터 세로 슬라이스
@@ -23,7 +23,7 @@ updated: 2026-06-24
 - `packages/core/**`
 - `packages/db/**`
 - `packages/jobs/**`
-- `packages/contracts/**`
+- `packages/market-baselines/**`
 - `apps/web/**`
 - 외부 데이터 fixture와 adapter test
 - root package, workspace, CI 설정
@@ -34,9 +34,9 @@ PWA, push, 다중 지표 점수, 장기 캐시·queue·Hono 도입은 변경하�
 
 ## Acceptance
 
-- [ ] provider 응답을 런타임 검증하고 adapter 출력 DTO로 정규화함
-- [ ] timeout, HTTP 오류, rate limit, 빈 응답을 도메인 상태로 다룸
-- [ ] source 관측 시각, 저장 시각, freshness 상태를 분리함
+- [x] provider 응답을 런타임 검증하고 adapter 출력 DTO로 정규화함
+- [x] timeout, HTTP 오류, rate limit, 빈 응답을 도메인 상태로 다룸
+- [x] source 관측 시각, 저장 시각, freshness 상태를 분리함
 - [ ] Job 실행이 `job_runs`에 성공·부분 성공·실패와 처리량을 기록함
 - [ ] 중복 실행이 observation 중복 저장을 만들지 않음
 - [ ] Application Service가 Repository interface만 통해 조회함
@@ -65,6 +65,15 @@ pnpm harness:verify
 - 상태: 계획 생성
 - 선행 조건: Phase 2 PostgreSQL·Drizzle·Repository foundation 완료
 - 다음: 첫 provider 후보와 기준선 카드 범위를 확정하고 adapter contract부터 구현
+
+### 2026-06-25
+
+- 상태: adapter contract 구현
+- 범위: `@peak-detective/market-baselines` 패키지 추가, 홈 기준선 6개 범위 고정, Twelve Data 후보 mapping과 quote 정규화 provider contract test 추가
+- Provider 후보: Twelve Data. 공식 pricing 기준 Basic plan은 무료, 8 API credits/minute와 800/day 제한을 제공하므로 첫 fixture contract와 개발 검증 후보로 둔다. 실제 provider 호출은 API key, 이용 조건, 지수·상품 symbol 접근 가능성 확인 뒤 Job 단계에서 연결한다.
+- 검증: `pnpm install --lockfile-only --offline` 통과, `pnpm --filter @peak-detective/market-baselines typecheck` 통과, `pnpm --filter @peak-detective/market-baselines test` 통과
+- 다음: `packages/jobs`에 `ingest-market-baselines` 실행기를 만들고 adapter DTO를 `IndicatorObservationRepository` upsert 입력으로 연결한다.
+- 명확화: provider contract는 독립 `contracts` 패키지가 아니라 `market-baselines` 경계 안에 둔다. 계약은 artifact가 아니라 시장 기준선 provider 교체 경계의 일부다.
 
 ## 결과
 

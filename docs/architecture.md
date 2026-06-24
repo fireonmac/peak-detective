@@ -62,7 +62,7 @@ packages/
 ├── core/                # domain + application
 ├── db/                  # schema, repository, migrations
 ├── jobs/                # ingestion, scoring, backfill, notification
-├── contracts/           # DTO와 런타임 스키마
+├── market-baselines/    # 시장 기준선 provider contract와 정규화
 ├── design-tokens/
 ├── eslint-config/
 └── typescript-config/
@@ -73,14 +73,14 @@ packages/
 ```text
 web ───────┐
 jobs ──────┼→ core ← db
-contracts ─┘
+market-baselines ─┘
 ```
 
 - `core`는 React, Next.js, Drizzle에 의존하지 않는다.
 - `db`가 `core`의 Repository interface를 구현한다.
 - 초기 지표 관측 저장소 계약은 `IndicatorObservationRepository`다. 이 이름은 provider 응답 전체나 최종 점수가 아니라, 저장된 `indicator_observations` 레코드를 읽고 쓰는 통로임을 드러낸다.
 - `web`과 `jobs`가 Application Service를 사용한다.
-- `contracts`는 외부 경계 DTO와 런타임 검증만 담당한다.
+- `market-baselines`는 시장 기준선 provider 응답을 provider 독립 DTO와 실패 상태로 정규화한다.
 - 디자인 토큰은 공유할 수 있지만 플랫폼 UI 전체는 공유하지 않는다.
 
 ## 웹 경계
