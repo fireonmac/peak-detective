@@ -151,6 +151,15 @@ function requireSnippets(file, snippets, missingLabel) {
   }
 }
 
+function acceptanceCheckboxes(body) {
+  const section = body.match(/## Acceptance\n(?<content>[\s\S]*?)(?:\n## |\n$)/);
+  if (!section?.groups?.content) return [];
+
+  return [...section.groups.content.matchAll(/^- \[(?<mark>[ xX])\] /gm)].map(
+    (match) => match.groups.mark.toLowerCase() === "x",
+  );
+}
+
 function buildContext() {
   const markdownFiles = readMarkdownFiles();
   const rootPackage = json("package.json");
@@ -300,8 +309,14 @@ const rules = [
     name: "Plan files match their lifecycle directories",
     run() {
       for (const file of readPlanFiles("active")) {
-        if (!/^status:\s*active$/m.test(text(file))) {
+        const body = text(file);
+        if (!/^status:\s*active$/m.test(body)) {
           fail(`${file}: active plan must declare status: active`);
+        }
+
+        const acceptance = acceptanceCheckboxes(body);
+        if (acceptance.length > 0 && acceptance.every(Boolean)) {
+          fail(`${file}: active plan has all acceptance items checked; move it to completed/ or reopen scope`);
         }
       }
 

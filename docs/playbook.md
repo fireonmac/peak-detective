@@ -47,6 +47,7 @@
 - 별도 Git worktree는 병렬 작업, 장기 작업, main checkout 유지가 필요한 작업에만 선택한다.
 - Medium·Large 구현은 검증·커밋 후 Draft PR을 만들고 diff, Gate 결과와 남은 위험을 리뷰 evidence로 남긴다.
 - Final Review와 CI를 통과하면 merge-ready 상태로 보고하고 멈춘다.
+- 에이전트가 소유한 완료 조건과 검증이 끝났다면 실행 계획은 completed로 이동한다. 최종 merge가 사용자 소유라는 이유로 완료된 계획을 active에 남기지 않는다.
 - 최종 merge 실행은 사용자 소유다. 사용자가 특정 PR 번호와 merge 실행을 명시한 경우에만 에이전트가 merge를 수행할 수 있다.
 - push, PR 생성, merge와 원격 branch 삭제는 저장소 권한 정책에 따라 각각 명시적으로 승인받는다.
 

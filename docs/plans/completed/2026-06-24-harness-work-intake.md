@@ -69,6 +69,14 @@ git diff --check
 - 완료: 완료된 intake 계획을 `completed/`로 이동하고 active/completed plan lifecycle 검사를 추가
 - 다음: PR #7 merge 후 Phase 3 active plan을 이어서 실행
 
+## 원인 분석과 재발 방지
+
+- 원인: 실행 계획의 완료 시점을 사용자 소유인 최종 PR merge와 혼동했다. 에이전트가 소유한 acceptance, 검증, PR 본문 갱신, CI 확인은 끝났지만 `merge 전`이라는 이유로 active에 남겼다.
+- 원인: 기존 `check-docs`는 roadmap의 활성 계획 링크와 해당 파일의 `status: active`만 확인했다. `docs/plans/active` 전체를 열거하지 않았고, active 계획의 Acceptance가 모두 체크된 상태도 잡지 못했다.
+- 영향: 새 작업을 시작할 때 active 계획이 두 개로 보였고, Phase 3 계획과 완료된 하네스 계획의 경계가 흐려졌다.
+- 재발 방지: `check-docs`가 active/completed 디렉터리와 frontmatter 상태를 검사하고, active 계획의 Acceptance가 모두 체크되면 실패하도록 했다.
+- 재발 방지: `docs/plans/README.md`와 `@playbook`에 merge-ready와 plan completed의 경계를 명시했다. 최종 merge가 사용자 소유인 작업은 merge를 기다린다는 이유만으로 active에 남기지 않는다.
+
 ## 결과
 
 구현과 검증은 완료했다. PR #7은 merge-ready 상태이며 최종 merge는 사용자 소유다.
