@@ -1,4 +1,4 @@
-export { createDbClient, createPool } from "./connection.js";
-export { DrizzleIndicatorObservationRepository } from "./repositories/indicator-observation-repository.js";
-export { DrizzleJobRunRepository } from "./repositories/job-run-repository.js";
-export * from "./schema.js";
+export { createDbClient, createPool } from "./connection.ts";
+export { DrizzleIndicatorObservationRepository } from "./repositories/indicator-observation-repository.ts";
+export { DrizzleJobRunRepository } from "./repositories/job-run-repository.ts";
+export * from "./schema.ts";

@@ -14,6 +14,12 @@ importers:
 
   apps/web:
     dependencies:
+      '@peak-detective/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@peak-detective/market-baselines':
+        specifier: workspace:*
+        version: link:../../packages/market-baselines
       next:
         specifier: 16.2.9
         version: 16.2.9(@babel/core@7.29.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -115,6 +121,10 @@ importers:
         version: 5.9.3
 
   packages/market-baselines:
+    dependencies:
+      '@peak-detective/core':
+        specifier: workspace:*
+        version: link:../core
     devDependencies:
       '@types/node':
         specifier: ^20

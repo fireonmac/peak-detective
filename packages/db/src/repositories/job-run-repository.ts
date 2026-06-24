@@ -5,8 +5,8 @@ import type {
   StartJobRunInput,
 } from "@peak-detective/core";
 import { eq } from "drizzle-orm";
-import type { DbClient } from "../connection.js";
-import { jobRuns } from "../schema.js";
+import type { DbClient } from "../connection.ts";
+import { jobRuns } from "../schema.ts";
 
 export class DrizzleJobRunRepository implements JobRunRepository {
   constructor(private readonly db: DbClient) {}

@@ -11,6 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@peak-detective/core": "workspace:*"
+  },
   "devDependencies": {
     "@types/node": "^20",
     "typescript": "^5"

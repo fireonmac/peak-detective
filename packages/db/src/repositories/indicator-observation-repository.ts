@@ -5,12 +5,12 @@ import type {
   UpsertIndicatorObservationInput,
 } from "@peak-detective/core";
 import { and, desc, eq, gte, lte } from "drizzle-orm";
-import type { DbClient } from "../connection.js";
+import type { DbClient } from "../connection.ts";
 import {
   indicatorDefinitions,
   indicatorObservations,
   marketInstruments,
-} from "../schema.js";
+} from "../schema.ts";
 
 /**
  * PostgreSQL/Drizzle 구현체다.

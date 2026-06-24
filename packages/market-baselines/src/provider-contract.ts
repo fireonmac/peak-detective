@@ -188,6 +188,12 @@ export const twelveDataBaselineMappings = [
   },
 ] as const satisfies readonly ProviderSymbolMapping[];
 
+export const marketBaselineValueDefinitionKeyPrefix = "market_baseline.value";
+
+export function marketBaselineValueDefinitionKey(baselineId: MarketBaselineId): string {
+  return `${marketBaselineValueDefinitionKeyPrefix}.${baselineId}`;
+}
+
 export function normalizeTwelveDataQuote(
   input: unknown,
   context: TwelveDataQuoteContext,

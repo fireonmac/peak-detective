@@ -1,1 +1,2 @@
-export * from "./provider-contract.js";
+export * from "./board-service.ts";
+export * from "./provider-contract.ts";

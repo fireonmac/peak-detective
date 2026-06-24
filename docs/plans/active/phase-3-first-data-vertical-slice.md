@@ -39,8 +39,8 @@ PWA, push, 다중 지표 점수, 장기 캐시·queue·Hono 도입은 변경하�
 - [x] source 관측 시각, 저장 시각, freshness 상태를 분리함
 - [x] Job 실행이 `job_runs`에 성공·부분 성공·실패와 처리량을 기록함
 - [x] 중복 실행이 observation 중복 저장을 만들지 않음
-- [ ] Application Service가 Repository interface만 통해 조회함
-- [ ] RSC 카드가 DB 조회 모델을 표시하고 외부 provider를 직접 호출하지 않음
+- [x] Application Service가 Repository interface만 통해 조회함
+- [x] RSC 카드가 DB 조회 모델을 표시하고 외부 provider를 직접 호출하지 않음
 - [ ] 실패·지연·빈 상태와 모바일·데스크톱 표시를 검증함
 
 ## 검증
@@ -88,6 +88,14 @@ pnpm harness:verify
 - 상태: 리뷰 반영
 - 범위: provider 응답 symbol과 요청 symbol 불일치 검증 추가, fixture CLI를 `ingest-market-baselines:fixture`로 명시, Job metadata provider 값을 mapping에서 유도
 - 검증: `pnpm --filter @peak-detective/market-baselines typecheck` 통과, `pnpm --filter @peak-detective/market-baselines test` 통과, `pnpm --filter @peak-detective/jobs typecheck` 통과, `pnpm --filter @peak-detective/jobs test` 통과, 테스트 DB 대상 `pnpm --filter @peak-detective/jobs ingest-market-baselines:fixture` 통과
+
+### 2026-06-25 — Application Service와 RSC 기준선 카드
+
+- 상태: 조회 세로 슬라이스 연결
+- 범위: `@peak-detective/market-baselines`에 Repository interface 기반 board Application Service 추가, `apps/web` 홈 RSC를 Drizzle Repository 조회 모델에 연결, DB 미연결 fallback board 추가, Next가 workspace TS source package를 빌드하도록 web 설정과 TS source import 해석을 정렬
+- 검증: `pnpm install --frozen-lockfile` 통과, `pnpm --filter @peak-detective/market-baselines typecheck` 통과, `pnpm --filter @peak-detective/market-baselines test` 통과, `pnpm --filter web typecheck` 통과, `pnpm --filter web test` 통과, `pnpm --filter @peak-detective/jobs typecheck` 통과, `pnpm --filter @peak-detective/jobs test` 통과, `pnpm --filter web lint` 통과, `pnpm --filter web build` 통과, `pnpm typecheck` 통과, `pnpm test` 통과, `pnpm lint` 통과, `pnpm harness:verify` 통과
+- 비고: sandbox 안에서는 PostgreSQL integration test가 `localhost:55432` 접근 `EPERM`으로 실패하고 Next/Turbopack build가 worker port binding 권한으로 실패해 권한 있는 실행으로 재검증했다.
+- 다음: 실패·지연·빈 상태가 카드 UI에서 의도대로 보이는지 확인하고 모바일·데스크톱 표시를 검증한다.
 
 ## 결과
 

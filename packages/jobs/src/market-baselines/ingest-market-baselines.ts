@@ -9,12 +9,12 @@ import {
   type MarketBaselineObservationDto,
   type ProviderSymbolMapping,
   findMarketBaselineDefinition,
+  marketBaselineValueDefinitionKey,
   twelveDataBaselineMappings,
 } from "@peak-detective/market-baselines";
 import type { MarketBaselineProviderClient } from "./fixture-provider.js";
 
 export const ingestMarketBaselinesJobKind = "ingest-market-baselines";
-export const marketBaselineValueDefinitionKeyPrefix = "market_baseline.value";
 
 export interface IngestMarketBaselinesDependencies {
   observationRepository: IndicatorObservationRepository;
@@ -133,7 +133,7 @@ export function toObservationInput(
       },
     },
     definition: {
-      key: `${marketBaselineValueDefinitionKeyPrefix}.${observation.baselineId}`,
+      key: marketBaselineValueDefinitionKey(observation.baselineId),
       name: `${observation.displayName} value`,
       unit: observation.unit,
       description: "Market baseline current value normalized from provider quote data.",
