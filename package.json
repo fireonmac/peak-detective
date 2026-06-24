@@ -1,5 +1,5 @@
 {
-  "name": "phase-1-foundation",
+  "name": "peak-detective",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -9,6 +9,9 @@
     "build": "pnpm -r run build",
     "lint": "pnpm -r run lint",
     "typecheck": "pnpm -r run typecheck",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @peak-detective/db migrate",
     "harness:verify": "node scripts/harness/check-docs.mjs && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "keywords": [],

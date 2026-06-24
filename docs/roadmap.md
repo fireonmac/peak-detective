@@ -6,12 +6,12 @@
 
 | 항목 | 상태 |
 |---|---|
-| 현재 Phase | Phase 1 — 개발 기반 구성 |
-| 현재 목표 | PNPM workspace와 Next.js의 재현 가능한 개발 기반 구축 |
-| 활성 계획 | [Phase 1 개발 기반 구성](plans/active/phase-1-foundation.md) |
-| 마지막 완료 작업 | [Phase 0 시장 기준선과 첫 과열 단서 확정](plans/completed/2026-06-23-phase-0-scope-and-data.md) |
-| 차단 사항 | Phase 1 변경의 커밋·Draft PR·원격 CI·Final Review·merge 대기 |
-| 다음 작업 | 검증된 Phase 1 변경을 PR로 통합한 뒤 Phase 2 실행 계획 생성 |
+| 현재 Phase | Phase 3 — 첫 데이터 세로 슬라이스 준비 |
+| 현재 목표 | 외부 데이터에서 DB, Application Service, RSC까지 이어지는 첫 조회 흐름 구현 |
+| 활성 계획 | [Phase 3 첫 데이터 세로 슬라이스](plans/active/phase-3-first-data-vertical-slice.md) |
+| 마지막 완료 작업 | [Phase 2 PostgreSQL과 Drizzle](plans/completed/2026-06-24-phase-2-postgresql-drizzle-repository.md) |
+| 차단 사항 | 없음 |
+| 다음 작업 | 첫 provider 후보와 기준선 카드 범위를 확정하고 adapter contract부터 구현 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -19,12 +19,12 @@
 
 ### Now
 
-- Phase 1: PNPM workspace와 Next.js 개발 기반
+- Phase 3 준비: 첫 외부 데이터 세로 슬라이스 계획 수립
 
 ### Next
 
-- Phase 2: PostgreSQL, Drizzle, Repository
 - Phase 3: 외부 데이터 → DB → Application Service → RSC 세로 슬라이스
+- Phase 4: 디자인 기반
 
 ### Later
 
