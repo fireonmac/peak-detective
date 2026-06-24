@@ -1,5 +1,4 @@
-import assert from "node:assert/strict";
-import test from "node:test";
+import { expect, test } from "vitest";
 import type { ObservationRepository } from "../src/index.ts";
 
 test("observation repository contract stays framework independent", () => {
@@ -9,7 +8,7 @@ test("observation repository contract stays framework independent", () => {
     "findObservationsInRange",
   ] satisfies Array<keyof ObservationRepository>;
 
-  assert.deepEqual(requiredMethods, [
+  expect(requiredMethods).toEqual([
     "upsertObservation",
     "findLatestObservation",
     "findObservationsInRange",

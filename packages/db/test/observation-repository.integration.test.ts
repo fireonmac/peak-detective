@@ -1,8 +1,7 @@
-import assert from "node:assert/strict";
-import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { sql } from "drizzle-orm";
+import { expect, test } from "vitest";
 import { createDbClient, createPool } from "../src/connection.js";
 import { DrizzleObservationRepository } from "../src/repositories/observation-repository.js";
 
@@ -72,12 +71,12 @@ test("observation repository upserts and reads PostgreSQL observations", async (
       sourceMetadata: { observedTimezone: "Asia/Seoul", revised: true },
     });
 
-    assert.equal(second.id, first.id);
-    assert.equal(second.rawValue, "2810.00000000");
+    expect(second.id).toBe(first.id);
+    expect(second.rawValue).toBe("2810.00000000");
 
     const latest = await repository.findLatestObservation("KOSPI", "close");
-    assert.equal(latest?.id, first.id);
-    assert.equal(latest?.normalizedScore, "0.500000");
+    expect(latest?.id).toBe(first.id);
+    expect(latest?.normalizedScore).toBe("0.500000");
 
     const range = await repository.findObservationsInRange({
       instrumentSymbol: "KOSPI",
@@ -86,8 +85,8 @@ test("observation repository upserts and reads PostgreSQL observations", async (
       to: new Date("2026-06-25T00:00:00.000Z"),
     });
 
-    assert.equal(range.length, 1);
-    assert.equal(range[0]?.status, "fresh");
+    expect(range).toHaveLength(1);
+    expect(range[0]?.status).toBe("fresh");
   } finally {
     await pool.end();
   }

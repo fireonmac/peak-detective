@@ -10,7 +10,7 @@
   "scripts": {
     "migrate": "tsx src/migrate.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/*.test.ts"
+    "test": "vitest run"
   },
   "dependencies": {
     "@peak-detective/core": "workspace:*",
