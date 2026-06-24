@@ -1,4 +1,5 @@
 .worktrees/
+.pnpm-store/
 
 # dependencies
 node_modules/

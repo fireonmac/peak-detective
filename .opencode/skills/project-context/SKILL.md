@@ -18,6 +18,7 @@ Use before planning, implementing, reviewing, or changing project documentation.
 - Current phase, next task, milestone or expansion Gate → `docs/roadmap.md`
 - Agent workflow, context, permissions, verification architecture → `docs/harness.md`
 - Work protocol, completion claim and verification selection → `docs/playbook.md`
+- Commit message, PR title/body language and naming conventions → `docs/conventions.md`
 - Current detailed work → the plan linked by `docs/roadmap.md`
 - Harness tool or model role change → `docs/harness-decisions.md`
 
