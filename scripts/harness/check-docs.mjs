@@ -4,61 +4,7 @@ import { dirname, join, relative, resolve } from "node:path";
 const root = process.cwd();
 const errors = [];
 
-function fail(message) {
-  errors.push(message);
-}
-
-function walk(dir) {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    return statSync(path).isDirectory() ? walk(path) : [path];
-  });
-}
-
-function text(path) {
-  return readFileSync(resolve(root, path), "utf8");
-}
-
-function json(path) {
-  return JSON.parse(text(path));
-}
-
-function hasPackage(pkg, name) {
-  return Boolean(pkg.dependencies?.[name] || pkg.devDependencies?.[name]);
-}
-
-const markdownFiles = ["README.md", "AGENTS.md", ...walk(resolve(root, "docs"))
-  .filter((path) => path.endsWith(".md"))
-  .map((path) => relative(root, path))];
-
-for (const file of markdownFiles) {
-  const body = text(file);
-  const links = body.matchAll(/\[[^\]]*\]\(([^)]+)\)/g);
-
-  for (const match of links) {
-    const raw = match[1].trim().replace(/^<|>$/g, "");
-    if (/^(https?:|mailto:|#)/.test(raw)) continue;
-
-    const target = raw.split("#", 1)[0];
-    if (!target) continue;
-
-    const resolved = resolve(root, dirname(file), target);
-    if (!existsSync(resolved)) {
-      fail(`${file}: missing local link target ${raw}`);
-    }
-  }
-}
-
-const docsIndex = text("docs/README.md");
-const roleRows = [...docsIndex.matchAll(/^\| `(@[^`]+)` \| \[[^\]]+\]\(([^)]+)\)/gm)];
-const roles = new Map();
-
-for (const [, alias, target] of roleRows) {
-  if (roles.has(alias)) fail(`docs/README.md: duplicate role alias ${alias}`);
-  roles.set(alias, target);
-}
-
-const requiredRoles = [
+const REQUIRED_ROLE_ALIASES = [
   "@product",
   "@design",
   "@architecture",
@@ -68,82 +14,33 @@ const requiredRoles = [
   "@playbook",
 ];
 
-for (const alias of requiredRoles) {
-  if (!roles.has(alias)) fail(`docs/README.md: missing required role ${alias}`);
-}
-
-const rootLinks = [...text("README.md").matchAll(/\[[^\]]+\]\(([^)]+)\)/g)]
-  .map((match) => match[1])
-  .filter((target) => !target.startsWith("http"));
-
-if (rootLinks.length !== 1 || rootLinks[0] !== "docs/README.md") {
-  fail("README.md: keep exactly one local documentation entry link to docs/README.md");
-}
-
-const activeFiles = markdownFiles.filter(
-  (file) =>
-    !file.startsWith("docs/archive/") &&
-    !file.startsWith("docs/plans/completed/"),
-);
-const stalePatterns = [
-  [/@implementation/g, "legacy @implementation alias"],
-  [/docs\/implementation\.md/g, "legacy implementation path"],
-  [/harness\/(README|playbook|decisions|references)\.md/g, "legacy harness documentation path"],
-  [/context-map\.yaml/g, "removed context-map reference"],
-  [/\.opencode\/skills\/project-context/g, "removed OpenCode-specific context skill path"],
-  [/Antigravity/gi, "removed alternate runner reference"],
+const FORBIDDEN_ACTIVE_TEXT = [
+  { pattern: /@implementation/g, label: "legacy @implementation alias" },
+  { pattern: /docs\/implementation\.md/g, label: "legacy implementation path" },
+  {
+    pattern: /harness\/(README|playbook|decisions|references)\.md/g,
+    label: "legacy harness documentation path",
+  },
+  { pattern: /context-map\.yaml/g, label: "removed context-map reference" },
+  {
+    pattern: /\.opencode\/skills\/project-context/g,
+    label: "removed OpenCode-specific context skill path",
+  },
+  { pattern: /Antigravity/gi, label: "removed alternate runner reference" },
 ];
 
-const unusedHarnessPaths = ["harness/templates", "harness/evals"];
+const FORBIDDEN_PATHS = [
+  {
+    path: "harness/templates",
+    reason: "remove unused harness artifact placeholder or wire it into CI/automation first",
+  },
+  {
+    path: "harness/evals",
+    reason: "remove unused harness artifact placeholder or wire it into CI/automation first",
+  },
+];
 
-for (const path of unusedHarnessPaths) {
-  if (existsSync(resolve(root, path))) {
-    fail(`${path}: remove unused harness artifact placeholder or wire it into CI/automation first`);
-  }
-}
-
-for (const file of activeFiles) {
-  const body = text(file);
-  for (const [pattern, label] of stalePatterns) {
-    pattern.lastIndex = 0;
-    if (pattern.test(body)) fail(`${file}: contains ${label}`);
-  }
-}
-
-const roadmap = text("docs/roadmap.md");
-const activePlanMatch = roadmap.match(/\| 활성 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
-
-if (!activePlanMatch) {
-  fail("docs/roadmap.md: missing active plan link in current state");
-} else {
-  const planPath = resolve(root, "docs", activePlanMatch[1]);
-  if (!existsSync(planPath)) {
-    fail(`docs/roadmap.md: active plan does not exist: ${activePlanMatch[1]}`);
-  } else if (!/^status:\s*active$/m.test(readFileSync(planPath, "utf8"))) {
-    fail(`${relative(root, planPath)}: active plan must declare status: active`);
-  }
-}
-
-const contextSkillPath = ".agents/skills/project-context/SKILL.md";
-if (!existsSync(resolve(root, contextSkillPath))) {
-  fail(`${contextSkillPath}: missing project context routing skill`);
-} else {
-  const skill = text(contextSkillPath);
-  if (!skill.includes("docs/README.md")) {
-    fail(`${contextSkillPath}: must route through docs/README.md`);
-  }
-
-  for (const target of roles.values()) {
-    const normalized = target.replace(/^\.\//, "");
-    if (skill.includes(`docs/${normalized}`)) {
-      fail(`${contextSkillPath}: duplicates the docs/README.md route for docs/${normalized}`);
-    }
-  }
-}
-
-const prTemplate = text(".github/pull_request_template.md");
-const agentsGuide = text("AGENTS.md");
-const requiredPrTemplateSnippets = [
+const REQUIRED_PR_TEMPLATE_SNIPPETS = [
   "## 작업 Intake",
   "작업 크기: Small / Medium / Large",
   "변경 종류: 문서 / UI / Domain / Repository / Job / 기술 스택 / package·dependency / public contract / schema·migration / 하네스",
@@ -155,13 +52,7 @@ const requiredPrTemplateSnippets = [
   "추천 merge 방식",
 ];
 
-for (const snippet of requiredPrTemplateSnippets) {
-  if (!prTemplate.includes(snippet)) {
-    fail(`.github/pull_request_template.md: missing merge ownership snippet: ${snippet}`);
-  }
-}
-
-const requiredAgentsSnippets = [
+const REQUIRED_AGENTS_SNIPPETS = [
   "## Work Intake Protocol",
   "에이전트가 모든 요청에 대해 아래 절차를 자동 적용한다.",
   "1. Intake: 요청을 작업 종류와 크기로 분류한다.",
@@ -175,56 +66,293 @@ const requiredAgentsSnippets = [
   "merge-ready 상태에서 멈춘다.",
 ];
 
-for (const snippet of requiredAgentsSnippets) {
-  if (!agentsGuide.includes(snippet)) {
-    fail(`AGENTS.md: missing automatic trigger rule snippet: ${snippet}`);
-  }
-}
-
-const architecture = text("docs/architecture.md");
-const conventions = text("docs/conventions.md");
-const rootPackage = json("package.json");
-const webPackage = json("apps/web/package.json");
-const corePackage = json("packages/core/package.json");
-const dbPackage = json("packages/db/package.json");
-const coreIndex = text("packages/core/src/index.ts");
-
-const requiredArchitectureSnippets = [
-  [rootPackage.packageManager?.startsWith("pnpm@"), "| 패키지 관리 | PNPM Workspaces |", "PNPM workspace package manager"],
-  [hasPackage(webPackage, "next"), "| 웹 | Next.js App Router, React, TypeScript |", "Next.js web stack"],
-  [hasPackage(dbPackage, "pg"), "| 데이터베이스 | PostgreSQL |", "PostgreSQL dependency"],
-  [hasPackage(dbPackage, "drizzle-orm"), "| ORM | Drizzle ORM |", "Drizzle dependency"],
-  [
-    hasPackage(rootPackage, "vitest") ||
-      [webPackage, corePackage, dbPackage].some((pkg) => pkg.scripts?.test?.includes("vitest")),
-    "| 테스트 러너 | Vitest |",
-    "Vitest test runner",
-  ],
-  [
-    coreIndex.includes("IndicatorObservationRepository"),
-    "초기 지표 관측 저장소 계약은 `IndicatorObservationRepository`다.",
-    "IndicatorObservationRepository boundary",
-  ],
+const PACKAGE_TEST_SCRIPT_PATHS = [
+  "apps/web/package.json",
+  "packages/core/package.json",
+  "packages/db/package.json",
 ];
 
-for (const [condition, snippet, label] of requiredArchitectureSnippets) {
-  if (condition && !architecture.includes(snippet)) {
-    fail(`docs/architecture.md: missing technology/boundary sync for ${label}`);
+function fail(message) {
+  errors.push(message);
+}
+
+function absolute(path) {
+  return resolve(root, path);
+}
+
+function exists(path) {
+  return existsSync(absolute(path));
+}
+
+function walk(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : [path];
+  });
+}
+
+function text(path) {
+  return readFileSync(absolute(path), "utf8");
+}
+
+function json(path) {
+  return JSON.parse(text(path));
+}
+
+function hasPackage(pkg, name) {
+  return Boolean(pkg.dependencies?.[name] || pkg.devDependencies?.[name]);
+}
+
+function readMarkdownFiles() {
+  return ["README.md", "AGENTS.md", ...walk(absolute("docs"))
+    .filter((path) => path.endsWith(".md"))
+    .map((path) => relative(root, path))];
+}
+
+function isActiveMarkdown(file) {
+  return !file.startsWith("docs/archive/") && !file.startsWith("docs/plans/completed/");
+}
+
+function parseRoleMap(docsIndex) {
+  const rows = [...docsIndex.matchAll(/^\| `(@[^`]+)` \| \[[^\]]+\]\(([^)]+)\)/gm)];
+  const roles = new Map();
+
+  for (const [, alias, target] of rows) {
+    if (roles.has(alias)) fail(`docs/README.md: duplicate role alias ${alias}`);
+    roles.set(alias, target);
+  }
+
+  return roles;
+}
+
+function requireSnippets(file, snippets, missingLabel) {
+  const body = text(file);
+
+  for (const snippet of snippets) {
+    if (!body.includes(snippet)) {
+      fail(`${file}: missing ${missingLabel}: ${snippet}`);
+    }
   }
 }
 
-for (const [path, pkg] of [
-  ["apps/web/package.json", webPackage],
-  ["packages/core/package.json", corePackage],
-  ["packages/db/package.json", dbPackage],
-]) {
-  if (pkg.scripts?.test && !pkg.scripts.test.includes("vitest")) {
-    fail(`${path}: package test script must use Vitest`);
-  }
+function buildContext() {
+  const markdownFiles = readMarkdownFiles();
+  const rootPackage = json("package.json");
+  const webPackage = json("apps/web/package.json");
+  const corePackage = json("packages/core/package.json");
+  const dbPackage = json("packages/db/package.json");
+  const docsIndex = text("docs/README.md");
+
+  return {
+    markdownFiles,
+    activeMarkdownFiles: markdownFiles.filter(isActiveMarkdown),
+    docsIndex,
+    roles: parseRoleMap(docsIndex),
+    packages: {
+      root: rootPackage,
+      web: webPackage,
+      core: corePackage,
+      db: dbPackage,
+    },
+    architecture: text("docs/architecture.md"),
+    conventions: text("docs/conventions.md"),
+    coreIndex: text("packages/core/src/index.ts"),
+  };
 }
 
-if (hasPackage(rootPackage, "vitest") && !conventions.includes("테스트 러너는 Vitest를 기본값으로 사용한다")) {
-  fail("docs/conventions.md: missing Vitest test runner convention");
+function architectureSyncRules(ctx) {
+  return [
+    {
+      when: ctx.packages.root.packageManager?.startsWith("pnpm@"),
+      snippet: "| 패키지 관리 | PNPM Workspaces |",
+      label: "PNPM workspace package manager",
+    },
+    {
+      when: hasPackage(ctx.packages.web, "next"),
+      snippet: "| 웹 | Next.js App Router, React, TypeScript |",
+      label: "Next.js web stack",
+    },
+    {
+      when: hasPackage(ctx.packages.db, "pg"),
+      snippet: "| 데이터베이스 | PostgreSQL |",
+      label: "PostgreSQL dependency",
+    },
+    {
+      when: hasPackage(ctx.packages.db, "drizzle-orm"),
+      snippet: "| ORM | Drizzle ORM |",
+      label: "Drizzle dependency",
+    },
+    {
+      when:
+        hasPackage(ctx.packages.root, "vitest") ||
+        [ctx.packages.web, ctx.packages.core, ctx.packages.db].some((pkg) =>
+          pkg.scripts?.test?.includes("vitest"),
+        ),
+      snippet: "| 테스트 러너 | Vitest |",
+      label: "Vitest test runner",
+    },
+    {
+      when: ctx.coreIndex.includes("IndicatorObservationRepository"),
+      snippet: "초기 지표 관측 저장소 계약은 `IndicatorObservationRepository`다.",
+      label: "IndicatorObservationRepository boundary",
+    },
+  ];
+}
+
+const rules = [
+  {
+    name: "Markdown local links resolve",
+    run(ctx) {
+      for (const file of ctx.markdownFiles) {
+        const body = text(file);
+        const links = body.matchAll(/\[[^\]]*\]\(([^)]+)\)/g);
+
+        for (const match of links) {
+          const raw = match[1].trim().replace(/^<|>$/g, "");
+          if (/^(https?:|mailto:|#)/.test(raw)) continue;
+
+          const target = raw.split("#", 1)[0];
+          if (!target) continue;
+
+          const resolved = resolve(root, dirname(file), target);
+          if (!existsSync(resolved)) {
+            fail(`${file}: missing local link target ${raw}`);
+          }
+        }
+      }
+    },
+  },
+  {
+    name: "Docs role map has required aliases",
+    run(ctx) {
+      for (const alias of REQUIRED_ROLE_ALIASES) {
+        if (!ctx.roles.has(alias)) fail(`docs/README.md: missing required role ${alias}`);
+      }
+    },
+  },
+  {
+    name: "Root README only points to docs index",
+    run() {
+      const rootLinks = [...text("README.md").matchAll(/\[[^\]]+\]\(([^)]+)\)/g)]
+        .map((match) => match[1])
+        .filter((target) => !target.startsWith("http"));
+
+      if (rootLinks.length !== 1 || rootLinks[0] !== "docs/README.md") {
+        fail("README.md: keep exactly one local documentation entry link to docs/README.md");
+      }
+    },
+  },
+  {
+    name: "Removed active-doc text stays removed",
+    run(ctx) {
+      for (const file of ctx.activeMarkdownFiles) {
+        const body = text(file);
+
+        for (const { pattern, label } of FORBIDDEN_ACTIVE_TEXT) {
+          pattern.lastIndex = 0;
+          if (pattern.test(body)) fail(`${file}: contains ${label}`);
+        }
+      }
+    },
+  },
+  {
+    name: "Unused harness artifact placeholders stay removed",
+    run() {
+      for (const { path, reason } of FORBIDDEN_PATHS) {
+        if (exists(path)) fail(`${path}: ${reason}`);
+      }
+    },
+  },
+  {
+    name: "Roadmap points to one active plan",
+    run() {
+      const roadmap = text("docs/roadmap.md");
+      const activePlanMatch = roadmap.match(/\| 활성 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
+
+      if (!activePlanMatch) {
+        fail("docs/roadmap.md: missing active plan link in current state");
+        return;
+      }
+
+      const planPath = resolve(root, "docs", activePlanMatch[1]);
+      if (!existsSync(planPath)) {
+        fail(`docs/roadmap.md: active plan does not exist: ${activePlanMatch[1]}`);
+        return;
+      }
+
+      if (!/^status:\s*active$/m.test(readFileSync(planPath, "utf8"))) {
+        fail(`${relative(root, planPath)}: active plan must declare status: active`);
+      }
+    },
+  },
+  {
+    name: "Project-context skill routes through docs index",
+    run(ctx) {
+      const contextSkillPath = ".agents/skills/project-context/SKILL.md";
+
+      if (!exists(contextSkillPath)) {
+        fail(`${contextSkillPath}: missing project context routing skill`);
+        return;
+      }
+
+      const skill = text(contextSkillPath);
+      if (!skill.includes("docs/README.md")) {
+        fail(`${contextSkillPath}: must route through docs/README.md`);
+      }
+
+      for (const target of ctx.roles.values()) {
+        const normalized = target.replace(/^\.\//, "");
+        if (skill.includes(`docs/${normalized}`)) {
+          fail(`${contextSkillPath}: duplicates the docs/README.md route for docs/${normalized}`);
+        }
+      }
+    },
+  },
+  {
+    name: "Agent intake and PR template keep required contract",
+    run() {
+      requireSnippets(
+        ".github/pull_request_template.md",
+        REQUIRED_PR_TEMPLATE_SNIPPETS,
+        "PR template contract snippet",
+      );
+      requireSnippets("AGENTS.md", REQUIRED_AGENTS_SNIPPETS, "AGENTS intake protocol snippet");
+    },
+  },
+  {
+    name: "Architecture mirrors package and public contract facts",
+    run(ctx) {
+      for (const { when, snippet, label } of architectureSyncRules(ctx)) {
+        if (when && !ctx.architecture.includes(snippet)) {
+          fail(`docs/architecture.md: missing technology/boundary sync for ${label}`);
+        }
+      }
+    },
+  },
+  {
+    name: "Test scripts and conventions agree on Vitest",
+    run(ctx) {
+      for (const path of PACKAGE_TEST_SCRIPT_PATHS) {
+        const pkg = json(path);
+        if (pkg.scripts?.test && !pkg.scripts.test.includes("vitest")) {
+          fail(`${path}: package test script must use Vitest`);
+        }
+      }
+
+      if (
+        hasPackage(ctx.packages.root, "vitest") &&
+        !ctx.conventions.includes("테스트 러너는 Vitest를 기본값으로 사용한다")
+      ) {
+        fail("docs/conventions.md: missing Vitest test runner convention");
+      }
+    },
+  },
+];
+
+const context = buildContext();
+
+for (const rule of rules) {
+  rule.run(context);
 }
 
 if (errors.length > 0) {
@@ -233,4 +361,6 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`Documentation harness passed: ${markdownFiles.length} Markdown files, ${roles.size} role aliases.`);
+console.log(
+  `Documentation harness passed: ${context.markdownFiles.length} Markdown files, ${context.roles.size} role aliases, ${rules.length} rule groups.`,
+);

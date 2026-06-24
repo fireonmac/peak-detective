@@ -64,6 +64,7 @@ git diff --check
 - 검증: `node scripts/harness/check-docs.mjs`, `pnpm harness:verify`, `git diff --check` 통과
 - 완료: Codex Pro 전환 상태에 맞춰 활성 문서의 이전 runner 참조를 제거하고 재유입 방지 검사를 추가
 - 완료: `@decisions` 범위를 제품·기술·방향성 결정으로 명확히 하고, 미사용 `harness/` artifact placeholder를 제거
+- 완료: `check-docs`를 선언형 rule group catalog와 공통 runner 구조로 리팩터링해 새 규칙 추가 지점을 명확히 함
 - 다음: PR에서 review 후 merge되면 이 계획을 completed로 이동
 
 ## 결과

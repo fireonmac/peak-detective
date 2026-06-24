@@ -121,7 +121,7 @@
 - 이유: 하네스가 대화 기억이나 수동 주의력에 의존하면 문서가 빠르게 레거시 설명서가 된다. 코드에서 확인 가능한 사실은 deterministic Gate가 잡아야 한다.
 - 포기한 것: 모든 의미 싱크를 사람 리뷰나 PR 본문 체크박스에만 맡기는 방식.
 - 재검토 트리거: 문서와 코드 매핑이 늘어나 수동 JavaScript rule보다 schema, generated inventory, 또는 별도 docs sync index가 더 안전해질 때.
-- 검증 방법: `node scripts/harness/check-docs.mjs`가 package manager, web stack, DB/ORM, 테스트 러너, 초기 repository contract 이름의 architecture sync를 검사한다.
+- 검증 방법: `node scripts/harness/check-docs.mjs`가 rule group catalog로 package manager, web stack, DB/ORM, 테스트 러너, 초기 repository contract 이름의 architecture sync를 검사한다.
 - 영향받는 adapter: 문서 하네스, PR 검증, Codex Desktop 작업 루프.
 
 ## H-013 — AGENTS.md 작업 intake 프로토콜
