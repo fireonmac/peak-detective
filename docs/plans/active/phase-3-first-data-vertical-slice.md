@@ -24,6 +24,7 @@ updated: 2026-06-25
 - `packages/db/**`
 - `packages/jobs/**`
 - `packages/market-baselines/**`
+- `packages/insider-trades/**`
 - `apps/web/**`
 - 외부 데이터 fixture와 adapter test
 - root package, workspace, CI 설정
@@ -44,7 +45,8 @@ PWA, push, 다중 지표 점수, 장기 캐시·queue·Hono 도입은 변경하�
 - [x] 실패·지연·빈 상태와 모바일·데스크톱 표시를 검증함
 - [x] 30일 sparkline/history 조회 계약과 카드 표현 범위를 확정함
 - [x] 첫 과열 단서 카드 후보와 데이터 수집 경계를 확정함
-- [ ] SEC Form 4 fixture와 Ownership XML parser contract를 구현함
+- [x] SEC Form 4 fixture와 Ownership XML parser contract를 구현함
+- [ ] 내부자 거래 source filing/transaction DB schema와 Repository 계약을 구현함
 
 ## 검증
 
@@ -124,6 +126,13 @@ pnpm harness:verify
 - 운영 경계: 인증/API key 없는 공개 EDGAR 데이터만 사용, 제품명과 연락처가 포함된 `User-Agent` 전송, SEC Fair Access 기준인 초당 10회보다 낮은 Job 내부 rate limit 적용, 사용자 요청 중 SEC 직접 호출 금지.
 - 검증: SEC 공식 [Accessing EDGAR Data](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data)와 [EDGAR Application Programming Interfaces](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) 문서 확인, `node scripts/harness/check-docs.mjs` 통과
 - 다음: SEC Form 4 fixture와 Ownership XML parser contract를 구현한다.
+
+### 2026-06-25 — SEC Form 4 parser contract
+
+- 상태: fixture 기반 parser contract 구현
+- 범위: `@peak-detective/insider-trades` 패키지 추가, SEC Ownership XML fixture 추가, issuer·reporting owner·footnote·non-derivative transaction 파싱, 적격 매도 `S`, 제외 거래 `F`·`M`, 내부자 매수 반대 증거 `P`, 10b5-1 각주 기반 planned status 판정 테스트
+- 검증: `pnpm --filter @peak-detective/insider-trades typecheck` 통과, `pnpm --filter @peak-detective/insider-trades test` 통과
+- 다음: 내부자 거래 source filing/transaction DB schema와 Repository 계약을 구현한다.
 
 ## 결과
 

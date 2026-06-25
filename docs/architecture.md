@@ -63,6 +63,7 @@ packages/
 ├── db/                  # schema, repository, migrations
 ├── jobs/                # ingestion, scoring, backfill, notification
 ├── market-baselines/    # 시장 기준선 provider contract와 정규화
+├── insider-trades/      # SEC Form 4 parser contract와 내부자 거래 정규화
 ├── design-tokens/
 ├── eslint-config/
 └── typescript-config/
@@ -81,6 +82,8 @@ market-baselines ─┘
 - 초기 지표 관측 저장소 계약은 `IndicatorObservationRepository`다. 이 이름은 provider 응답 전체나 최종 점수가 아니라, 저장된 `indicator_observations` 레코드를 읽고 쓰는 통로임을 드러낸다.
 - `web`과 `jobs`가 Application Service를 사용한다.
 - `market-baselines`는 시장 기준선 provider 응답을 provider 독립 DTO와 실패 상태로 정규화한다.
+- `insider-trades`는 SEC Ownership XML을 provider 독립 내부자 거래 DTO와 적격·제외 상태로 정규화한다.
+- source normalization 패키지는 `web`이나 `db`에 직접 의존하지 않고, Job이나 test harness가 호출하는 교체 가능한 경계로 둔다.
 - 디자인 토큰은 공유할 수 있지만 플랫폼 UI 전체는 공유하지 않는다.
 
 ### 패키지 경계 선택 원칙
@@ -88,6 +91,8 @@ market-baselines ─┘
 새 패키지 이름은 파일 종류가 아니라 책임을 말해야 한다. `contracts`, `types`, `utils`처럼 “무엇에 쓰는지”가 빠진 이름은 피한다.
 
 예를 들어 시장 기준선 provider 교체 계약은 `contracts` 패키지가 아니라 `market-baselines` 패키지 안에 둔다. 반대로 여러 기능이 함께 쓰는 공개 API 버전 계약이 생기면 그때 독립 `contracts` 패키지를 검토한다.
+
+SEC Form 4 parser 계약은 `contracts`나 `sec` 같은 범용 패키지가 아니라 `insider-trades` 패키지 안에 둔다. 이름은 원천 파일 형식이 아니라 제품이 보존하려는 책임, 즉 내부자 거래 단서 정규화를 말해야 한다.
 
 ## 웹 경계
 
