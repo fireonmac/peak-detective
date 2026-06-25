@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
-import * as schema from "./schema.js";
+import * as schema from "./schema.ts";
 
 export const defaultDatabaseUrl = "postgres://peak:peak@localhost:55432/peak_detective_dev";
 

@@ -1,11 +1,11 @@
 # 실행 계획 Backlog
 
-아직 시작하지 않은 Phase별 작업 후보입니다. 현재 상태나 확정 일정이 아니며, 시작할 때 `plans/active/`의 독립 계획으로 구체화합니다.
+아직 시작하지 않은 Phase별 작업 후보입니다. 현재 상태나 확정 일정이 아니며, 시작 조건이 충족되면 `plans/active/`의 독립 계획으로 구체화합니다. 계획은 만들었지만 선행 조건 때문에 아직 실행하면 안 되는 작업은 `plans/pending/`에 둡니다.
 
 ## Phase 1 — 저장소와 개발 환경
 
 - PNPM 버전과 workspace 구성
-- `apps/web`, `packages/core`, `db`, `jobs`, `contracts`, `design-tokens`
+- `apps/web`, `packages/core`, `db`, `jobs`, `market-baselines`, `design-tokens`
 - TypeScript strict, lint, `.gitignore`, `.env.example`
 - Next.js App Router, metadata, viewport
 - 루트 dev, build, lint, typecheck, test 명령

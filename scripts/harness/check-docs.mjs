@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const root = process.cwd();
 const errors = [];
@@ -76,6 +77,91 @@ const REQUIRED_AGENT_INTAKE_STEPS = [
   "Verify",
   "Record",
   "PR",
+];
+
+const REQUIRED_PRE_COMMIT_SAFETY_CONCEPTS = [
+  {
+    file: "docs/conventions.md",
+    heading: "커밋 규칙",
+    terms: [
+      "pre-commit safety check",
+      "staged diff",
+      "커밋 메시지",
+      "실행한 검증",
+      "제외한 변경",
+      "남은 위험",
+      "사용자",
+      "승인",
+    ],
+  },
+  {
+    file: "docs/playbook.md",
+    heading: "격리와 통합",
+    terms: [
+      "@conventions",
+      "pre-commit safety check",
+      "사용자 승인",
+      "커밋 묶음 계획",
+    ],
+  },
+  {
+    file: ".agents/skills/contextual-commits/SKILL.md",
+    heading: "Workflow",
+    terms: [
+      "pre-commit safety check",
+      "commit plan",
+      "approval",
+      "first `git commit`",
+    ],
+  },
+];
+
+const REQUIRED_PRE_COMMIT_REVIEW_CONCEPTS = [
+  {
+    file: "docs/playbook.md",
+    heading: "작업 중 규칙",
+    terms: [
+      "코드가 포함된 작업 단위",
+      "pre-commit-review",
+      "에이전트",
+    ],
+  },
+  {
+    file: "docs/conventions.md",
+    heading: "에이전트 규칙",
+    terms: [
+      "코드가 포함된 작업 단위",
+      "pre-commit safety check",
+      "pre-commit-review",
+      "에이전트",
+    ],
+  },
+  {
+    file: "docs/harness-decisions.md",
+    heading: "H-017 — 코드 포함 작업 단위 pre-commit-review 기록",
+    terms: [
+      "코드가 포함된 작업 단위",
+      "pre-commit-review",
+      "에이전트",
+      "목표 달성",
+      "경계·유연성",
+      "선언성·가독성",
+      "테스트·검증",
+      "운영 위험·문서 정합성",
+    ],
+  },
+  {
+    file: ".agents/skills/pre-commit-review/SKILL.md",
+    heading: "Workflow",
+    terms: [
+      "task-unit granularity",
+      "목표 달성",
+      "경계·유연성",
+      "선언성·가독성",
+      "테스트·검증",
+      "운영 위험·문서 정합성",
+    ],
+  },
 ];
 
 const PACKAGE_TEST_SCRIPT_PATHS = [
@@ -177,6 +263,49 @@ function requireOrderedTerms(file, terms, label) {
   }
 }
 
+export function markdownSectionContent(body, heading) {
+  const lines = body.split("\n");
+  const headingPattern = /^(?<marks>#{1,6})\s+(?<title>.+?)\s*$/;
+  let startIndex = -1;
+  let level = 0;
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const match = lines[index].match(headingPattern);
+    if (match?.groups?.title === heading) {
+      startIndex = index + 1;
+      level = match.groups.marks.length;
+      break;
+    }
+  }
+
+  if (startIndex < 0) return null;
+
+  let endIndex = lines.length;
+  for (let index = startIndex; index < lines.length; index += 1) {
+    const match = lines[index].match(headingPattern);
+    if (match && match.groups.marks.length <= level) {
+      endIndex = index;
+      break;
+    }
+  }
+
+  return lines.slice(startIndex, endIndex).join("\n");
+}
+
+function requireTermsInSection(file, heading, terms, label) {
+  const section = markdownSectionContent(text(file), heading);
+  if (section === null) {
+    fail(`${file}: missing ${label} section: ${heading}`);
+    return;
+  }
+
+  for (const term of terms) {
+    if (!section.includes(term)) {
+      fail(`${file}: missing ${label} term in ${heading}: ${term}`);
+    }
+  }
+}
+
 function acceptanceCheckboxes(body) {
   const section = body.match(/## Acceptance\n(?<content>[\s\S]*?)(?:\n## |\n$)/);
   if (!section?.groups?.content) return [];
@@ -186,7 +315,7 @@ function acceptanceCheckboxes(body) {
   );
 }
 
-function githubHeadingSlug(heading) {
+export function githubHeadingSlug(heading) {
   return heading
     .replace(/`([^`]*)`/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
@@ -198,7 +327,7 @@ function githubHeadingSlug(heading) {
     .replace(/^-|-$/g, "");
 }
 
-function markdownAnchors(file) {
+export function markdownAnchors(file) {
   const counts = new Map();
   const anchors = new Set();
   const headings = text(file).matchAll(/^#{1,6}\s+(.+)$/gm);
@@ -360,10 +489,11 @@ const rules = [
     },
   },
   {
-    name: "Roadmap points to one active plan",
+    name: "Roadmap points to current active and pending plans",
     run() {
       const roadmap = text("docs/roadmap.md");
       const activePlanMatch = roadmap.match(/\| 활성 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
+      const pendingPlanMatch = roadmap.match(/\| 대기 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
 
       if (!activePlanMatch) {
         fail("docs/roadmap.md: missing active plan link in current state");
@@ -379,6 +509,18 @@ const rules = [
       if (!/^status:\s*active$/m.test(readFileSync(planPath, "utf8"))) {
         fail(`${relative(root, planPath)}: active plan must declare status: active`);
       }
+
+      if (pendingPlanMatch) {
+        const pendingPlanPath = resolve(root, "docs", pendingPlanMatch[1]);
+        if (!existsSync(pendingPlanPath)) {
+          fail(`docs/roadmap.md: pending plan does not exist: ${pendingPlanMatch[1]}`);
+          return;
+        }
+
+        if (!/^status:\s*pending$/m.test(readFileSync(pendingPlanPath, "utf8"))) {
+          fail(`${relative(root, pendingPlanPath)}: pending plan must declare status: pending`);
+        }
+      }
     },
   },
   {
@@ -393,6 +535,13 @@ const rules = [
         const acceptance = acceptanceCheckboxes(body);
         if (acceptance.length > 0 && acceptance.every(Boolean)) {
           fail(`${file}: active plan has all acceptance items checked; move it to completed/ or reopen scope`);
+        }
+      }
+
+      for (const file of readPlanFiles("pending")) {
+        const body = text(file);
+        if (!/^status:\s*pending$/m.test(body)) {
+          fail(`${file}: pending plan must declare status: pending`);
         }
       }
 
@@ -440,6 +589,22 @@ const rules = [
     },
   },
   {
+    name: "Pre-commit safety approval remains documented",
+    run() {
+      for (const { file, heading, terms } of REQUIRED_PRE_COMMIT_SAFETY_CONCEPTS) {
+        requireTermsInSection(file, heading, terms, "pre-commit safety concept");
+      }
+    },
+  },
+  {
+    name: "Pre-commit review remains documented",
+    run() {
+      for (const { file, heading, terms } of REQUIRED_PRE_COMMIT_REVIEW_CONCEPTS) {
+        requireTermsInSection(file, heading, terms, "pre-commit review concept");
+      }
+    },
+  },
+  {
     name: "Architecture mirrors package facts",
     run(ctx) {
       for (const { when, snippet, label } of architectureSyncRules(ctx)) {
@@ -479,18 +644,24 @@ const rules = [
   },
 ];
 
-const context = buildContext();
+export function run() {
+  const context = buildContext();
 
-for (const rule of rules) {
-  rule.run(context);
+  for (const rule of rules) {
+    rule.run(context);
+  }
+
+  if (errors.length > 0) {
+    console.error(`Documentation harness failed with ${errors.length} error(s):`);
+    for (const error of errors) console.error(`- ${error}`);
+    process.exit(1);
+  }
+
+  console.log(
+    `Documentation harness passed: ${context.markdownFiles.length} Markdown files, ${context.roles.size} role aliases, ${rules.length} rule groups.`,
+  );
 }
 
-if (errors.length > 0) {
-  console.error(`Documentation harness failed with ${errors.length} error(s):`);
-  for (const error of errors) console.error(`- ${error}`);
-  process.exit(1);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  run();
 }
-
-console.log(
-  `Documentation harness passed: ${context.markdownFiles.length} Markdown files, ${context.roles.size} role aliases, ${rules.length} rule groups.`,
-);

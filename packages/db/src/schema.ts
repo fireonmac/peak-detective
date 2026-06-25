@@ -1,4 +1,5 @@
 import {
+  boolean,
   index,
   jsonb,
   numeric,
@@ -24,6 +25,24 @@ export const jobRunStatus = pgEnum("job_run_status", [
   "succeeded",
   "failed",
   "partial",
+]);
+
+export const sourceFilingParseStatus = pgEnum("source_filing_parse_status", [
+  "parsed",
+  "failed",
+  "skipped",
+]);
+
+export const insiderTransactionPlannedStatus = pgEnum("insider_transaction_planned_status", [
+  "yes",
+  "no",
+  "unknown",
+]);
+
+export const insiderTransactionCategory = pgEnum("insider_transaction_category", [
+  "eligible_sale",
+  "purchase_evidence",
+  "excluded",
 ]);
 
 export const marketInstruments = pgTable(
@@ -108,5 +127,77 @@ export const jobRuns = pgTable(
   },
   (table) => ({
     kindStartedAtIndex: index("job_runs_kind_started_at_idx").on(table.kind, table.startedAt),
+  }),
+);
+
+export const sourceFilings = pgTable(
+  "source_filings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    source: text("source").notNull(),
+    issuerCik: text("issuer_cik").notNull(),
+    accessionNumber: text("accession_number").notNull(),
+    formType: text("form_type").notNull(),
+    filedAt: timestamp("filed_at", { withTimezone: true }).notNull(),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull(),
+    sourceUrl: text("source_url").notNull(),
+    sourceHash: text("source_hash"),
+    amendedAccessionNumber: text("amended_accession_number"),
+    isLatest: boolean("is_latest").notNull().default(true),
+    parseStatus: sourceFilingParseStatus("parse_status").notNull(),
+    parseError: text("parse_error"),
+    metadata: jsonb("metadata").notNull().default(sql`'{}'::jsonb`),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    sourceAccessionUnique: uniqueIndex("source_filings_source_accession_unique").on(
+      table.source,
+      table.accessionNumber,
+    ),
+    issuerFiledAtIndex: index("source_filings_issuer_filed_at_idx").on(
+      table.issuerCik,
+      table.filedAt,
+    ),
+  }),
+);
+
+export const insiderTransactions = pgTable(
+  "insider_transactions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sourceFilingId: uuid("source_filing_id")
+      .notNull()
+      .references(() => sourceFilings.id, { onDelete: "cascade" }),
+    transactionId: text("transaction_id").notNull(),
+    reportingOwnerCik: text("reporting_owner_cik"),
+    reportingOwnerName: text("reporting_owner_name"),
+    reportingOwnerRelationship: jsonb("reporting_owner_relationship"),
+    securityTitle: text("security_title").notNull(),
+    transactionDate: timestamp("transaction_date", { withTimezone: true }).notNull(),
+    transactionCode: text("transaction_code").notNull(),
+    acquiredDisposedCode: text("acquired_disposed_code"),
+    shares: numeric("shares", { precision: 24, scale: 8 }),
+    pricePerShare: numeric("price_per_share", { precision: 24, scale: 8 }),
+    postTransactionShares: numeric("post_transaction_shares", { precision: 24, scale: 8 }),
+    directOrIndirectOwnership: text("direct_or_indirect_ownership"),
+    plannedStatus: insiderTransactionPlannedStatus("planned_status").notNull(),
+    category: insiderTransactionCategory("category").notNull(),
+    excludedReason: text("excluded_reason"),
+    footnoteIds: jsonb("footnote_ids").notNull().default(sql`'[]'::jsonb`),
+    footnoteTexts: jsonb("footnote_texts").notNull().default(sql`'[]'::jsonb`),
+    metadata: jsonb("metadata").notNull().default(sql`'{}'::jsonb`),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    filingTransactionUnique: uniqueIndex("insider_transactions_filing_transaction_unique").on(
+      table.sourceFilingId,
+      table.transactionId,
+    ),
+    transactionDateIndex: index("insider_transactions_transaction_date_idx").on(
+      table.transactionDate,
+    ),
+    categoryIndex: index("insider_transactions_category_idx").on(table.category),
   }),
 );

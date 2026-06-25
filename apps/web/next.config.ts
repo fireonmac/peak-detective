@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  transpilePackages: [
+    "@peak-detective/db",
+    "@peak-detective/insider-trades",
+    "@peak-detective/market-baselines",
+  ],
 };
 
 export default nextConfig;

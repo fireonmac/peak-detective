@@ -1,5 +1,8 @@
 import { expect, test } from "vitest";
-import type { IndicatorObservationRepository } from "../src/index.ts";
+import type {
+  IndicatorObservationRepository,
+  InsiderTransactionRepository,
+} from "../src/index.ts";
 
 test("indicator observation repository contract stays framework independent", () => {
   const requiredMethods = [
@@ -12,5 +15,19 @@ test("indicator observation repository contract stays framework independent", ()
     "upsertIndicatorObservation",
     "findLatestIndicatorObservation",
     "findIndicatorObservationsInRange",
+  ]);
+});
+
+test("insider transaction repository contract stays framework independent", () => {
+  const requiredMethods = [
+    "upsertSourceFilingWithTransactions",
+    "findSourceFiling",
+    "findInsiderTransactions",
+  ] satisfies Array<keyof InsiderTransactionRepository>;
+
+  expect(requiredMethods).toEqual([
+    "upsertSourceFilingWithTransactions",
+    "findSourceFiling",
+    "findInsiderTransactions",
   ]);
 });

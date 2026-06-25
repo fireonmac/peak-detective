@@ -1,0 +1,4 @@
+interface:
+  display_name: "Contextual Commits"
+  short_description: "Group local changes into context-focused commits."
+  default_prompt: "Group the current diff by context and create focused commits."

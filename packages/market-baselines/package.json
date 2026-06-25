@@ -1,0 +1,21 @@
+{
+  "name": "@peak-detective/market-baselines",
+  "version": "0.1.0",
+  "description": "Market baseline provider contracts, runtime normalization, and provider-independent DTOs.",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@peak-detective/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5"
+  }
+}

@@ -107,3 +107,127 @@ export interface IndicatorObservationRepository {
   ): Promise<IndicatorObservation | null>;
   findIndicatorObservationsInRange(query: IndicatorObservationRangeQuery): Promise<IndicatorObservation[]>;
 }
+
+export type JobRunStatus = "running" | "succeeded" | "failed" | "partial";
+
+export interface JobRun {
+  id: string;
+  kind: string;
+  target: string | null;
+  startedAt: Date;
+  finishedAt: Date | null;
+  status: JobRunStatus;
+  processedCount: number;
+  errorSummary: string | null;
+  metadata: Record<string, unknown>;
+}
+
+export interface StartJobRunInput {
+  kind: string;
+  target?: string | null;
+  metadata?: Record<string, unknown>;
+}
+
+export interface FinishJobRunInput {
+  id: string;
+  status: Exclude<JobRunStatus, "running">;
+  processedCount: number;
+  errorSummary?: string | null;
+  metadata?: Record<string, unknown>;
+  finishedAt?: Date;
+}
+
+export interface JobRunRepository {
+  startJobRun(input: StartJobRunInput): Promise<JobRun>;
+  finishJobRun(input: FinishJobRunInput): Promise<JobRun>;
+}
+
+export type SourceFilingParseStatus = "parsed" | "failed" | "skipped";
+
+export type InsiderTransactionPlannedStatus = "yes" | "no" | "unknown";
+
+export type InsiderTransactionCategory =
+  | "eligible_sale"
+  | "purchase_evidence"
+  | "excluded";
+
+export interface SourceFiling {
+  id: string;
+  source: string;
+  issuerCik: string;
+  accessionNumber: string;
+  formType: string;
+  filedAt: Date;
+  receivedAt: Date;
+  sourceUrl: string;
+  sourceHash: string | null;
+  amendedAccessionNumber: string | null;
+  isLatest: boolean;
+  parseStatus: SourceFilingParseStatus;
+  parseError: string | null;
+  metadata: Record<string, unknown>;
+}
+
+export interface InsiderTransactionOwnerRelationship {
+  isDirector: boolean;
+  isOfficer: boolean;
+  isTenPercentOwner: boolean;
+  isOther: boolean;
+  officerTitle: string | null;
+  otherText: string | null;
+}
+
+export interface InsiderTransaction {
+  id: string;
+  sourceFilingId: string;
+  transactionId: string;
+  reportingOwnerCik: string | null;
+  reportingOwnerName: string | null;
+  reportingOwnerRelationship: InsiderTransactionOwnerRelationship | null;
+  securityTitle: string;
+  transactionDate: Date;
+  transactionCode: string;
+  acquiredDisposedCode: "A" | "D" | null;
+  shares: string | null;
+  pricePerShare: string | null;
+  postTransactionShares: string | null;
+  directOrIndirectOwnership: "D" | "I" | null;
+  plannedStatus: InsiderTransactionPlannedStatus;
+  category: InsiderTransactionCategory;
+  excludedReason: string | null;
+  footnoteIds: string[];
+  footnoteTexts: string[];
+  metadata: Record<string, unknown>;
+}
+
+export interface SourceFilingWithTransactions {
+  filing: SourceFiling;
+  transactions: InsiderTransaction[];
+}
+
+export interface UpsertSourceFilingWithTransactionsInput {
+  filing: Omit<SourceFiling, "id">;
+  transactions: Array<Omit<InsiderTransaction, "id" | "sourceFilingId">>;
+}
+
+export interface InsiderTransactionQuery {
+  issuerCik: string;
+  from: Date;
+  to: Date;
+  categories?: InsiderTransactionCategory[];
+}
+
+/**
+ * SEC 제출 단위와 그 안에서 정규화한 내부자 거래 행을 저장하고 읽는 통로다.
+ *
+ * XML parser나 SEC API client가 아니라 DB에 보존된 source filing과 insider
+ * transaction만 다룬다. 같은 accession number와 transaction id를 다시 처리해도
+ * 행 수가 늘지 않도록 upsert가 기본 동작이다.
+ */
+export interface InsiderTransactionRepository {
+  upsertSourceFilingWithTransactions(
+    input: UpsertSourceFilingWithTransactionsInput,
+  ): Promise<SourceFilingWithTransactions>;
+  findSourceFiling(source: string, accessionNumber: string): Promise<SourceFiling | null>;
+  findInsiderTransactions(query: InsiderTransactionQuery): Promise<InsiderTransaction[]>;
+}

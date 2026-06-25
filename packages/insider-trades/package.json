@@ -1,0 +1,22 @@
+{
+  "name": "@peak-detective/insider-trades",
+  "version": "0.1.0",
+  "description": "SEC Form 4 ownership XML parser contracts and insider trade normalization.",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@peak-detective/core": "workspace:*",
+    "fast-xml-parser": "^5.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5"
+  }
+}

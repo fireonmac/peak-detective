@@ -8,6 +8,13 @@
       "when": 1782291600000,
       "tag": "0000_initial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1782381600000,
+      "tag": "0001_insider_transactions",
+      "breakpoints": true
     }
   ]
 }
