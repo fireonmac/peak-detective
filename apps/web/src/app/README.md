@@ -87,6 +87,7 @@ SEC Form 4 · 6월 23일 확인 · 매매 신호 아님
 ## 구현 위치
 
 - `page.tsx`: 홈 RSC 데이터 조회와 페이지 조립
+- `loading.tsx`: 홈 첫 화면 skeleton 상태
 - `page-shell.tsx`: 홈 page shell과 heading/summary layout
 - `market-baseline-board.tsx`: 주요 시장 기준선
 - `insider-trade-radar.tsx`: 내부자 매도 레이더
