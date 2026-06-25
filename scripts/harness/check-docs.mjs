@@ -98,11 +98,8 @@ const REQUIRED_PRE_COMMIT_SAFETY_CONCEPTS = [
     file: "docs/playbook.md",
     heading: "격리와 통합",
     terms: [
-      "staged diff",
-      "커밋 메시지",
-      "실행한 검증",
-      "제외한 변경",
-      "남은 위험",
+      "@conventions",
+      "pre-commit safety check",
       "사용자 승인",
       "커밋 묶음 계획",
     ],
