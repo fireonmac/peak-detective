@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@peak-detective/core": "workspace:*",
     "fast-xml-parser": "^5.3.2"
   },
   "devDependencies": {

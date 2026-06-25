@@ -1,8 +1,9 @@
 ---
 id: phase-3-first-data-vertical-slice
 phase: 3
-status: active
+status: completed
 updated: 2026-06-25
+completed: 2026-06-25
 ---
 
 # Phase 3 — 첫 데이터 세로 슬라이스
@@ -48,7 +49,7 @@ PWA, push, 다중 지표 점수, 장기 캐시·queue·Hono 도입은 변경하�
 - [x] SEC Form 4 fixture와 Ownership XML parser contract를 구현함
 - [x] 내부자 거래 source filing/transaction DB schema와 Repository 계약을 구현함
 - [x] 내부자 거래 fixture ingestion Job을 Repository에 연결함
-- [ ] 저장된 내부자 거래를 Application Service와 RSC 카드에 연결함
+- [x] 저장된 내부자 거래를 Application Service와 RSC 카드에 연결함
 
 ## 검증
 
@@ -150,6 +151,14 @@ pnpm harness:verify
 - 검증: `pnpm --filter @peak-detective/jobs typecheck` 통과, `pnpm --filter @peak-detective/jobs test` 통과, `pnpm --filter @peak-detective/db test` 통과, 테스트 DB 대상 `DATABASE_URL=postgres://peak:peak@localhost:55432/peak_detective_test pnpm --filter @peak-detective/jobs ingest-insider-trades:fixture` 통과
 - 다음: 저장된 내부자 거래를 Application Service와 RSC 카드에 연결한다.
 
+### 2026-06-25 — 내부자 거래 RSC 카드
+
+- 상태: 첫 데이터 세로 슬라이스 완료
+- 범위: `@peak-detective/insider-trades`에 Repository 기반 radar Application Service 추가, `apps/web` 홈 RSC에 Drizzle Repository 조회와 내부자 거래 카드 연결, DB 실패 fallback과 새 신고 없음 상태 표현, parser fixture를 source package SSOT로 승격
+- 자동 검증: `pnpm --filter @peak-detective/insider-trades typecheck` 통과, `pnpm --filter @peak-detective/insider-trades test` 통과, `pnpm --filter web typecheck` 통과, `pnpm --filter web test` 통과, `pnpm --filter web lint` 통과, `pnpm --filter web build` 통과
+- 수동 확인: dev DB에 fixture를 저장한 뒤 in-app browser에서 `http://localhost:3000/` 확인. 데스크톱과 390x844 viewport 모두 내부자 거래 카드, 반대 증거, `매매 신호 아님` 문구 표시, 가로 overflow 없음, browser console error 없음
+- 다음: Phase 4 디자인 기반 작업을 시작한다.
+
 ## 결과
 
-진행 중.
+완료. 첫 시장 기준선과 첫 과열 단서가 모두 fixture 기반 수집 Job → PostgreSQL → Repository → Application Service → RSC 카드 흐름으로 연결됐다.

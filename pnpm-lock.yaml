@@ -17,6 +17,9 @@ importers:
       '@peak-detective/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@peak-detective/insider-trades':
+        specifier: workspace:*
+        version: link:../../packages/insider-trades
       '@peak-detective/market-baselines':
         specifier: workspace:*
         version: link:../../packages/market-baselines
@@ -97,6 +100,9 @@ importers:
 
   packages/insider-trades:
     dependencies:
+      '@peak-detective/core':
+        specifier: workspace:*
+        version: link:../core
       fast-xml-parser:
         specifier: ^5.3.2
         version: 5.9.3

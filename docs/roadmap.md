@@ -6,12 +6,12 @@
 
 | 항목 | 상태 |
 |---|---|
-| 현재 Phase | Phase 3 — 첫 데이터 세로 슬라이스 준비 |
-| 현재 목표 | 첫 과열 단서의 내부자 거래 카드 조회 연결 |
-| 활성 계획 | [Phase 3 첫 데이터 세로 슬라이스](plans/active/phase-3-first-data-vertical-slice.md) |
-| 마지막 완료 작업 | [Phase 2 PostgreSQL과 Drizzle](plans/completed/2026-06-24-phase-2-postgresql-drizzle-repository.md) |
+| 현재 Phase | Phase 4 — 디자인 기반 준비 |
+| 현재 목표 | Phase 4 실행 계획 작성 |
+| 활성 계획 | [Phase 4 디자인 기반](plans/active/phase-4-design-foundation.md) |
+| 마지막 완료 작업 | [Phase 3 첫 데이터 세로 슬라이스](plans/completed/2026-06-25-phase-3-first-data-vertical-slice.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | 저장된 내부자 거래를 Application Service와 RSC 카드에 연결 |
+| 다음 작업 | Phase 4 디자인 기반 실행 계획 작성 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -19,11 +19,10 @@
 
 ### Now
 
-- Phase 3 진행: 저장된 내부자 거래를 Application Service와 RSC 카드에 연결
+- Phase 4 준비: 디자인 기반 실행 계획 작성
 
 ### Next
 
-- Phase 3: 외부 데이터 → DB → Application Service → RSC 세로 슬라이스
 - Phase 4: 디자인 기반
 
 ### Later

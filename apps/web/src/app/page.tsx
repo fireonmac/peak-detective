@@ -3,17 +3,27 @@ import {
   createMarketBaselineBoardService,
   createMissingMarketBaselineBoard,
 } from "@peak-detective/market-baselines";
+import type { InsiderTradeRadarCard } from "@peak-detective/insider-trades";
+import {
+  createInsiderTradeRadarService,
+  createMissingInsiderTradeRadarCard,
+} from "@peak-detective/insider-trades";
 import {
   DrizzleIndicatorObservationRepository,
+  DrizzleInsiderTransactionRepository,
   createDbClient,
   createPool,
 } from "@peak-detective/db";
+import { InsiderTradeRadarSection } from "./insider-trade-radar.tsx";
 import { MarketBaselineBoardSection } from "./market-baseline-board.tsx";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const baselines = await loadMarketBaselineBoard();
+  const [baselines, insiderTradeRadar] = await Promise.all([
+    loadMarketBaselineBoard(),
+    loadInsiderTradeRadar(),
+  ]);
 
   return (
     <main className="min-h-screen bg-zinc-50 px-4 py-6 text-zinc-950 sm:px-6 lg:px-8">
@@ -25,15 +35,31 @@ export default async function Home() {
               오늘의 수사 현황
             </h1>
           </div>
-          <p className="text-sm text-zinc-500">
-            주요 시장 기준선 {baselines.length}개
-          </p>
+          <p className="text-sm text-zinc-500">기준선 {baselines.length}개 · 첫 단서 1개</p>
         </header>
 
+        <InsiderTradeRadarSection radar={insiderTradeRadar} />
         <MarketBaselineBoardSection baselines={baselines} />
       </div>
     </main>
   );
+}
+
+async function loadInsiderTradeRadar(): Promise<InsiderTradeRadarCard> {
+  let pool: ReturnType<typeof createPool> | null = null;
+
+  try {
+    pool = createPool();
+    const db = createDbClient(pool);
+    const service = createInsiderTradeRadarService(
+      new DrizzleInsiderTransactionRepository(db),
+    );
+    return await service.getInsiderTradeRadar();
+  } catch {
+    return createMissingInsiderTradeRadarCard();
+  } finally {
+    await pool?.end();
+  }
 }
 
 async function loadMarketBaselineBoard(): Promise<MarketBaselineBoardItem[]> {
