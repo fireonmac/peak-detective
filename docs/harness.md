@@ -63,6 +63,7 @@ Route
 On demand
 ├── 역할 문서의 관련 heading
 ├── 활성 실행 계획
+├── 선행 조건 대기 중인 pending 계획
 ├── 대상 코드와 테스트
 └── 현재 diff
 ```
@@ -87,6 +88,7 @@ On demand
 작업 계약의 운영 정본은 [@playbook의 작업 시작 계약](playbook.md#작업-시작-계약)입니다. 하네스 관점에서는 다음 원칙만 고정합니다.
 
 - Medium·Large 작업은 active plan과 PR 본문에 목표, 범위, acceptance, verification을 남깁니다.
+- 다음 Phase처럼 계획은 필요하지만 선행 PR merge나 사용자 승인이 남은 작업은 pending plan으로 두고 현재 작업으로 실행하지 않습니다.
 - Small 작업은 대화와 Git 변경 기록으로 충분하지만, 하네스·기술 스택·public contract·schema 변경이면 영향 문서를 먼저 확인합니다.
 - 별도 YAML task/result artifact는 CI나 자동화가 실제 소비하게 될 때만 추가합니다.
 
@@ -96,7 +98,7 @@ On demand
 
 | 흐름 | 주 역할 | evidence |
 |---|---|---|
-| Intake, Route, Impact, Plan | Planner | active plan, 결정 기록, 선택한 정본 문서 |
+| Intake, Route, Impact, Plan | Planner | active/pending plan, 결정 기록, 선택한 정본 문서 |
 | Execute | Executor | diff, test fixture, migration, UI 확인 |
 | Verify | Deterministic Verifier | 명령 출력, CI, 구조 검사 |
 | Review | Advisory Reviewer, Final Reviewer | PR review, 남은 위험, acceptance 판정 |

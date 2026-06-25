@@ -360,10 +360,11 @@ const rules = [
     },
   },
   {
-    name: "Roadmap points to one active plan",
+    name: "Roadmap points to current active and pending plans",
     run() {
       const roadmap = text("docs/roadmap.md");
       const activePlanMatch = roadmap.match(/\| 활성 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
+      const pendingPlanMatch = roadmap.match(/\| 대기 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
 
       if (!activePlanMatch) {
         fail("docs/roadmap.md: missing active plan link in current state");
@@ -379,6 +380,18 @@ const rules = [
       if (!/^status:\s*active$/m.test(readFileSync(planPath, "utf8"))) {
         fail(`${relative(root, planPath)}: active plan must declare status: active`);
       }
+
+      if (pendingPlanMatch) {
+        const pendingPlanPath = resolve(root, "docs", pendingPlanMatch[1]);
+        if (!existsSync(pendingPlanPath)) {
+          fail(`docs/roadmap.md: pending plan does not exist: ${pendingPlanMatch[1]}`);
+          return;
+        }
+
+        if (!/^status:\s*pending$/m.test(readFileSync(pendingPlanPath, "utf8"))) {
+          fail(`${relative(root, pendingPlanPath)}: pending plan must declare status: pending`);
+        }
+      }
     },
   },
   {
@@ -393,6 +406,13 @@ const rules = [
         const acceptance = acceptanceCheckboxes(body);
         if (acceptance.length > 0 && acceptance.every(Boolean)) {
           fail(`${file}: active plan has all acceptance items checked; move it to completed/ or reopen scope`);
+        }
+      }
+
+      for (const file of readPlanFiles("pending")) {
+        const body = text(file);
+        if (!/^status:\s*pending$/m.test(body)) {
+          fail(`${file}: pending plan must declare status: pending`);
         }
       }
 

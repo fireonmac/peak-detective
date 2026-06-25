@@ -26,7 +26,7 @@
 | Intake | 요청을 작업 종류와 크기로 분류한다. |
 | Route | 문서 지도와 project-context skill로 필요한 정본 문서만 고른다. |
 | Impact | 코드, 설정, 문서, 실행 계획, 결정 기록, CI, 보안·데이터 경계 영향을 확인한다. 새 패키지를 만들면 이름이 책임을 설명하는지 확인한다. 예: `contracts`보다 `market-baselines`. 자세한 기준은 `@architecture`를 따른다. |
-| Plan | Medium·Large 또는 기술 스택·package·public contract·schema·하네스 변경이면 active plan을 만들거나 갱신한다. 패키지 경계를 새로 정했다면 이유를 한 줄 남긴다. |
+| Plan | Medium·Large 또는 기술 스택·package·public contract·schema·하네스 변경이면 active plan을 만들거나 갱신한다. 선행 PR merge, 사용자 승인, 외부 조건 때문에 아직 시작하면 안 되는 계획은 pending plan으로 둔다. 패키지 경계를 새로 정했다면 이유를 한 줄 남긴다. |
 | Execute | 허용 범위 안에서 수정하고, 코드와 역할 문서를 함께 동기화한다. |
 | Verify | 변경 종류에 맞는 deterministic gate를 실행한다. |
 | Record | 실행 계획, 역할 문서, 결정 기록, PR 본문에 실제 결과와 생략 이유를 남긴다. |
@@ -37,7 +37,7 @@
 | 크기 | 기준 | 기록 방식 |
 |---|---|---|
 | Small | 한 영역, 명확한 수정, 짧은 검증 | 대화와 Git 변경 기록 |
-| Medium | 여러 파일·계층, 하나 이상의 설계 판단 | `plans/active` 실행 계획 |
+| Medium | 여러 파일·계층, 하나 이상의 설계 판단 | `plans/active` 실행 계획. 시작 전 선행 조건이 남아 있으면 `plans/pending` |
 | Large | 여러 Phase·도메인, migration·배포·복구 영향 | 실행 계획과 결정 기록 필수 |
 
 ## 격리와 통합
@@ -48,6 +48,7 @@
 - Medium·Large 구현은 검증·커밋 후 Draft PR을 만들고 diff, Gate 결과와 남은 위험을 리뷰 evidence로 남긴다.
 - Final Review와 CI를 통과하면 merge-ready 상태로 보고하고 멈춘다.
 - 에이전트가 소유한 완료 조건과 검증이 끝났다면 실행 계획은 completed로 이동한다. 최종 merge가 사용자 소유라는 이유로 완료된 계획을 active에 남기지 않는다.
+- 다음 Phase 계획을 미리 작성할 수는 있지만, 이전 Phase PR이 통합되기 전에는 pending에 두고 현재 active로 취급하지 않는다.
 - 최종 merge 실행은 사용자 소유다. 사용자가 특정 PR 번호와 merge 실행을 명시한 경우에만 에이전트가 merge를 수행할 수 있다.
 - push, PR 생성, merge와 원격 branch 삭제는 저장소 권한 정책에 따라 각각 명시적으로 승인받는다.
 
@@ -70,6 +71,7 @@ PR 본문은 [저장소 PR 템플릿](../.github/pull_request_template.md)의 �
 
 - 작업 ID:
 - 현재 Phase:
+- 통합 상태:
 - 목표:
 - 관련 컨텍스트:
 - 허용 변경 범위:
@@ -111,7 +113,7 @@ PR 본문은 [저장소 PR 템플릿](../.github/pull_request_template.md)의 �
 - [ ] 필요한 모바일·데스크톱·접근성 수동 확인을 수행함
 - [ ] 결정 변경이 관련 기록에 반영됨
 - [ ] 실행 계획에 실제 명령과 결과가 기록됨
-- [ ] roadmap의 상태와 다음 작업이 실제 결과와 일치함
+- [ ] roadmap의 active/pending 상태와 다음 작업이 실제 결과와 일치함
 - [ ] Medium·Large 구현은 PR에 범위·검증·남은 위험이 기록됨
 
 ## 작업 종료 보고

@@ -20,6 +20,7 @@
 | H-012 | 코드·설정과 역할 문서의 싱크를 구조 검사로 승격 | 채택 | 문서 규모가 별도 schema나 generated index를 요구 |
 | H-013 | AGENTS.md는 작업 intake 프로토콜을 강제 | 채택 | 더 강한 machine-readable task schema가 필요할 때 |
 | H-014 | 미사용 harness artifact 디렉터리를 두지 않음 | 채택 | CI나 자동화가 task/result/eval artifact를 실제 소비할 때 |
+| H-015 | 선행 조건 대기 계획은 pending으로 분리 | 채택 | 복수 active 작업이나 PR merge 전 다음 Phase 착수가 다시 반복될 때 |
 
 ## H-001 — 저장소 기반 portable harness
 
@@ -147,6 +148,19 @@
 - 재검토 트리거: PR 생성 전 task manifest, 자동 replay, 회귀 eval fixture, machine-readable result artifact가 CI나 Codex 자동화에서 필요해질 때.
 - 검증 방법: `node scripts/harness/check-docs.mjs`가 미사용 `harness/templates`와 `harness/evals`의 재도입을 실패로 처리한다.
 - 영향받는 adapter: 문서 하네스, PR 템플릿, Codex Desktop 작업 루프.
+
+## H-015 — 선행 조건 대기 계획은 pending으로 분리
+
+- 날짜: 2026-06-25
+- 상태: 채택
+- 맥락: Phase 3 PR이 최종 통합되기 전에 Phase 4 계획이 `plans/active`와 roadmap의 현재 Phase로 올라가면서, 에이전트가 다음 Phase를 현재 작업으로 오해했다.
+- 선택지: 세부 상태 머신 도입, PR 상태 artifact 도입, `pending` 계획 폴더 추가.
+- 결정: 선행 PR merge, 사용자 승인, 외부 조건 때문에 아직 시작하면 안 되는 계획은 `docs/plans/pending`에 둔다. `active`는 현재 실제로 실행할 하나의 작업만 의미한다.
+- 이유: 지금 규모에서는 `pending`이 로컬 완료와 최종 통합 상태를 충분히 분리하면서도 상태 모델을 과하게 복잡하게 만들지 않는다.
+- 포기한 것: `implemented`, `verified`, `pr-ready`, `merged` 같은 세분화된 plan 상태 머신을 즉시 도입하는 것.
+- 재검토 트리거: 여러 PR과 장기 worktree가 동시에 열려 pending만으로 선행 조건과 통합 상태를 표현하기 어려워질 때.
+- 검증 방법: `node scripts/harness/check-docs.mjs`가 active, pending, completed 디렉터리와 frontmatter 상태를 검사한다.
+- 영향받는 adapter: 문서 하네스, roadmap orientation, Codex Desktop 작업 루프.
 
 ## 새 결정 템플릿
 

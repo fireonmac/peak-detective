@@ -1,7 +1,7 @@
 ---
 id: phase-4-design-foundation
 phase: 4
-status: active
+status: pending
 updated: 2026-06-25
 ---
 
@@ -9,7 +9,7 @@ updated: 2026-06-25
 
 ## 목표
 
-Phase 3에서 연결한 실제 DB 조회 카드들을 제품 경험으로 다듬기 위해 화면 정보 구조, 의미 기반 디자인 토큰, 공용 UI 상태 표현을 정리한다.
+Phase 3 통합 완료 후, 실제 DB 조회 카드들을 제품 경험으로 다듬기 위해 화면 정보 구조, 의미 기반 디자인 토큰, 공용 UI 상태 표현을 정리한다.
 
 ## 관련 컨텍스트
 
@@ -48,10 +48,10 @@ node scripts/harness/check-docs.mjs
 
 ### 2026-06-25
 
-- 상태: 계획 생성
+- 상태: 대기
 - 선행 조건: Phase 3 첫 데이터 세로 슬라이스 완료
 - 다음: Page shell과 첫 화면 정보 우선순위를 정리한다.
 
 ## 결과
 
-진행 중.
+Phase 3 PR 통합 전까지 대기.
