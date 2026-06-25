@@ -20,7 +20,9 @@
 | H-012 | 코드·설정과 역할 문서의 싱크를 구조 검사로 승격 | 채택 | 문서 규모가 별도 schema나 generated index를 요구 |
 | H-013 | AGENTS.md는 작업 intake 프로토콜을 강제 | 채택 | 더 강한 machine-readable task schema가 필요할 때 |
 | H-014 | 미사용 harness artifact 디렉터리를 두지 않음 | 채택 | CI나 자동화가 task/result/eval artifact를 실제 소비할 때 |
-| H-015 | 선행 조건 대기 계획은 pending으로 분리 | 채택 | 복수 active 작업이나 PR merge 전 다음 Phase 착수가 다시 반복될 때 |
+| H-015 | 시작 전 후보 계획은 pending으로 분리 | 채택 | 복수 active 작업이나 PR merge 전 다음 Phase 착수가 다시 반복될 때 |
+| H-016 | 커밋 전 safety check와 사용자 승인 요구 | 채택 | 사용자가 승인 없는 자동 커밋을 다시 선호할 때 |
+| H-017 | 코드 포함 작업 단위 self-review 기록 요구 | 채택 | self-review가 형식적 소음이 되어 사용자 피로를 늘릴 때 |
 
 ## H-001 — 저장소 기반 portable harness
 
@@ -149,18 +151,44 @@
 - 검증 방법: `node scripts/harness/check-docs.mjs`가 미사용 `harness/templates`와 `harness/evals`의 재도입을 실패로 처리한다.
 - 영향받는 adapter: 문서 하네스, PR 템플릿, Codex Desktop 작업 루프.
 
-## H-015 — 선행 조건 대기 계획은 pending으로 분리
+## H-015 — 시작 전 후보 계획은 pending으로 분리
 
 - 날짜: 2026-06-25
 - 상태: 채택
 - 맥락: Phase 3 PR이 최종 통합되기 전에 Phase 4 계획이 `plans/active`와 roadmap의 현재 Phase로 올라가면서, 에이전트가 다음 Phase를 현재 작업으로 오해했다.
 - 선택지: 세부 상태 머신 도입, PR 상태 artifact 도입, `pending` 계획 폴더 추가.
-- 결정: 선행 PR merge, 사용자 승인, 외부 조건 때문에 아직 시작하면 안 되는 계획은 `docs/plans/pending`에 둔다. `active`는 현재 실제로 실행할 하나의 작업만 의미한다.
+- 결정: 시작 전 후보로 계획만 잡아둘 작업은 `docs/plans/pending`에 둔다. `active`는 현재 실제로 실행할 하나의 작업만 의미한다.
 - 이유: 지금 규모에서는 `pending`이 로컬 완료와 최종 통합 상태를 충분히 분리하면서도 상태 모델을 과하게 복잡하게 만들지 않는다.
 - 포기한 것: `implemented`, `verified`, `pr-ready`, `merged` 같은 세분화된 plan 상태 머신을 즉시 도입하는 것.
 - 재검토 트리거: 여러 PR과 장기 worktree가 동시에 열려 pending만으로 선행 조건과 통합 상태를 표현하기 어려워질 때.
 - 검증 방법: `node scripts/harness/check-docs.mjs`가 active, pending, completed 디렉터리와 frontmatter 상태를 검사한다.
 - 영향받는 adapter: 문서 하네스, roadmap orientation, Codex Desktop 작업 루프.
+
+## H-016 — 커밋 전 safety check와 사용자 승인
+
+- 날짜: 2026-06-25
+- 상태: 채택
+- 맥락: 컨텍스트별 커밋 자동화가 빨라지면서 사용자가 커밋 전 최종 검토권을 잃는 피로와 불안을 느꼈다.
+- 선택지: 자동 커밋 유지, 모든 커밋마다 사전 승인 요구, 커밋 묶음 계획 단위 safety check 요구.
+- 결정: 에이전트는 커밋 실행 전에 staged diff, 커밋 메시지, 실행한 검증, 제외한 변경, 남은 위험을 요약하고 사용자 승인을 받은 뒤에만 `git commit`을 실행한다. 여러 커밋으로 나누는 작업은 커밋 묶음 계획을 한 번 승인받으면 승인한 계획 안에서 커밋마다 다시 묻지 않는다.
+- 이유: 작업 중 질문 수는 늘리지 않으면서, Git history가 확정되는 순간에는 사용자의 명시적 승인 경계를 둔다.
+- 포기한 것: 스테이징이 끝나면 에이전트가 곧바로 커밋하는 완전 자동화.
+- 재검토 트리거: 사용자가 특정 작업 범위에서 자동 커밋을 다시 명시 승인하거나, task manifest/PR 자동화가 커밋 계획 승인 상태를 기계적으로 기록하게 될 때.
+- 검증 방법: `@conventions`, `@playbook`, contextual-commits skill이 pre-commit safety check와 승인 대기를 요구한다.
+- 영향받는 adapter: Codex Desktop Git 작업, contextual-commits skill, PR 준비 흐름.
+
+## H-017 — 코드 포함 작업 단위 self-review 기록
+
+- 날짜: 2026-06-25
+- 상태: 채택
+- 맥락: 코드 변경 후 에이전트가 내부적으로만 점검하고 결과 보고에는 self-review 관점을 드러내지 않아, 사용자가 리뷰 누락으로 인식하고 직접 확인 부담을 떠안았다.
+- 선택지: self-review를 대화 관례로만 둠, 모든 작업에 긴 리뷰 보고를 요구, 코드가 포함된 작업 단위에 짧은 self-review 기록을 요구.
+- 결정: 코드가 포함된 작업 단위가 완료되면 완료 보고나 pre-commit safety check 전에 목표 달성, 경계·유연성, 선언성·가독성, 테스트·검증, 운영 위험·문서 정합성 관점의 self-review를 기록한다.
+- 이유: 사용자가 매번 같은 리뷰 기준을 다시 지시하지 않아도 되고, 결정적 Gate가 잡지 못하는 의미상 누락을 짧게 드러낼 수 있다.
+- 포기한 것: 모든 문서-only 변경에도 같은 self-review를 강제하는 방식.
+- 재검토 트리거: self-review가 반복적으로 형식적 문구만 남기거나, 실제 결함 발견률보다 사용자 피로가 더 커질 때.
+- 검증 방법: `@playbook`, `@conventions`, `check-docs`가 코드 포함 작업 단위 self-review 기록 요구를 보존한다.
+- 영향받는 adapter: Codex Desktop 작업 보고, pre-commit safety check, PR 준비 흐름.
 
 ## 새 결정 템플릿
 

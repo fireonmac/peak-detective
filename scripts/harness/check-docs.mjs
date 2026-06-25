@@ -79,6 +79,36 @@ const REQUIRED_AGENT_INTAKE_STEPS = [
   "PR",
 ];
 
+const REQUIRED_PRE_COMMIT_SAFETY_SNIPPETS = [
+  {
+    file: "docs/conventions.md",
+    snippet: "pre-commit safety check",
+  },
+  {
+    file: "docs/playbook.md",
+    snippet: "커밋 전에는 staged diff, 커밋 메시지, 실행한 검증, 제외한 변경, 남은 위험을 요약하고 사용자 승인을 받은 뒤에만 커밋한다.",
+  },
+  {
+    file: ".agents/skills/contextual-commits/SKILL.md",
+    snippet: "Wait for explicit user approval of the commit plan before running the first `git commit`.",
+  },
+];
+
+const REQUIRED_CODE_SELF_REVIEW_SNIPPETS = [
+  {
+    file: "docs/playbook.md",
+    snippet: "코드가 포함된 작업 단위가 완료되면 목표 달성, 경계·유연성, 선언성·가독성, 테스트·검증, 운영 위험·문서 정합성을 기준으로 self-review를 기록합니다.",
+  },
+  {
+    file: "docs/conventions.md",
+    snippet: "코드가 포함된 작업 단위가 완료되면 완료 보고나 pre-commit safety check 전에 self-review를 기록한다.",
+  },
+  {
+    file: "docs/harness-decisions.md",
+    snippet: "H-017 — 코드 포함 작업 단위 self-review 기록",
+  },
+];
+
 const PACKAGE_TEST_SCRIPT_PATHS = [
   "apps/web/package.json",
   "packages/core/package.json",
@@ -458,6 +488,22 @@ const rules = [
       requireSnippets(".github/pull_request_template.md", REQUIRED_PR_TEMPLATE_FIELDS, "PR template field");
       requireSnippets("AGENTS.md", REQUIRED_AGENT_SECTIONS, "AGENTS section");
       requireOrderedTerms("AGENTS.md", REQUIRED_AGENT_INTAKE_STEPS, "ordered intake step");
+    },
+  },
+  {
+    name: "Pre-commit safety approval remains documented",
+    run() {
+      for (const { file, snippet } of REQUIRED_PRE_COMMIT_SAFETY_SNIPPETS) {
+        requireSnippets(file, [snippet], "pre-commit safety snippet");
+      }
+    },
+  },
+  {
+    name: "Code self-review remains documented",
+    run() {
+      for (const { file, snippet } of REQUIRED_CODE_SELF_REVIEW_SNIPPETS) {
+        requireSnippets(file, [snippet], "code self-review snippet");
+      }
     },
   },
   {
