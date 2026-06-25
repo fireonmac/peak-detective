@@ -6,13 +6,13 @@
 
 | 항목 | 상태 |
 |---|---|
-| 현재 Phase | Phase 3 완료 |
-| 현재 목표 | Phase 4 착수 대기 |
-| 활성 계획 | 없음 |
-| 대기 계획 | [Phase 4 디자인 기반](plans/pending/phase-4-design-foundation.md) |
+| 현재 Phase | Phase 4 — 디자인 기반 |
+| 현재 목표 | shadcn 최소 도입과 홈 UI 상태 표현 정리 |
+| 활성 계획 | [Phase 4 디자인 기반](plans/active/phase-4-design-foundation.md) |
+| 대기 계획 | 없음 |
 | 마지막 완료 작업 | [check-docs 리팩토링](plans/completed/check-docs-refactor.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | Phase 4 착수 방식 선택 |
+| 다음 작업 | semantic token, Button/Dialog primitive, Page shell 정리 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,11 +20,11 @@
 
 ### Now
 
-- Phase 4 착수 대기
+- Phase 4 디자인 기반: shadcn 최소 도입과 홈 UI 상태 표현 정리
 
 ### Next
 
-- Phase 4: 디자인 기반
+- Phase 5: 다중 지표와 점수
 
 ### Later
 
