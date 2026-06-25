@@ -7,12 +7,12 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 4 — 디자인 기반 |
-| 현재 목표 | shadcn 최소 도입과 홈 UI 상태 표현 정리 |
+| 현재 목표 | 승인된 shadcn 기반과 홈 UI 상태 표현 정리 |
 | 활성 계획 | [Phase 4 디자인 기반](plans/active/phase-4-design-foundation.md) |
 | 대기 계획 | 없음 |
 | 마지막 완료 작업 | [check-docs 리팩토링](plans/completed/check-docs-refactor.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | semantic token, Button/Dialog primitive, Page shell 정리 |
+| 다음 작업 | Page shell과 공용 상태 표현 정리 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,7 +20,7 @@
 
 ### Now
 
-- Phase 4 디자인 기반: shadcn 최소 도입과 홈 UI 상태 표현 정리
+- Phase 4 디자인 기반: 승인된 shadcn 기반과 홈 UI 상태 표현 정리
 
 ### Next
 

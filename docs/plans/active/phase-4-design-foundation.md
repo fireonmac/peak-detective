@@ -2,7 +2,7 @@
 id: phase-4-design-foundation
 phase: 4
 status: active
-updated: 2026-06-25
+updated: 2026-06-26
 ---
 
 # Phase 4 — 디자인 기반
@@ -37,8 +37,8 @@ shadcn/ui는 기본 도입 대상이 아니라, 접근성·일관성 이득이 �
 
 - [ ] Page shell과 첫 화면 정보 우선순위를 정리함
 - [x] UI 작업이 `@design`과 근접 README를 함께 참조하도록 문서 Gate를 정리함
-- [ ] shadcn 도입은 사용자 승인과 실제 필요가 있을 때만 진행하도록 기준을 정함
-- [ ] `Button`, `Switch`, `Avatar`, `Skeleton`은 우선 도입 후보로, `Drawer`, `Sonner`, `Dialog`, `Alert`, `Alert Dialog`, `Dropdown Menu`, `Date Picker`, `Chart`는 보류 후보로 분리함
+- [x] shadcn 도입은 사용자 승인과 실제 필요가 있을 때만 진행하도록 기준을 정함
+- [x] `Button`, `Switch`, `Avatar`, `Skeleton`은 승인된 도입 범위로, `Drawer`, `Sonner`, `Dialog`, `Alert`, `Alert Dialog`, `Dropdown Menu`, `Date Picker`, `Chart`는 보류 후보로 분리함
 - [ ] Indicator Card, Freshness Badge, Empty/Error/Skeleton 상태 표현을 정리함
 - [ ] 모바일·데스크톱 overflow와 접근성 검증 기준을 고정함
 
@@ -116,6 +116,13 @@ node scripts/harness/check-docs.mjs
 - 상태: 진행 중
 - 결정: 기본 폰트는 Pretendard로 두고, 타이포그래피는 수치·상태·출처를 빠르게 읽게 하는 정보 위계 기준으로 관리한다.
 - 반영: 페이지 제목, 섹션 제목, 숫자 값, badge, meta text의 역할을 `@design`에 추가한다.
+
+### 2026-06-26 — shadcn 초기화와 승인 컴포넌트 추가
+
+- 상태: 진행 중
+- 결정: shadcn/ui는 공식 CLI로 초기화하고, 승인된 `Button`, `Switch`, `Avatar`, `Skeleton`만 추가한다.
+- 반영: `apps/web/components.json`, `src/lib/utils.ts`, shadcn CSS token, 승인 컴포넌트 파일과 필요한 dependency를 추가한다.
+- 보정: CLI가 추가한 Google font 설정은 제거하고 `@design`의 Pretendard 기준을 유지한다.
 
 ## 결과
 
