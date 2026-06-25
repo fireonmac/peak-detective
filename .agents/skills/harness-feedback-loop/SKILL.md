@@ -40,4 +40,4 @@ Use this skill to turn repeated process feedback into a small durable harness im
 
 ## Review Misses
 
-When the miss is about omitted review, do not redefine the review checklist in this skill. Use the self-review criteria from `@playbook` and `@conventions`, and only keep this skill responsible for the feedback loop: root cause, durable prevention, verification, and re-running the omitted review.
+When the miss is about omitted review, do not redefine the review checklist in this skill. Use the `pre-commit-review` skill and the criteria from `@playbook` and `@conventions`, and only keep this skill responsible for the feedback loop: root cause, durable prevention, verification, and re-running the omitted review.

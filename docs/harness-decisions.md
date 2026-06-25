@@ -22,7 +22,7 @@
 | H-014 | 미사용 harness artifact 디렉터리를 두지 않음 | 채택 | CI나 자동화가 task/result/eval artifact를 실제 소비할 때 |
 | H-015 | 시작 전 후보 계획은 pending으로 분리 | 채택 | 복수 active 작업이나 PR merge 전 다음 Phase 착수가 다시 반복될 때 |
 | H-016 | 커밋 전 safety check와 사용자 승인 요구 | 채택 | 사용자가 승인 없는 자동 커밋을 다시 선호할 때 |
-| H-017 | 코드 포함 작업 단위 self-review 기록 요구 | 채택 | self-review가 형식적 소음이 되어 사용자 피로를 늘릴 때 |
+| H-017 | 코드 포함 작업 단위 pre-commit-review 기록 요구 | 채택 | pre-commit-review가 형식적 소음이 되어 사용자 피로를 늘릴 때 |
 
 ## H-001 — 저장소 기반 portable harness
 
@@ -177,17 +177,17 @@
 - 검증 방법: `@conventions`, `@playbook`, contextual-commits skill이 pre-commit safety check와 승인 대기를 요구한다.
 - 영향받는 adapter: Codex Desktop Git 작업, contextual-commits skill, PR 준비 흐름.
 
-## H-017 — 코드 포함 작업 단위 self-review 기록
+## H-017 — 코드 포함 작업 단위 pre-commit-review 기록
 
 - 날짜: 2026-06-25
 - 상태: 채택
-- 맥락: 코드 변경 후 에이전트가 내부적으로만 점검하고 결과 보고에는 self-review 관점을 드러내지 않아, 사용자가 리뷰 누락으로 인식하고 직접 확인 부담을 떠안았다.
-- 선택지: self-review를 대화 관례로만 둠, 모든 작업에 긴 리뷰 보고를 요구, 코드가 포함된 작업 단위에 짧은 self-review 기록을 요구.
-- 결정: 코드가 포함된 작업 단위가 완료되면 완료 보고나 pre-commit safety check 전에 목표 달성, 경계·유연성, 선언성·가독성, 테스트·검증, 운영 위험·문서 정합성 관점의 self-review를 기록한다.
+- 맥락: 코드 변경 후 에이전트가 내부적으로만 점검하고 결과 보고에는 리뷰 관점을 드러내지 않아, 사용자가 리뷰 누락으로 인식하고 직접 확인 부담을 떠안았다.
+- 선택지: 리뷰를 대화 관례로만 둠, 모든 작업에 긴 리뷰 보고를 요구, 코드가 포함된 작업 단위에 짧은 pre-commit-review 기록을 요구.
+- 결정: 코드가 포함된 작업 단위가 완료되면 완료 보고나 pre-commit safety check 전에 목표 달성, 경계·유연성, 선언성·가독성, 테스트·검증, 운영 위험·문서 정합성 관점의 pre-commit-review를 기록한다. 이 리뷰는 사용자가 아니라 에이전트가 수행한다.
 - 이유: 사용자가 매번 같은 리뷰 기준을 다시 지시하지 않아도 되고, 결정적 Gate가 잡지 못하는 의미상 누락을 짧게 드러낼 수 있다.
-- 포기한 것: 모든 문서-only 변경에도 같은 self-review를 강제하는 방식.
-- 재검토 트리거: self-review가 반복적으로 형식적 문구만 남기거나, 실제 결함 발견률보다 사용자 피로가 더 커질 때.
-- 검증 방법: `@playbook`, `@conventions`, `check-docs`가 코드 포함 작업 단위 self-review 기록 요구를 보존한다.
+- 포기한 것: 모든 문서-only 변경에도 같은 pre-commit-review를 강제하는 방식.
+- 재검토 트리거: pre-commit-review가 반복적으로 형식적 문구만 남기거나, 실제 결함 발견률보다 사용자 피로가 더 커질 때.
+- 검증 방법: `@playbook`, `@conventions`, `check-docs`가 코드 포함 작업 단위 pre-commit-review 기록 요구를 보존한다.
 - 영향받는 adapter: Codex Desktop 작업 보고, pre-commit safety check, PR 준비 흐름.
 
 ## 새 결정 템플릿

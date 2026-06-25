@@ -116,18 +116,14 @@ const REQUIRED_PRE_COMMIT_SAFETY_CONCEPTS = [
   },
 ];
 
-const REQUIRED_CODE_SELF_REVIEW_CONCEPTS = [
+const REQUIRED_PRE_COMMIT_REVIEW_CONCEPTS = [
   {
     file: "docs/playbook.md",
     heading: "작업 중 규칙",
     terms: [
       "코드가 포함된 작업 단위",
-      "self-review",
-      "목표 달성",
-      "경계·유연성",
-      "선언성·가독성",
-      "테스트·검증",
-      "운영 위험·문서 정합성",
+      "pre-commit-review",
+      "에이전트",
     ],
   },
   {
@@ -136,14 +132,29 @@ const REQUIRED_CODE_SELF_REVIEW_CONCEPTS = [
     terms: [
       "코드가 포함된 작업 단위",
       "pre-commit safety check",
-      "self-review",
+      "pre-commit-review",
+      "에이전트",
     ],
   },
   {
     file: "docs/harness-decisions.md",
-    heading: "H-017 — 코드 포함 작업 단위 self-review 기록",
+    heading: "H-017 — 코드 포함 작업 단위 pre-commit-review 기록",
     terms: [
       "코드가 포함된 작업 단위",
+      "pre-commit-review",
+      "에이전트",
+      "목표 달성",
+      "경계·유연성",
+      "선언성·가독성",
+      "테스트·검증",
+      "운영 위험·문서 정합성",
+    ],
+  },
+  {
+    file: ".agents/skills/pre-commit-review/SKILL.md",
+    heading: "Workflow",
+    terms: [
+      "task-unit granularity",
       "목표 달성",
       "경계·유연성",
       "선언성·가독성",
@@ -586,10 +597,10 @@ const rules = [
     },
   },
   {
-    name: "Code self-review remains documented",
+    name: "Pre-commit review remains documented",
     run() {
-      for (const { file, heading, terms } of REQUIRED_CODE_SELF_REVIEW_CONCEPTS) {
-        requireTermsInSection(file, heading, terms, "code self-review concept");
+      for (const { file, heading, terms } of REQUIRED_PRE_COMMIT_REVIEW_CONCEPTS) {
+        requireTermsInSection(file, heading, terms, "pre-commit review concept");
       }
     },
   },

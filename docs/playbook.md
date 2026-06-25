@@ -29,7 +29,7 @@
 | Plan | Medium·Large 또는 기술 스택·package·public contract·schema·하네스 변경이면 active plan을 만들거나 갱신한다. 시작 전 후보는 pending plan으로 두고, pending 승격은 격리와 통합 규칙을 따른다. 패키지 경계를 새로 정했다면 이유를 한 줄 남긴다. |
 | Execute | 허용 범위 안에서 수정하고, 코드와 역할 문서를 함께 동기화한다. |
 | Verify | 변경 종류에 맞는 deterministic gate를 실행한다. |
-| Record | 실행 계획, 역할 문서, 결정 기록, PR 본문에 실제 결과와 생략 이유를 남긴다. 코드가 포함된 작업 단위는 self-review를 기록하고, 커밋 gate는 `@conventions`를 따른다. |
+| Record | 실행 계획, 역할 문서, 결정 기록, PR 본문에 실제 결과와 생략 이유를 남긴다. 코드가 포함된 작업 단위는 pre-commit-review를 기록하고, 커밋 gate는 `@conventions`를 따른다. |
 | PR | PR 템플릿을 채우고 merge-ready에서 멈춘다. |
 
 ## 작업 크기 판단
@@ -49,7 +49,7 @@ Playbook은 반복 절차의 시작 조건과 완료 기준만 소유합니다. 
 | 필요한 정본 문서 선택 | `project-context` skill |
 | 여러 변경을 맥락별 커밋으로 나누기 | `contextual-commits` skill과 `@conventions`의 커밋 규칙 |
 | 반복된 하네스 누락의 원인 분석과 재발 방지 | `harness-feedback-loop` skill과 하네스 결정 기록 |
-| 코드 포함 작업 단위의 리뷰 기록 | `@conventions`의 에이전트 규칙 |
+| 코드 포함 작업 단위의 리뷰 기록 | `pre-commit-review` skill과 `@conventions`의 에이전트 규칙 |
 
 ## 격리와 통합
 
@@ -102,7 +102,7 @@ PR 본문은 [저장소 PR 템플릿](../.github/pull_request_template.md)의 �
 - 허용 범위를 넘어가야 하면 작업을 넓히지 말고 계획을 갱신하거나 에스컬레이션합니다.
 - 실패를 숨기기 위해 테스트를 약화하거나 오류를 삼키지 않습니다.
 - 생성된 코드보다 경계, 데이터 정확성, 재현 가능성을 우선합니다.
-- 코드가 포함된 작업 단위가 완료되면 목표 달성, 경계·유연성, 선언성·가독성, 테스트·검증, 운영 위험·문서 정합성을 기준으로 self-review를 기록합니다.
+- 코드가 포함된 작업 단위가 완료되면 pre-commit-review를 기록합니다. 이 리뷰는 사용자가 아니라 에이전트가 수행합니다.
 - agent review는 후보를 찾는 보조 수단이며 결정적 Gate를 대체하지 않습니다.
 
 ## 검증 선택
@@ -124,7 +124,7 @@ PR 본문은 [저장소 PR 템플릿](../.github/pull_request_template.md)의 �
 - [ ] 요구사항이 코드 또는 문서에 반영됨
 - [ ] 정상 경로와 관련 오류·빈·지연 상태가 동작함
 - [ ] 변경에 해당하는 자동 검증이 통과함
-- [ ] 코드 변경은 self-review 결과가 기록됨
+- [ ] 코드 변경은 pre-commit-review 결과가 기록됨
 - [ ] 필요한 모바일·데스크톱·접근성 수동 확인을 수행함
 - [ ] 결정 변경이 관련 기록에 반영됨
 - [ ] 실행 계획에 실제 명령과 결과가 기록됨
