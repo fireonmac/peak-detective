@@ -1,11 +1,10 @@
-import { readFile } from "node:fs/promises";
 import { expect, test } from "vitest";
-import { parseSecForm4OwnershipXml } from "../src/index.ts";
+import {
+  mixedSecForm4OwnershipXmlFixture,
+  parseSecForm4OwnershipXml,
+} from "../src/index.ts";
 
-const fixture = await readFile(
-  new URL("./fixtures/nvda-form4-mixed-ownership.xml", import.meta.url),
-  "utf8",
-);
+const fixture = mixedSecForm4OwnershipXmlFixture;
 
 test("parses SEC Form 4 ownership XML into issuer, owner, and transaction facts", () => {
   const result = parseSecForm4OwnershipXml(fixture, {

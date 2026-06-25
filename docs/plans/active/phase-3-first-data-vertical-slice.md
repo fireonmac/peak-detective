@@ -47,7 +47,8 @@ PWA, push, 다중 지표 점수, 장기 캐시·queue·Hono 도입은 변경하�
 - [x] 첫 과열 단서 카드 후보와 데이터 수집 경계를 확정함
 - [x] SEC Form 4 fixture와 Ownership XML parser contract를 구현함
 - [x] 내부자 거래 source filing/transaction DB schema와 Repository 계약을 구현함
-- [ ] 내부자 거래 fixture ingestion Job을 Repository에 연결함
+- [x] 내부자 거래 fixture ingestion Job을 Repository에 연결함
+- [ ] 저장된 내부자 거래를 Application Service와 RSC 카드에 연결함
 
 ## 검증
 
@@ -141,6 +142,13 @@ pnpm harness:verify
 - 범위: `source_filings`, `insider_transactions` Drizzle schema와 SQL migration 추가, `InsiderTransactionRepository` core 계약 추가, Drizzle 구현에서 source/accession과 filing/transaction idempotent upsert 및 issuer/date/category 조회 지원
 - 검증: `pnpm --filter @peak-detective/core typecheck` 통과, `pnpm --filter @peak-detective/core test` 통과, `pnpm --filter @peak-detective/db typecheck` 통과, `pnpm --filter @peak-detective/db test` 통과
 - 다음: 내부자 거래 fixture ingestion Job을 parser와 Repository에 연결한다.
+
+### 2026-06-25 — 내부자 거래 fixture Job
+
+- 상태: fixture ingestion Job과 CLI runner 구현
+- 범위: `@peak-detective/jobs`에 `ingest-insider-trades` Job 추가, SEC Ownership XML fixture provider 추가, parser 결과를 `InsiderTransactionRepository` 입력으로 변환, `job_runs` 성공·부분 성공·실패 metadata 기록, PostgreSQL integration test에 advisory lock을 추가해 병렬 실행 간섭 방지
+- 검증: `pnpm --filter @peak-detective/jobs typecheck` 통과, `pnpm --filter @peak-detective/jobs test` 통과, `pnpm --filter @peak-detective/db test` 통과, 테스트 DB 대상 `DATABASE_URL=postgres://peak:peak@localhost:55432/peak_detective_test pnpm --filter @peak-detective/jobs ingest-insider-trades:fixture` 통과
+- 다음: 저장된 내부자 거래를 Application Service와 RSC 카드에 연결한다.
 
 ## 결과
 

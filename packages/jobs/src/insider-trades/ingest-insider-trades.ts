@@ -1,0 +1,208 @@
+import type {
+  InsiderTransaction,
+  InsiderTransactionRepository,
+  JobRunRepository,
+  UpsertSourceFilingWithTransactionsInput,
+} from "@peak-detective/core";
+import {
+  type SecForm4NonDerivativeTransaction,
+  type SecForm4OwnershipDocument,
+  parseSecForm4OwnershipXml,
+} from "@peak-detective/insider-trades";
+import type {
+  InsiderTradeFilingProvider,
+  InsiderTradeOwnershipXmlFiling,
+} from "./fixture-provider.js";
+
+export const ingestInsiderTradesJobKind = "ingest-insider-trades";
+
+export interface IngestInsiderTradesDependencies {
+  insiderTransactionRepository: InsiderTransactionRepository;
+  jobRunRepository: JobRunRepository;
+  filingProvider: InsiderTradeFilingProvider;
+  now?: () => Date;
+}
+
+export interface IngestInsiderTradesSummary {
+  jobRunId: string;
+  status: "succeeded" | "partial" | "failed";
+  attemptedFilingCount: number;
+  processedFilingCount: number;
+  storedTransactionCount: number;
+  failureCount: number;
+  failures: InsiderTradeIngestFailure[];
+}
+
+export interface InsiderTradeIngestFailure {
+  accessionNumber: string;
+  sourceUrl: string;
+  reason: string;
+  message: string;
+}
+
+export async function ingestInsiderTrades(
+  dependencies: IngestInsiderTradesDependencies,
+): Promise<IngestInsiderTradesSummary> {
+  const now = dependencies.now ?? (() => new Date());
+  const filings = await dependencies.filingProvider.listOwnershipXmlFilings();
+  const startedAt = now();
+  const jobRun = await dependencies.jobRunRepository.startJobRun({
+    kind: ingestInsiderTradesJobKind,
+    target: "insider-trades",
+    metadata: {
+      source: [...new Set(filings.map((filing) => filing.source))],
+      attemptedFilingCount: filings.length,
+      startedAt: startedAt.toISOString(),
+    },
+  });
+
+  const failures: InsiderTradeIngestFailure[] = [];
+  let processedFilingCount = 0;
+  let storedTransactionCount = 0;
+
+  for (const filing of filings) {
+    const parseResult = parseSecForm4OwnershipXml(filing.ownershipXml, {
+      accessionNumber: filing.accessionNumber,
+      sourceUrl: filing.sourceUrl,
+      receivedAt: filing.receivedAt,
+    });
+
+    if (!parseResult.ok) {
+      failures.push({
+        accessionNumber: filing.accessionNumber,
+        sourceUrl: filing.sourceUrl,
+        reason: parseResult.reason,
+        message: parseResult.message,
+      });
+      continue;
+    }
+
+    try {
+      const stored = await dependencies.insiderTransactionRepository.upsertSourceFilingWithTransactions(
+        toRepositoryInput(filing, parseResult.document),
+      );
+      processedFilingCount += 1;
+      storedTransactionCount += stored.transactions.length;
+    } catch (error) {
+      failures.push({
+        accessionNumber: filing.accessionNumber,
+        sourceUrl: filing.sourceUrl,
+        reason: "repository_error",
+        message: error instanceof Error ? error.message : "Unknown repository error",
+      });
+    }
+  }
+
+  const status = statusFor(processedFilingCount, failures.length);
+  await dependencies.jobRunRepository.finishJobRun({
+    id: jobRun.id,
+    status,
+    processedCount: processedFilingCount,
+    errorSummary: failures.length === 0 ? null : summarizeFailures(failures),
+    metadata: {
+      attemptedFilingCount: filings.length,
+      processedFilingCount,
+      storedTransactionCount,
+      failureCount: failures.length,
+      failures,
+    },
+    finishedAt: now(),
+  });
+
+  return {
+    jobRunId: jobRun.id,
+    status,
+    attemptedFilingCount: filings.length,
+    processedFilingCount,
+    storedTransactionCount,
+    failureCount: failures.length,
+    failures,
+  };
+}
+
+export function toRepositoryInput(
+  filing: InsiderTradeOwnershipXmlFiling,
+  document: SecForm4OwnershipDocument,
+): UpsertSourceFilingWithTransactionsInput {
+  return {
+    filing: {
+      source: filing.source,
+      issuerCik: document.issuer.cik,
+      accessionNumber: filing.accessionNumber,
+      formType: document.documentType,
+      filedAt: filing.filedAt,
+      receivedAt: filing.receivedAt,
+      sourceUrl: filing.sourceUrl,
+      sourceHash: filing.sourceHash,
+      amendedAccessionNumber: null,
+      isLatest: true,
+      parseStatus: "parsed",
+      parseError: null,
+      metadata: {
+        issuerName: document.issuer.name,
+        issuerTradingSymbol: document.issuer.tradingSymbol,
+        periodOfReport: document.periodOfReport.toISOString(),
+        aff10b5One: document.aff10b5One,
+        footnoteCount: document.footnotes.length,
+      },
+    },
+    transactions: document.nonDerivativeTransactions.map((transaction) =>
+      toRepositoryTransaction(document, transaction),
+    ),
+  };
+}
+
+function toRepositoryTransaction(
+  document: SecForm4OwnershipDocument,
+  transaction: SecForm4NonDerivativeTransaction,
+): Omit<InsiderTransaction, "id" | "sourceFilingId"> {
+  const owner =
+    document.reportingOwners.find((candidate) => candidate.cik === transaction.reportingOwnerCik) ??
+    document.reportingOwners[0] ??
+    null;
+
+  return {
+    transactionId: transaction.transactionId,
+    reportingOwnerCik: transaction.reportingOwnerCik,
+    reportingOwnerName: owner?.name ?? null,
+    reportingOwnerRelationship: owner?.relationship ?? null,
+    securityTitle: transaction.securityTitle,
+    transactionDate: transaction.transactionDate,
+    transactionCode: transaction.transactionCode,
+    acquiredDisposedCode: transaction.acquiredDisposedCode,
+    shares: normalizeDecimal(transaction.shares),
+    pricePerShare: normalizeDecimal(transaction.pricePerShare),
+    postTransactionShares: normalizeDecimal(transaction.postTransactionShares),
+    directOrIndirectOwnership: transaction.directOrIndirectOwnership,
+    plannedStatus: transaction.plannedStatus,
+    category: transaction.category,
+    excludedReason: transaction.excludedReason,
+    footnoteIds: transaction.footnoteIds,
+    footnoteTexts: transaction.footnoteTexts,
+    metadata: {
+      accessionNumber: document.accessionNumber,
+      sourceUrl: document.sourceUrl,
+    },
+  };
+}
+
+function normalizeDecimal(value: string | null): string | null {
+  if (value === null) {
+    return null;
+  }
+
+  const [whole, fraction = ""] = value.split(".");
+  return `${whole}.${fraction.padEnd(8, "0").slice(0, 8)}`;
+}
+
+function statusFor(processedFilingCount: number, failureCount: number): "succeeded" | "partial" | "failed" {
+  if (failureCount === 0) {
+    return "succeeded";
+  }
+
+  return processedFilingCount > 0 ? "partial" : "failed";
+}
+
+function summarizeFailures(failures: InsiderTradeIngestFailure[]): string {
+  return failures.map((failure) => `${failure.accessionNumber}:${failure.reason}`).join(", ");
+}

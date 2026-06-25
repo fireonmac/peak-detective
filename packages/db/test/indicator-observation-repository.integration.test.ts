@@ -14,8 +14,11 @@ test("indicator observation repository upserts and reads PostgreSQL observations
   const pool = createPool(connectionString);
   const db = createDbClient(pool);
   const repository = new DrizzleIndicatorObservationRepository(db);
+  let locked = false;
 
   try {
+    await db.execute(sql`SELECT pg_advisory_lock(73001)`);
+    locked = true;
     await migrate(db, { migrationsFolder });
     await db.execute(sql`TRUNCATE insider_transactions, source_filings, indicator_observations, indicator_definitions, market_instruments, job_runs RESTART IDENTITY CASCADE`);
 
@@ -89,6 +92,9 @@ test("indicator observation repository upserts and reads PostgreSQL observations
     expect(range).toHaveLength(1);
     expect(range[0]?.status).toBe("fresh");
   } finally {
+    if (locked) {
+      await db.execute(sql`SELECT pg_advisory_unlock(73001)`);
+    }
     await pool.end();
   }
 });
@@ -97,8 +103,11 @@ test("insider transaction repository upserts source filings and transactions", a
   const pool = createPool(connectionString);
   const db = createDbClient(pool);
   const repository = new DrizzleInsiderTransactionRepository(db);
+  let locked = false;
 
   try {
+    await db.execute(sql`SELECT pg_advisory_lock(73001)`);
+    locked = true;
     await migrate(db, { migrationsFolder });
     await db.execute(sql`TRUNCATE insider_transactions, source_filings, indicator_observations, indicator_definitions, market_instruments, job_runs RESTART IDENTITY CASCADE`);
 
@@ -229,6 +238,9 @@ test("insider transaction repository upserts source filings and transactions", a
     expect(remainingTransactions).toHaveLength(1);
     expect(remainingTransactions[0]?.transactionCode).toBe("S");
   } finally {
+    if (locked) {
+      await db.execute(sql`SELECT pg_advisory_unlock(73001)`);
+    }
     await pool.end();
   }
 });

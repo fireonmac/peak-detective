@@ -22,8 +22,11 @@ test("ingest-market-baselines records job runs and stays idempotent", async () =
   const pool = createPool(connectionString);
   const db = createDbClient(pool);
   const mappings = twelveDataBaselineMappings.slice(0, 2);
+  let locked = false;
 
   try {
+    await db.execute(sql`SELECT pg_advisory_lock(73001)`);
+    locked = true;
     await migrate(db, { migrationsFolder });
     await db.execute(sql`TRUNCATE indicator_observations, indicator_definitions, market_instruments, job_runs RESTART IDENTITY CASCADE`);
 
@@ -58,6 +61,9 @@ test("ingest-market-baselines records job runs and stays idempotent", async () =
     expect(observationCount).toBe(2);
     expect(jobRunCount).toBe(2);
   } finally {
+    if (locked) {
+      await db.execute(sql`SELECT pg_advisory_unlock(73001)`);
+    }
     await pool.end();
   }
 });

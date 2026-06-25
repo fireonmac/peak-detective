@@ -116,6 +116,9 @@ importers:
       '@peak-detective/db':
         specifier: workspace:*
         version: link:../db
+      '@peak-detective/insider-trades':
+        specifier: workspace:*
+        version: link:../insider-trades
       '@peak-detective/market-baselines':
         specifier: workspace:*
         version: link:../market-baselines

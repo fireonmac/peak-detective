@@ -7,11 +7,11 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 3 — 첫 데이터 세로 슬라이스 준비 |
-| 현재 목표 | 첫 과열 단서의 내부자 거래 fixture Job 연결 |
+| 현재 목표 | 첫 과열 단서의 내부자 거래 카드 조회 연결 |
 | 활성 계획 | [Phase 3 첫 데이터 세로 슬라이스](plans/active/phase-3-first-data-vertical-slice.md) |
 | 마지막 완료 작업 | [Phase 2 PostgreSQL과 Drizzle](plans/completed/2026-06-24-phase-2-postgresql-drizzle-repository.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | 내부자 거래 fixture ingestion Job을 Repository에 연결 |
+| 다음 작업 | 저장된 내부자 거래를 Application Service와 RSC 카드에 연결 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -19,7 +19,7 @@
 
 ### Now
 
-- Phase 3 진행: 내부자 거래 fixture ingestion Job을 Repository에 연결
+- Phase 3 진행: 저장된 내부자 거래를 Application Service와 RSC 카드에 연결
 
 ### Next
 

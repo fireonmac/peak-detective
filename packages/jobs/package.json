@@ -7,6 +7,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "ingest-insider-trades:fixture": "tsx src/cli/ingest-insider-trades.ts",
     "ingest-market-baselines:fixture": "tsx src/cli/ingest-market-baselines.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -14,6 +15,7 @@
   "dependencies": {
     "@peak-detective/core": "workspace:*",
     "@peak-detective/db": "workspace:*",
+    "@peak-detective/insider-trades": "workspace:*",
     "@peak-detective/market-baselines": "workspace:*"
   },
   "devDependencies": {
