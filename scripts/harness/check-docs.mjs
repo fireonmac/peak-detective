@@ -218,7 +218,10 @@ function readMarkdownFiles() {
 }
 
 function readPlanFiles(kind) {
-  return walk(absolute(`docs/plans/${kind}`))
+  const planDir = absolute(`docs/plans/${kind}`);
+  if (!existsSync(planDir)) return [];
+
+  return walk(planDir)
     .filter((path) => path.endsWith(".md"))
     .map((path) => relative(root, path));
 }
