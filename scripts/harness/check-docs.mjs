@@ -224,7 +224,7 @@ function readPlanFiles(kind) {
 }
 
 function isActiveMarkdown(file) {
-  return !file.startsWith("docs/archive/") && !file.startsWith("docs/plans/completed/");
+  return !file.startsWith("docs/plans/completed/");
 }
 
 function parseRoleMap(docsIndex) {
