@@ -8,11 +8,10 @@ completed: 2026-06-23
 
 ## 목표
 
-기존 장문 문서를 보존하면서 사람과 에이전트가 역할별 정본을 찾고 작업을 재개할 수 있는 저장소 기반 구조를 만듭니다.
+사람과 에이전트가 역할별 정본을 찾고 작업을 재개할 수 있는 저장소 기반 구조를 만듭니다.
 
 ## 완료 내용
 
-- 기존 원문을 `docs/archive/2026-06-23/`에 보존
 - `@product`, `@design`, `@architecture`, `@decisions`, `@roadmap` 역할 분리
 - 짧은 `AGENTS.md`와 문서 지도 구성
 - 사람용 `docs/`와 기계용 `harness/`, 실행 코드용 `scripts/harness/` 경계 정의

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { githubHeadingSlug, markdownSectionContent } from "./check-docs.mjs";
+import { githubHeadingSlug, markdownSectionContent, roadmapPlanState } from "./check-docs.mjs";
 
 describe("githubHeadingSlug", () => {
   test.each([
@@ -33,5 +33,37 @@ describe("markdownSectionContent", () => {
 
   test("returns null when the heading is missing", () => {
     expect(markdownSectionContent("# 문서", "없음")).toBeNull();
+  });
+});
+
+describe("roadmapPlanState", () => {
+  test("reads linked active and pending plans", () => {
+    const roadmap = [
+      "| 항목 | 상태 |",
+      "|---|---|",
+      "| 활성 계획 | [작업](plans/active/work.md) |",
+      "| 대기 계획 | [다음](plans/pending/next.md) |",
+    ].join("\n");
+
+    expect(roadmapPlanState(roadmap)).toEqual({
+      activePlan: "plans/active/work.md",
+      hasNoActivePlan: false,
+      pendingPlan: "plans/pending/next.md",
+    });
+  });
+
+  test("allows roadmap to explicitly have no active plan", () => {
+    const roadmap = [
+      "| 항목 | 상태 |",
+      "|---|---|",
+      "| 활성 계획 | 없음 |",
+      "| 대기 계획 | [다음](plans/pending/next.md) |",
+    ].join("\n");
+
+    expect(roadmapPlanState(roadmap)).toEqual({
+      activePlan: null,
+      hasNoActivePlan: true,
+      pendingPlan: "plans/pending/next.md",
+    });
   });
 });

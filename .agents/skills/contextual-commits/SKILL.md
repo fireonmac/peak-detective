@@ -27,7 +27,7 @@ Turn a mixed working tree into small commits that each explain one coherent cont
 - **Policy or architecture**: rules such as package boundary guidance belong in a separate docs commit unless they are required to explain the feature commit.
 - **Skill or automation**: project-local skill files belong in their own commit unless the skill is required by the preceding change.
 - **Generated or lock files**: include them with the change that caused them.
-- **Historical docs**: avoid rewriting completed or archive records unless the current task explicitly needs it.
+- **Completed docs**: avoid rewriting completed records unless the current task explicitly needs it.
 
 ## Before Committing
 

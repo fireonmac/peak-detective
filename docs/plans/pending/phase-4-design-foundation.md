@@ -49,9 +49,14 @@ node scripts/harness/check-docs.mjs
 ### 2026-06-25
 
 - 상태: 대기
-- 선행 조건: Phase 3 첫 데이터 세로 슬라이스 완료
+- 선행 조건: Phase 3 첫 데이터 세로 슬라이스와 수집 안정성 보강 완료
 - 다음: Page shell과 첫 화면 정보 우선순위를 정리한다.
+
+### 2026-06-25 — 진행 방식 선택 대기
+
+- 상태: Phase 3 PR 통합 완료, active 승격 전
+- 다음: Phase 4 착수 방식 선택
 
 ## 결과
 
-Phase 3 PR 통합 전까지 대기.
+Phase 3 통합은 완료됐다. Phase 4 착수 전까지 pending에 둔다.

@@ -218,13 +218,16 @@ function readMarkdownFiles() {
 }
 
 function readPlanFiles(kind) {
-  return walk(absolute(`docs/plans/${kind}`))
+  const planDir = absolute(`docs/plans/${kind}`);
+  if (!existsSync(planDir)) return [];
+
+  return walk(planDir)
     .filter((path) => path.endsWith(".md"))
     .map((path) => relative(root, path));
 }
 
 function isActiveMarkdown(file) {
-  return !file.startsWith("docs/archive/") && !file.startsWith("docs/plans/completed/");
+  return !file.startsWith("docs/plans/completed/");
 }
 
 function parseRoleMap(docsIndex) {
@@ -340,6 +343,17 @@ export function markdownAnchors(file) {
   }
 
   return anchors;
+}
+
+export function roadmapPlanState(roadmap) {
+  const activePlanMatch = roadmap.match(/\| 활성 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
+  const pendingPlanMatch = roadmap.match(/\| 대기 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
+
+  return {
+    activePlan: activePlanMatch?.[1] ?? null,
+    hasNoActivePlan: /\| 활성 계획 \| 없음 \|/.test(roadmap),
+    pendingPlan: pendingPlanMatch?.[1] ?? null,
+  };
 }
 
 function decodeFragment(fragment) {
@@ -492,28 +506,29 @@ const rules = [
     name: "Roadmap points to current active and pending plans",
     run() {
       const roadmap = text("docs/roadmap.md");
-      const activePlanMatch = roadmap.match(/\| 활성 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
-      const pendingPlanMatch = roadmap.match(/\| 대기 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
+      const { activePlan, hasNoActivePlan, pendingPlan } = roadmapPlanState(roadmap);
 
-      if (!activePlanMatch) {
-        fail("docs/roadmap.md: missing active plan link in current state");
+      if (!activePlan && !hasNoActivePlan) {
+        fail("docs/roadmap.md: active plan must be a link or explicitly say 없음");
         return;
       }
 
-      const planPath = resolve(root, "docs", activePlanMatch[1]);
-      if (!existsSync(planPath)) {
-        fail(`docs/roadmap.md: active plan does not exist: ${activePlanMatch[1]}`);
-        return;
+      if (activePlan) {
+        const planPath = resolve(root, "docs", activePlan);
+        if (!existsSync(planPath)) {
+          fail(`docs/roadmap.md: active plan does not exist: ${activePlan}`);
+          return;
+        }
+
+        if (!/^status:\s*active$/m.test(readFileSync(planPath, "utf8"))) {
+          fail(`${relative(root, planPath)}: active plan must declare status: active`);
+        }
       }
 
-      if (!/^status:\s*active$/m.test(readFileSync(planPath, "utf8"))) {
-        fail(`${relative(root, planPath)}: active plan must declare status: active`);
-      }
-
-      if (pendingPlanMatch) {
-        const pendingPlanPath = resolve(root, "docs", pendingPlanMatch[1]);
+      if (pendingPlan) {
+        const pendingPlanPath = resolve(root, "docs", pendingPlan);
         if (!existsSync(pendingPlanPath)) {
-          fail(`docs/roadmap.md: pending plan does not exist: ${pendingPlanMatch[1]}`);
+          fail(`docs/roadmap.md: pending plan does not exist: ${pendingPlan}`);
           return;
         }
 
@@ -569,6 +584,12 @@ const rules = [
       const skill = text(contextSkillPath);
       if (!skill.includes("docs/README.md")) {
         fail(`${contextSkillPath}: must route through docs/README.md`);
+      }
+
+      for (const term of ["branch", "kebab-case", "without tool or agent prefixes"]) {
+        if (!skill.includes(term)) {
+          fail(`${contextSkillPath}: must remind agents to use project branch naming over platform defaults`);
+        }
       }
 
       for (const target of ctx.roles.values()) {

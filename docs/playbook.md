@@ -109,7 +109,7 @@ PR 본문은 [저장소 PR 템플릿](../.github/pull_request_template.md)의 �
 
 | 변경 종류 | 최소 검증 |
 |---|---|
-| 문서 | 링크, index, 역할, archive와 계획 정합성 |
+| 문서 | 링크, index, 역할, 계획 정합성 |
 | 기술 스택·계약 변경 | 문서 검사, architecture 기술 기준선·경계 설명, conventions와 package script 정합성 |
 | UI | lint, typecheck, component test, build, 접근성·반응형 확인 |
 | Domain | unit test, typecheck |

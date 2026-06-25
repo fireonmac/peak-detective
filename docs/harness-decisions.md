@@ -23,6 +23,7 @@
 | H-015 | 시작 전 후보 계획은 pending으로 분리 | 채택 | 복수 active 작업이나 PR merge 전 다음 Phase 착수가 다시 반복될 때 |
 | H-016 | 커밋 전 safety check와 사용자 승인 요구 | 채택 | 사용자가 승인 없는 자동 커밋을 다시 선호할 때 |
 | H-017 | 코드 포함 작업 단위 pre-commit-review 기록 요구 | 채택 | pre-commit-review가 형식적 소음이 되어 사용자 피로를 늘릴 때 |
+| H-018 | 저장소 브랜치 네이밍이 플랫폼 기본값보다 우선 | 채택 | 플랫폼별 branch prefix 정책을 저장소가 수용하기로 할 때 |
 
 ## H-001 — 저장소 기반 portable harness
 
@@ -189,6 +190,19 @@
 - 재검토 트리거: pre-commit-review가 반복적으로 형식적 문구만 남기거나, 실제 결함 발견률보다 사용자 피로가 더 커질 때.
 - 검증 방법: `@playbook`, `@conventions`, `check-docs`가 코드 포함 작업 단위 pre-commit-review 기록 요구를 보존한다.
 - 영향받는 adapter: Codex Desktop 작업 보고, pre-commit safety check, PR 준비 흐름.
+
+## H-018 — 저장소 브랜치 네이밍 우선
+
+- 날짜: 2026-06-25
+- 상태: 채택
+- 맥락: Codex Desktop의 기본 branch prefix가 저장소의 `@playbook` 브랜치 네이밍 규칙보다 먼저 적용되어, `codex/` 접두어가 붙은 브랜치가 생성됐다.
+- 선택지: 플랫폼 기본 prefix 수용, 브랜치 생성 때마다 사용자 확인, project-context adapter에 저장소 규칙 우선순위 고정.
+- 결정: 브랜치를 만들거나 이름을 바꿀 때는 저장소 `@playbook`의 짧은 kebab-case slug 규칙을 플랫폼 기본값보다 우선한다. 도구나 작업자 접두어는 붙이지 않는다.
+- 이유: 브랜치명은 PR과 히스토리의 협업 표면이므로 도구별 기본값보다 저장소 규칙이 우선해야 한다.
+- 포기한 것: Codex Desktop 기본 branch prefix를 그대로 사용하는 편의.
+- 재검토 트리거: 저장소가 도구별 branch namespace를 공식 정책으로 채택할 때.
+- 검증 방법: `project-context` skill이 브랜치 생성 시 저장소 규칙 우선을 명시하고, `check-docs`가 해당 adapter 문구를 검사한다.
+- 영향받는 adapter: Codex Desktop Git 작업, project-context skill, 문서 하네스.
 
 ## 새 결정 템플릿
 
