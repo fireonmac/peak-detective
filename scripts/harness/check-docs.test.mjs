@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
 
-import { githubHeadingSlug, markdownSectionContent, roadmapPlanState } from "./check-docs.mjs";
+import {
+  acceptanceCheckboxes,
+  githubHeadingSlug,
+  markdownSectionContent,
+  missingTerms,
+  planLifecycleErrors,
+  roadmapPlanState,
+} from "./check-docs.mjs";
 
 describe("githubHeadingSlug", () => {
   test.each([
@@ -65,5 +72,57 @@ describe("roadmapPlanState", () => {
       hasNoActivePlan: true,
       pendingPlan: "plans/pending/next.md",
     });
+  });
+});
+
+describe("missingTerms", () => {
+  test("returns only terms absent from the body", () => {
+    expect(missingTerms("alpha beta", ["alpha", "gamma"])).toEqual(["gamma"]);
+  });
+});
+
+describe("acceptanceCheckboxes", () => {
+  test("reads acceptance checkbox completion states", () => {
+    const body = [
+      "## Acceptance",
+      "",
+      "- [x] 완료",
+      "- [ ] 대기",
+      "- [X] 대문자 완료",
+      "",
+      "## 다음",
+    ].join("\n");
+
+    expect(acceptanceCheckboxes(body)).toEqual([true, false, true]);
+  });
+
+  test("returns an empty list when acceptance section is missing", () => {
+    expect(acceptanceCheckboxes("# 문서")).toEqual([]);
+  });
+});
+
+describe("planLifecycleErrors", () => {
+  test("requires active plans with fully checked acceptance to move out of active", () => {
+    const body = [
+      "---",
+      "status: active",
+      "---",
+      "",
+      "## Acceptance",
+      "",
+      "- [x] 완료",
+    ].join("\n");
+
+    expect(planLifecycleErrors("docs/plans/active/work.md", "active", body)).toEqual([
+      "docs/plans/active/work.md: active plan has all acceptance items checked; move it to completed/ or reopen scope",
+    ]);
+  });
+
+  test("requires completed plans to include a completion date", () => {
+    const body = ["---", "status: completed", "---"].join("\n");
+
+    expect(planLifecycleErrors("docs/plans/completed/work.md", "completed", body)).toEqual([
+      "docs/plans/completed/work.md: completed plan must declare completed: YYYY-MM-DD",
+    ]);
   });
 });
