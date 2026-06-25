@@ -16,6 +16,7 @@ import {
 } from "@peak-detective/db";
 import { InsiderTradeRadarSection } from "./insider-trade-radar.tsx";
 import { MarketBaselineBoardSection } from "./market-baseline-board.tsx";
+import { PageShell } from "./page-shell.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -26,22 +27,26 @@ export default async function Home() {
   ]);
 
   return (
-    <main className="min-h-screen bg-background px-4 py-6 text-foreground sm:px-6 lg:px-8">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-        <header className="flex flex-col gap-2 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-sm font-medium text-muted-foreground">고점탐정</p>
-            <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">
-              오늘의 수사 현황
-            </h1>
-          </div>
-          <p className="text-sm text-muted-foreground">기준선 {baselines.length}개 · 첫 단서 1개</p>
-        </header>
+    <HomeContent baselines={baselines} insiderTradeRadar={insiderTradeRadar} />
+  );
+}
 
-        <InsiderTradeRadarSection radar={insiderTradeRadar} />
-        <MarketBaselineBoardSection baselines={baselines} />
-      </div>
-    </main>
+export function HomeContent({
+  baselines,
+  insiderTradeRadar,
+}: {
+  baselines: MarketBaselineBoardItem[];
+  insiderTradeRadar: InsiderTradeRadarCard;
+}) {
+  return (
+    <PageShell
+      brandName="고점탐정"
+      summary={`기준선 ${baselines.length}개 · 첫 단서 1개`}
+      title="오늘의 수사 현황"
+    >
+      <MarketBaselineBoardSection baselines={baselines} />
+      <InsiderTradeRadarSection radar={insiderTradeRadar} />
+    </PageShell>
   );
 }
 

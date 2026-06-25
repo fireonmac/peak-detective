@@ -35,7 +35,7 @@ shadcn/ui는 기본 도입 대상이 아니라, 접근성·일관성 이득이 �
 
 ## Acceptance
 
-- [ ] Page shell과 첫 화면 정보 우선순위를 정리함
+- [x] Page shell과 첫 화면 정보 우선순위를 정리함
 - [x] UI 작업이 `@design`과 근접 README를 함께 참조하도록 문서 Gate를 정리함
 - [x] shadcn 도입은 사용자 승인과 실제 필요가 있을 때만 진행하도록 기준을 정함
 - [x] `Button`, `Switch`, `Avatar`, `Skeleton`은 승인된 도입 범위로, `Drawer`, `Sonner`, `Dialog`, `Alert`, `Alert Dialog`, `Dropdown Menu`, `Date Picker`, `Chart`는 보류 후보로 분리함
@@ -129,6 +129,12 @@ node scripts/harness/check-docs.mjs
 - 상태: 진행 중
 - 결정: UI 코드에서는 색상, 간격, radius, shadow를 디자인 토큰으로 표현하고 팔레트 색상과 hex 값을 직접 쓰지 않는다. 새 semantic color나 디자인 토큰은 사용자 승인 후 추가한다.
 - 반영: `success` token만 추가하고 fresh badge의 배경·테두리 힌트에 사용한다. 홈 페이지와 카드 컴포넌트의 팔레트 class를 shadcn token class로 교체한다. 미사용 Next starter SVG asset은 제거한다.
+
+### 2026-06-26 — Page shell과 첫 화면 우선순위 정리
+
+- 상태: 진행 중
+- 결정: 현재 홈은 다중 지표 점수보다 주요 시장 기준선과 첫 특수 단서를 먼저 보여준다.
+- 반영: page shell을 분리하고, 홈 렌더 순서를 주요 시장 기준선 다음 첫 과열 단서로 고정한다. route README의 현재 첫 화면 정보 순서와 구현 위치를 실제 코드에 맞게 갱신한다.
 
 ## 결과
 
