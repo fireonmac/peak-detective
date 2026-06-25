@@ -11,19 +11,19 @@ export function InsiderTradeRadarSection({
         <h2 id="insider-trade-radar-title" className="text-base font-semibold">
           첫 과열 단서
         </h2>
-        <p className="text-sm text-zinc-500">{latestTransactionLabel(radar)}</p>
+        <p className="text-sm text-muted-foreground">{latestTransactionLabel(radar)}</p>
       </div>
 
-      <article className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+      <article className="rounded-lg border border-border bg-card p-4 text-card-foreground shadow-sm">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-xl font-semibold">{radar.title}</h3>
               <StatusBadge status={radar.status} label={radar.statusLabel} />
             </div>
-            <p className="mt-2 text-sm font-medium text-zinc-700">{radar.summary}</p>
-            <p className="mt-3 text-sm text-zinc-600">{radar.counterEvidence}</p>
-            <p className="mt-3 text-xs text-zinc-500">{radar.sourceLabel}</p>
+            <p className="mt-2 text-sm font-medium text-foreground">{radar.summary}</p>
+            <p className="mt-3 text-sm text-muted-foreground">{radar.counterEvidence}</p>
+            <p className="mt-3 text-xs text-muted-foreground">{radar.sourceLabel}</p>
           </div>
 
           <dl className="grid min-w-72 grid-cols-3 gap-2 text-sm">
@@ -34,29 +34,29 @@ export function InsiderTradeRadarSection({
         </div>
 
         {radar.transactions.length === 0 ? (
-          <p className="mt-4 rounded border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500">
+          <p className="mt-4 rounded border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
             최근 {radar.windowDays}일 표시할 적격 매도 거래가 없습니다.
           </p>
         ) : (
-          <ul className="mt-4 divide-y divide-zinc-100 border-t border-zinc-100">
+          <ul className="mt-4 divide-y divide-border border-t border-border">
             {radar.transactions.map((transaction) => (
               <li
                 className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_auto_auto]"
                 key={transaction.id}
               >
                 <div>
-                  <p className="font-medium text-zinc-800">
+                  <p className="font-medium text-foreground">
                     {transaction.ownerName ?? "보고자 미상"}
                   </p>
-                  <p className="text-zinc-500">
+                  <p className="text-muted-foreground">
                     {formatKstDate(transaction.transactionDate)} · 코드 {transaction.transactionCode}
                     {transaction.plannedStatus === "yes" ? " · 10b5-1" : ""}
                   </p>
                 </div>
-                <p className="tabular-nums text-zinc-700">
+                <p className="tabular-nums text-foreground">
                   {formatShares(transaction.shares)}주
                 </p>
-                <p className="font-medium tabular-nums text-rose-600">
+                <p className="font-medium tabular-nums text-foreground">
                   {formatUsd(transaction.amount)}
                 </p>
               </li>
@@ -77,19 +77,19 @@ function StatusBadge({
 }) {
   const tone =
     status === "active" || status === "watch"
-      ? "border-rose-200 bg-rose-50 text-rose-700"
+      ? "border-destructive/30 bg-destructive/10 text-destructive"
       : status === "failed"
-        ? "border-amber-200 bg-amber-50 text-amber-700"
-        : "border-zinc-200 bg-zinc-50 text-zinc-600";
+        ? "border-destructive/30 bg-destructive/10 text-destructive"
+        : "border-border bg-muted text-muted-foreground";
 
   return <span className={`rounded border px-2 py-1 text-xs font-medium ${tone}`}>{label}</span>;
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded border border-zinc-200 bg-zinc-50 px-3 py-2">
-      <dt className="text-xs text-zinc-500">{label}</dt>
-      <dd className="mt-1 font-semibold tabular-nums text-zinc-900">{value}</dd>
+    <div className="rounded border border-border bg-muted px-3 py-2">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-1 font-semibold tabular-nums text-foreground">{value}</dd>
     </div>
   );
 }

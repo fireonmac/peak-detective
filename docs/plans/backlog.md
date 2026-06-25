@@ -39,7 +39,7 @@ Checkpoint: 외부 데이터 → DB → Application Service → RSC를 시연하
 
 ## Phase 4 — 디자인 기반
 
-- 화면 정보 구조와 의미 기반 디자인 토큰
+- 화면 정보 구조와 최소 디자인 토큰
 - Page Shell, Navigation, Indicator Card, Freshness Badge
 - Empty, Error, Skeleton과 접근성 보조 UI
 - server data, UI state, URL state 분리

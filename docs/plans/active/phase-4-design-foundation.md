@@ -9,7 +9,7 @@ updated: 2026-06-26
 
 ## 목표
 
-Phase 3 통합 완료 후, 실제 DB 조회 카드들을 제품 경험으로 다듬기 위해 화면 정보 구조, 의미 기반 디자인 토큰, 공용 UI 상태 표현을 정리한다.
+Phase 3 통합 완료 후, 실제 DB 조회 카드들을 제품 경험으로 다듬기 위해 화면 정보 구조, 최소 디자인 토큰, 공용 UI 상태 표현을 정리한다.
 
 shadcn/ui는 기본 도입 대상이 아니라, 접근성·일관성 이득이 명확하고 사용자 승인을 받은 경우에만 도입한다. 제품 표현은 `Indicator Card`, `Freshness Badge`, `Evidence Panel` 같은 도메인 컴포넌트가 소유한다.
 
@@ -109,7 +109,7 @@ node scripts/harness/check-docs.mjs
 
 - 상태: 진행 중
 - 결정: 디자인 시스템 기준은 초기 제작 속도를 막지 않도록 현재 필요한 것, 필요 가능성이 높은 것, 보류할 것으로 나눈다.
-- 반영: 색상 토큰은 최소 semantic role로 제한하고, 애니메이션·차트 성능·보류 공용 UI는 실제 요구가 생길 때 재검토한다.
+- 반영: 프로젝트 색상 역할은 최소로 제한하고, 애니메이션·차트 성능·보류 공용 UI는 실제 요구가 생길 때 재검토한다.
 
 ### 2026-06-26 — 타이포그래피 기준 추가
 
@@ -123,6 +123,12 @@ node scripts/harness/check-docs.mjs
 - 결정: shadcn/ui는 공식 CLI로 초기화하고, 승인된 `Button`, `Switch`, `Avatar`, `Skeleton`만 추가한다.
 - 반영: `apps/web/components.json`, `src/lib/utils.ts`, shadcn CSS token, 승인 컴포넌트 파일과 필요한 dependency를 추가한다.
 - 보정: CLI가 추가한 Google font 설정은 제거하고 `@design`의 Pretendard 기준을 유지한다.
+
+### 2026-06-26 — 최소 색상 토큰 기준 적용
+
+- 상태: 진행 중
+- 결정: UI 코드에서는 색상, 간격, radius, shadow를 디자인 토큰으로 표현하고 팔레트 색상과 hex 값을 직접 쓰지 않는다. 새 semantic color나 디자인 토큰은 사용자 승인 후 추가한다.
+- 반영: `success` token만 추가하고 fresh badge의 배경·테두리 힌트에 사용한다. 홈 페이지와 카드 컴포넌트의 팔레트 class를 shadcn token class로 교체한다. 미사용 Next starter SVG asset은 제거한다.
 
 ## 결과
 
