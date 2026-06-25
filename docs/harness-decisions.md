@@ -204,6 +204,19 @@
 - 검증 방법: `project-context` skill이 브랜치 생성 시 저장소 규칙 우선을 명시하고, `check-docs`가 해당 adapter 문구를 검사한다.
 - 영향받는 adapter: Codex Desktop Git 작업, project-context skill, 문서 하네스.
 
+## H-019 — active plan 진행 로그는 열린 항목을 하나로 제한
+
+- 날짜: 2026-06-26
+- 상태: 채택
+- 맥락: 완료된 소작업 로그가 `상태: 진행 중`으로 누적되어, active plan 자체가 진행 중인 것과 이미 끝난 세부 작업이 열린 상태로 남은 것을 구분하기 어려웠다.
+- 선택지: 대화 관례로만 처리, 모든 로그 상태를 수동 리뷰, `check-docs`에서 열린 진행 로그 누적을 검사.
+- 결정: active plan은 전체 작업이 끝날 때까지 `status: active`일 수 있지만, 진행 로그의 `상태: 진행 중` 항목은 현재 열린 작업 하나를 넘기지 않는다.
+- 이유: 사용자가 계획 문서의 현재 상태를 다시 해석하지 않아도 되고, 완료된 소작업 기록이 열린 상태로 쌓이는 실수를 deterministic gate가 잡을 수 있다.
+- 포기한 것: 실행 계획에 세분화된 상태 머신을 추가하는 방식.
+- 재검토 트리거: 여러 병렬 하위 작업을 하나의 active plan에서 동시에 열어 두는 운영이 필요해질 때.
+- 검증 방법: `check-docs`의 plan lifecycle 검사와 harness unit test가 active plan의 열린 `진행 중` 로그가 둘 이상이면 실패한다.
+- 영향받는 adapter: 실행 계획 기록, 문서 하네스, Codex Desktop 작업 루프.
+
 ## 새 결정 템플릿
 
 ```md

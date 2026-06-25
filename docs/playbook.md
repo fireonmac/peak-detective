@@ -29,7 +29,7 @@
 | Plan | Medium·Large 또는 기술 스택·package·public contract·schema·하네스 변경이면 active plan을 만들거나 갱신한다. 시작 전 후보는 pending plan으로 두고, pending 승격은 격리와 통합 규칙을 따른다. 패키지 경계를 새로 정했다면 이유를 한 줄 남긴다. |
 | Execute | 허용 범위 안에서 수정하고, 코드와 역할 문서를 함께 동기화한다. |
 | Verify | 변경 종류에 맞는 deterministic gate를 실행한다. |
-| Record | 실행 계획, 역할 문서, 결정 기록, PR 본문에 실제 결과와 생략 이유를 남긴다. 코드가 포함된 작업 단위는 pre-commit-review를 기록하고, 커밋 gate는 `@conventions`를 따른다. |
+| Record | 실행 계획, 역할 문서, 결정 기록, PR 본문에 실제 결과와 생략 이유를 남긴다. 완료한 실행 계획 로그는 `완료`로 닫고, `진행 중`은 현재 열린 작업 하나에만 사용한다. 코드가 포함된 작업 단위는 pre-commit-review를 기록하고, 커밋 gate는 `@conventions`를 따른다. |
 | PR | PR 템플릿을 채우고 merge-ready에서 멈춘다. |
 
 ## 작업 크기 판단
