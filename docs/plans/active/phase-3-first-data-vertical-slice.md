@@ -46,7 +46,8 @@ PWA, push, 다중 지표 점수, 장기 캐시·queue·Hono 도입은 변경하�
 - [x] 30일 sparkline/history 조회 계약과 카드 표현 범위를 확정함
 - [x] 첫 과열 단서 카드 후보와 데이터 수집 경계를 확정함
 - [x] SEC Form 4 fixture와 Ownership XML parser contract를 구현함
-- [ ] 내부자 거래 source filing/transaction DB schema와 Repository 계약을 구현함
+- [x] 내부자 거래 source filing/transaction DB schema와 Repository 계약을 구현함
+- [ ] 내부자 거래 fixture ingestion Job을 Repository에 연결함
 
 ## 검증
 
@@ -133,6 +134,13 @@ pnpm harness:verify
 - 범위: `@peak-detective/insider-trades` 패키지 추가, SEC Ownership XML fixture 추가, issuer·reporting owner·footnote·non-derivative transaction 파싱, 적격 매도 `S`, 제외 거래 `F`·`M`, 내부자 매수 반대 증거 `P`, 10b5-1 각주 기반 planned status 판정 테스트
 - 검증: `pnpm --filter @peak-detective/insider-trades typecheck` 통과, `pnpm --filter @peak-detective/insider-trades test` 통과
 - 다음: 내부자 거래 source filing/transaction DB schema와 Repository 계약을 구현한다.
+
+### 2026-06-25 — 내부자 거래 저장 계약
+
+- 상태: DB schema와 Repository contract 구현
+- 범위: `source_filings`, `insider_transactions` Drizzle schema와 SQL migration 추가, `InsiderTransactionRepository` core 계약 추가, Drizzle 구현에서 source/accession과 filing/transaction idempotent upsert 및 issuer/date/category 조회 지원
+- 검증: `pnpm --filter @peak-detective/core typecheck` 통과, `pnpm --filter @peak-detective/core test` 통과, `pnpm --filter @peak-detective/db typecheck` 통과, `pnpm --filter @peak-detective/db test` 통과
+- 다음: 내부자 거래 fixture ingestion Job을 parser와 Repository에 연결한다.
 
 ## 결과
 
