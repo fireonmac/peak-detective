@@ -88,7 +88,8 @@ On demand
 작업 계약의 운영 정본은 [@playbook의 작업 시작 계약](playbook.md#작업-시작-계약)입니다. 하네스 관점에서는 다음 원칙만 고정합니다.
 
 - Medium·Large 작업은 active plan과 PR 본문에 목표, 범위, acceptance, verification을 남깁니다.
-- 다음 Phase처럼 계획은 필요하지만 선행 PR merge나 사용자 승인이 남은 작업은 pending plan으로 두고 현재 작업으로 실행하지 않습니다.
+- 다음 Phase처럼 시작 전 후보로 계획만 잡아둘 작업은 pending plan으로 두고 현재 작업으로 실행하지 않습니다.
+- active plan이 없고 pending plan만 있을 때도 자동으로 실행하지 않습니다. 사용자에게 현재 브랜치에서 진행할지, 현재 작업을 마무리하고 PR을 올린 뒤 새 브랜치에서 진행할지, 또는 다른 작업을 시작할지 확인한 뒤 active로 승격합니다.
 - Small 작업은 대화와 Git 변경 기록으로 충분하지만, 하네스·기술 스택·public contract·schema 변경이면 영향 문서를 먼저 확인합니다.
 - 별도 YAML task/result artifact는 CI나 자동화가 실제 소비하게 될 때만 추가합니다.
 
