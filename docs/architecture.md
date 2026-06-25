@@ -189,6 +189,16 @@ methodology_versions     공식과 가중치 버전
 
 SEC 제출 목록에서 Form 4와 Form 4/A를 증분 탐색하고 Ownership XML을 원천으로 사용한다. `accession_number`를 공시 중복 방지 키로, 공시·reporting owner·거래 행 식별값을 정규화 거래의 중복 방지 기준으로 삼는다. 수정 공시는 원본을 삭제하지 않고 `amends_accession_number`와 현재 버전 여부를 기록한다. 원본과 수정본을 결정적으로 연결하지 못하면 둘 다 집계에서 제외하고 검수 상태로 남기며, 집계에는 현재 유효한 버전의 거래만 포함한다.
 
+v0 수집 대상은 NVIDIA, AMD, Broadcom, Micron, Intel의 issuer CIK다. 수집 Job은 SEC `data.sec.gov/submissions/CIK##########.json`에서 회사별 최근 제출 이력을 읽고, `form`이 `4` 또는 `4/A`인 제출만 후보로 삼는다. 제출 상세와 원문은 `/Archives/edgar/data/{issuer_cik}/{accession_number_without_dashes}/` 하위 문서에서 가져오며, 파싱 정본은 Ownership XML이다. HTML index나 전체 filing text는 XML 문서 위치 확인과 감사 링크 보존에만 사용한다.
+
+SEC 접근 경계는 SEC의 [Accessing EDGAR Data](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data)와 [EDGAR Application Programming Interfaces](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) 문서를 기준으로 둔다.
+
+- 인증이나 API key가 필요 없는 공개 EDGAR 데이터만 사용한다.
+- 요청마다 제품명과 연락처가 포함된 `User-Agent`를 보낸다.
+- SEC Fair Access 기준인 초당 최대 10회 요청보다 낮은 Job 내부 rate limit를 적용한다.
+- 사용자 요청 중 SEC를 직접 호출하지 않고, 증분 수집 Job이 PostgreSQL에 저장한 값만 RSC가 조회한다.
+- 회사 ticker와 CIK 연결은 SEC 제공 파일을 초기 seed로 사용하되, 정확성·범위 보장이 없으므로 v0 대상 5개 issuer는 fixture와 검수 목록으로 고정한다.
+
 초기 적격 매도는 non-derivative 보통주의 거래 코드 `S`, 처분 코드 `D`, 유효한 수량과 가격이 있는 행이다. SEC의 `S`는 공개시장 또는 사적 매도를 함께 뜻하므로 추가 근거 없이 공개시장 거래로 분류하지 않는다. `F` 세금 원천징수, `A` 보상, `G` 증여, `M` 행사 등은 원천에는 보존하되 적격 매도 합계에서 제외한다. 같은 공시에서 `M` 뒤 `S`가 이어지면 행사 후 매도 맥락으로 표시하되 의도를 추론하지 않는다.
 
 문서 수준 `aff10b5One`과 거래 행의 각주 참조를 함께 보존해 각 거래의 `planned_status`를 `yes`, `no`, `unknown`으로 파생한다. 혼합 공시나 각주 연결이 불명확하면 `unknown`으로 두며 form-level checkbox만으로 모든 행을 예정 거래라고 단정하지 않는다. officer·director의 거래를 본문 집계로 사용하고 10% owner만 해당하는 보고자는 별도 유형으로 표시한다.

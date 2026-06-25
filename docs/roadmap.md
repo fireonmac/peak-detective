@@ -7,11 +7,11 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 3 — 첫 데이터 세로 슬라이스 준비 |
-| 현재 목표 | 기준선 조회 흐름을 기반으로 첫 과열 단서 카드 범위 확정 |
+| 현재 목표 | 첫 과열 단서의 SEC Form 4 fixture와 parser contract 구현 |
 | 활성 계획 | [Phase 3 첫 데이터 세로 슬라이스](plans/active/phase-3-first-data-vertical-slice.md) |
 | 마지막 완료 작업 | [Phase 2 PostgreSQL과 Drizzle](plans/completed/2026-06-24-phase-2-postgresql-drizzle-repository.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | 첫 과열 단서 카드 후보와 데이터 수집 경계 확정 |
+| 다음 작업 | SEC Form 4 fixture와 Ownership XML parser contract 구현 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -19,7 +19,7 @@
 
 ### Now
 
-- Phase 3 진행: 첫 과열 단서 카드 후보와 데이터 수집 경계 확정
+- Phase 3 진행: SEC Form 4 fixture와 Ownership XML parser contract 구현
 
 ### Next
 

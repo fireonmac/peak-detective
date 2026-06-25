@@ -43,7 +43,8 @@ PWA, push, 다중 지표 점수, 장기 캐시·queue·Hono 도입은 변경하�
 - [x] RSC 카드가 DB 조회 모델을 표시하고 외부 provider를 직접 호출하지 않음
 - [x] 실패·지연·빈 상태와 모바일·데스크톱 표시를 검증함
 - [x] 30일 sparkline/history 조회 계약과 카드 표현 범위를 확정함
-- [ ] 첫 과열 단서 카드 후보와 데이터 수집 경계를 확정함
+- [x] 첫 과열 단서 카드 후보와 데이터 수집 경계를 확정함
+- [ ] SEC Form 4 fixture와 Ownership XML parser contract를 구현함
 
 ## 검증
 
@@ -114,6 +115,15 @@ pnpm harness:verify
 - 검증: `pnpm --filter @peak-detective/market-baselines typecheck` 통과, `pnpm --filter @peak-detective/market-baselines test` 통과, `pnpm --filter web typecheck` 통과, `pnpm --filter web test` 통과, `pnpm --filter web lint` 통과
 - 수동 확인: in-app browser에서 현재 dev DB 기준 카드 6개와 `30일 흐름 없음` fallback, 가로 overflow 없음, browser console error 없음 확인
 - 다음: 첫 과열 단서 카드 후보와 데이터 수집 경계를 확정한다.
+
+### 2026-06-25 — 첫 과열 단서 후보와 수집 경계
+
+- 상태: 후보와 수집 경계 확정
+- 후보: `내부자는 탈출 중인가?` 내부자 매도 레이더. v0 issuer는 NVIDIA, AMD, Broadcom, Micron, Intel.
+- 수집 경계: SEC `data.sec.gov/submissions/CIK##########.json`에서 Form 4/Form 4/A 제출 목록을 증분 탐색하고, Archives 하위 Ownership XML을 파싱 정본으로 사용한다. HTML index와 filing text는 XML 위치 확인과 감사 링크 보존에만 사용한다.
+- 운영 경계: 인증/API key 없는 공개 EDGAR 데이터만 사용, 제품명과 연락처가 포함된 `User-Agent` 전송, SEC Fair Access 기준인 초당 10회보다 낮은 Job 내부 rate limit 적용, 사용자 요청 중 SEC 직접 호출 금지.
+- 검증: SEC 공식 [Accessing EDGAR Data](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data)와 [EDGAR Application Programming Interfaces](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) 문서 확인, `node scripts/harness/check-docs.mjs` 통과
+- 다음: SEC Form 4 fixture와 Ownership XML parser contract를 구현한다.
 
 ## 결과
 
