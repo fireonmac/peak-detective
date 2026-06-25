@@ -79,33 +79,80 @@ const REQUIRED_AGENT_INTAKE_STEPS = [
   "PR",
 ];
 
-const REQUIRED_PRE_COMMIT_SAFETY_SNIPPETS = [
+const REQUIRED_PRE_COMMIT_SAFETY_CONCEPTS = [
   {
     file: "docs/conventions.md",
-    snippet: "pre-commit safety check",
+    heading: "커밋 규칙",
+    terms: [
+      "pre-commit safety check",
+      "staged diff",
+      "커밋 메시지",
+      "실행한 검증",
+      "제외한 변경",
+      "남은 위험",
+      "사용자",
+      "승인",
+    ],
   },
   {
     file: "docs/playbook.md",
-    snippet: "커밋 전에는 staged diff, 커밋 메시지, 실행한 검증, 제외한 변경, 남은 위험을 요약하고 사용자 승인을 받은 뒤에만 커밋한다.",
+    heading: "격리와 통합",
+    terms: [
+      "staged diff",
+      "커밋 메시지",
+      "실행한 검증",
+      "제외한 변경",
+      "남은 위험",
+      "사용자 승인",
+      "커밋 묶음 계획",
+    ],
   },
   {
     file: ".agents/skills/contextual-commits/SKILL.md",
-    snippet: "Wait for explicit user approval of the commit plan before running the first `git commit`.",
+    heading: "Workflow",
+    terms: [
+      "pre-commit safety check",
+      "commit plan",
+      "approval",
+      "first `git commit`",
+    ],
   },
 ];
 
-const REQUIRED_CODE_SELF_REVIEW_SNIPPETS = [
+const REQUIRED_CODE_SELF_REVIEW_CONCEPTS = [
   {
     file: "docs/playbook.md",
-    snippet: "코드가 포함된 작업 단위가 완료되면 목표 달성, 경계·유연성, 선언성·가독성, 테스트·검증, 운영 위험·문서 정합성을 기준으로 self-review를 기록합니다.",
+    heading: "작업 중 규칙",
+    terms: [
+      "코드가 포함된 작업 단위",
+      "self-review",
+      "목표 달성",
+      "경계·유연성",
+      "선언성·가독성",
+      "테스트·검증",
+      "운영 위험·문서 정합성",
+    ],
   },
   {
     file: "docs/conventions.md",
-    snippet: "코드가 포함된 작업 단위가 완료되면 완료 보고나 pre-commit safety check 전에 self-review를 기록한다.",
+    heading: "에이전트 규칙",
+    terms: [
+      "코드가 포함된 작업 단위",
+      "pre-commit safety check",
+      "self-review",
+    ],
   },
   {
     file: "docs/harness-decisions.md",
-    snippet: "H-017 — 코드 포함 작업 단위 self-review 기록",
+    heading: "H-017 — 코드 포함 작업 단위 self-review 기록",
+    terms: [
+      "코드가 포함된 작업 단위",
+      "목표 달성",
+      "경계·유연성",
+      "선언성·가독성",
+      "테스트·검증",
+      "운영 위험·문서 정합성",
+    ],
   },
 ];
 
@@ -205,6 +252,49 @@ function requireOrderedTerms(file, terms, label) {
       return;
     }
     cursor = index + term.length;
+  }
+}
+
+export function markdownSectionContent(body, heading) {
+  const lines = body.split("\n");
+  const headingPattern = /^(?<marks>#{1,6})\s+(?<title>.+?)\s*$/;
+  let startIndex = -1;
+  let level = 0;
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const match = lines[index].match(headingPattern);
+    if (match?.groups?.title === heading) {
+      startIndex = index + 1;
+      level = match.groups.marks.length;
+      break;
+    }
+  }
+
+  if (startIndex < 0) return null;
+
+  let endIndex = lines.length;
+  for (let index = startIndex; index < lines.length; index += 1) {
+    const match = lines[index].match(headingPattern);
+    if (match && match.groups.marks.length <= level) {
+      endIndex = index;
+      break;
+    }
+  }
+
+  return lines.slice(startIndex, endIndex).join("\n");
+}
+
+function requireTermsInSection(file, heading, terms, label) {
+  const section = markdownSectionContent(text(file), heading);
+  if (section === null) {
+    fail(`${file}: missing ${label} section: ${heading}`);
+    return;
+  }
+
+  for (const term of terms) {
+    if (!section.includes(term)) {
+      fail(`${file}: missing ${label} term in ${heading}: ${term}`);
+    }
   }
 }
 
@@ -493,16 +583,16 @@ const rules = [
   {
     name: "Pre-commit safety approval remains documented",
     run() {
-      for (const { file, snippet } of REQUIRED_PRE_COMMIT_SAFETY_SNIPPETS) {
-        requireSnippets(file, [snippet], "pre-commit safety snippet");
+      for (const { file, heading, terms } of REQUIRED_PRE_COMMIT_SAFETY_CONCEPTS) {
+        requireTermsInSection(file, heading, terms, "pre-commit safety concept");
       }
     },
   },
   {
     name: "Code self-review remains documented",
     run() {
-      for (const { file, snippet } of REQUIRED_CODE_SELF_REVIEW_SNIPPETS) {
-        requireSnippets(file, [snippet], "code self-review snippet");
+      for (const { file, heading, terms } of REQUIRED_CODE_SELF_REVIEW_CONCEPTS) {
+        requireTermsInSection(file, heading, terms, "code self-review concept");
       }
     },
   },

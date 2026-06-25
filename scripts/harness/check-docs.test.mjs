@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { githubHeadingSlug } from "./check-docs.mjs";
+import { githubHeadingSlug, markdownSectionContent } from "./check-docs.mjs";
 
 describe("githubHeadingSlug", () => {
   test.each([
@@ -12,5 +12,26 @@ describe("githubHeadingSlug", () => {
     ["Phase 3 — 첫 데이터 세로 슬라이스", "phase-3-첫-데이터-세로-슬라이스"],
   ])("%s -> %s", (heading, expected) => {
     expect(githubHeadingSlug(heading)).toBe(expected);
+  });
+});
+
+describe("markdownSectionContent", () => {
+  test("returns content until the next same-or-higher-level heading", () => {
+    const body = [
+      "# 문서",
+      "",
+      "## 대상",
+      "첫 줄",
+      "### 세부",
+      "세부 줄",
+      "## 다음",
+      "다음 줄",
+    ].join("\n");
+
+    expect(markdownSectionContent(body, "대상")).toBe("첫 줄\n### 세부\n세부 줄");
+  });
+
+  test("returns null when the heading is missing", () => {
+    expect(markdownSectionContent("# 문서", "없음")).toBeNull();
   });
 });
