@@ -583,6 +583,12 @@ const rules = [
         fail(`${contextSkillPath}: must route through docs/README.md`);
       }
 
+      for (const term of ["branch", "kebab-case", "without tool or agent prefixes"]) {
+        if (!skill.includes(term)) {
+          fail(`${contextSkillPath}: must remind agents to use project branch naming over platform defaults`);
+        }
+      }
+
       for (const target of ctx.roles.values()) {
         const normalized = target.replace(/^\.\//, "");
         if (skill.includes(`docs/${normalized}`)) {
