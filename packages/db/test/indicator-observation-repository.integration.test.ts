@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import type { UpsertSourceFilingWithTransactionsInput } from "@peak-detective/core";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { sql } from "drizzle-orm";
 import { expect, test } from "vitest";
@@ -237,6 +238,65 @@ test("insider transaction repository upserts source filings and transactions", a
 
     expect(remainingTransactions).toHaveLength(1);
     expect(remainingTransactions[0]?.transactionCode).toBe("S");
+
+    const restored = await repository.upsertSourceFilingWithTransactions({
+      filing: {
+        ...filingInput,
+        sourceHash: "sha256:fixture-v3",
+        metadata: { documentType: "4", restored: true },
+      },
+      transactions: first.transactions.map(
+        ({ id: _id, sourceFilingId: _sourceFilingId, ...transaction }) => transaction,
+      ),
+    });
+
+    const { id: _validId, sourceFilingId: _validSourceFilingId, ...validTransaction } =
+      restored.transactions[0]!;
+    const { id: _invalidId, sourceFilingId: _invalidSourceFilingId, ...transactionToInvalidate } =
+      restored.transactions[1]!;
+    const validUpdatedTransaction = {
+      ...validTransaction,
+      shares: "1300.00000000",
+      metadata: { securityTitle: "Common Stock", failedAttempt: true },
+    };
+    const invalidTransaction = {
+      ...transactionToInvalidate,
+      transactionId: "0001771340:2026-06-21:S:invalid",
+      plannedStatus: "invalid",
+    } as unknown as UpsertSourceFilingWithTransactionsInput["transactions"][number];
+
+    await expect(
+      repository.upsertSourceFilingWithTransactions({
+        filing: {
+          ...filingInput,
+          sourceHash: "sha256:fixture-v4",
+          metadata: { documentType: "4", failedAttempt: true },
+        },
+        transactions: [
+          validUpdatedTransaction,
+          invalidTransaction,
+        ],
+      }),
+    ).rejects.toThrow();
+
+    const rolledBackFiling = await repository.findSourceFiling("sec-edgar", "0001045810-26-000123");
+    expect(rolledBackFiling?.sourceHash).toBe("sha256:fixture-v3");
+    expect(rolledBackFiling?.metadata).toEqual({ documentType: "4", restored: true });
+
+    const rolledBackTransactions = await repository.findInsiderTransactions({
+      issuerCik: "0001045810",
+      from: new Date("2026-06-20T00:00:00.000Z"),
+      to: new Date("2026-06-22T00:00:00.000Z"),
+    });
+
+    expect(rolledBackTransactions).toHaveLength(2);
+    expect(rolledBackTransactions.map((transaction) => transaction.transactionCode).sort()).toEqual([
+      "F",
+      "S",
+    ]);
+    expect(
+      rolledBackTransactions.find((transaction) => transaction.transactionCode === "S")?.shares,
+    ).toBe("1200.00000000");
   } finally {
     if (locked) {
       await db.execute(sql`SELECT pg_advisory_unlock(73001)`);

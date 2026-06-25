@@ -33,28 +33,70 @@ export interface IngestInsiderTradesSummary {
   failures: InsiderTradeIngestFailure[];
 }
 
-export interface InsiderTradeIngestFailure {
-  accessionNumber: string;
-  sourceUrl: string;
-  reason: string;
-  message: string;
-}
+export type InsiderTradeIngestFailure =
+  | {
+      stage: "list_filings";
+      reason: string;
+      message: string;
+    }
+  | {
+      stage: "parse" | "repository";
+      accessionNumber: string;
+      sourceUrl: string;
+      reason: string;
+      message: string;
+    };
 
 export async function ingestInsiderTrades(
   dependencies: IngestInsiderTradesDependencies,
 ): Promise<IngestInsiderTradesSummary> {
   const now = dependencies.now ?? (() => new Date());
-  const filings = await dependencies.filingProvider.listOwnershipXmlFilings();
   const startedAt = now();
   const jobRun = await dependencies.jobRunRepository.startJobRun({
     kind: ingestInsiderTradesJobKind,
     target: "insider-trades",
     metadata: {
-      source: [...new Set(filings.map((filing) => filing.source))],
-      attemptedFilingCount: filings.length,
       startedAt: startedAt.toISOString(),
     },
   });
+
+  let filings: InsiderTradeOwnershipXmlFiling[];
+  try {
+    filings = await dependencies.filingProvider.listOwnershipXmlFilings();
+  } catch (error) {
+    const failures: InsiderTradeIngestFailure[] = [
+      {
+        stage: "list_filings",
+        reason: "provider_error",
+        message: error instanceof Error ? error.message : "Unknown provider error",
+      },
+    ];
+
+    await dependencies.jobRunRepository.finishJobRun({
+      id: jobRun.id,
+      status: "failed",
+      processedCount: 0,
+      errorSummary: summarizeFailures(failures),
+      metadata: {
+        attemptedFilingCount: 0,
+        processedFilingCount: 0,
+        storedTransactionCount: 0,
+        failureCount: failures.length,
+        failures,
+      },
+      finishedAt: now(),
+    });
+
+    return {
+      jobRunId: jobRun.id,
+      status: "failed",
+      attemptedFilingCount: 0,
+      processedFilingCount: 0,
+      storedTransactionCount: 0,
+      failureCount: failures.length,
+      failures,
+    };
+  }
 
   const failures: InsiderTradeIngestFailure[] = [];
   let processedFilingCount = 0;
@@ -69,6 +111,7 @@ export async function ingestInsiderTrades(
 
     if (!parseResult.ok) {
       failures.push({
+        stage: "parse",
         accessionNumber: filing.accessionNumber,
         sourceUrl: filing.sourceUrl,
         reason: parseResult.reason,
@@ -85,6 +128,7 @@ export async function ingestInsiderTrades(
       storedTransactionCount += stored.transactions.length;
     } catch (error) {
       failures.push({
+        stage: "repository",
         accessionNumber: filing.accessionNumber,
         sourceUrl: filing.sourceUrl,
         reason: "repository_error",
@@ -100,6 +144,7 @@ export async function ingestInsiderTrades(
     processedCount: processedFilingCount,
     errorSummary: failures.length === 0 ? null : summarizeFailures(failures),
     metadata: {
+      source: [...new Set(filings.map((filing) => filing.source))],
       attemptedFilingCount: filings.length,
       processedFilingCount,
       storedTransactionCount,
@@ -204,5 +249,11 @@ function statusFor(processedFilingCount: number, failureCount: number): "succeed
 }
 
 function summarizeFailures(failures: InsiderTradeIngestFailure[]): string {
-  return failures.map((failure) => `${failure.accessionNumber}:${failure.reason}`).join(", ");
+  return failures
+    .map((failure) =>
+      failure.stage === "list_filings"
+        ? `${failure.stage}:${failure.reason}`
+        : `${failure.accessionNumber}:${failure.reason}`,
+    )
+    .join(", ");
 }

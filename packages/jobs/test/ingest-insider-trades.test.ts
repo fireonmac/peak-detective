@@ -104,6 +104,42 @@ test("ingest-insider-trades records partial success when a fixture cannot be par
   );
 });
 
+test("ingest-insider-trades records failed job run when provider listing fails", async () => {
+  const insiderTransactionRepository = new InMemoryInsiderTransactionRepository();
+  const jobRunRepository = new InMemoryJobRunRepository();
+
+  const summary = await ingestInsiderTrades({
+    insiderTransactionRepository,
+    jobRunRepository,
+    filingProvider: {
+      async listOwnershipXmlFilings() {
+        throw new Error("SEC submissions unavailable");
+      },
+    },
+    now: () => new Date("2026-06-25T01:00:00.000Z"),
+  });
+
+  expect(summary).toMatchObject({
+    status: "failed",
+    attemptedFilingCount: 0,
+    processedFilingCount: 0,
+    storedTransactionCount: 0,
+    failureCount: 1,
+    failures: [
+      {
+        stage: "list_filings",
+        reason: "provider_error",
+        message: "SEC submissions unavailable",
+      },
+    ],
+  });
+  expect(jobRunRepository.finishedRuns[0]).toMatchObject({
+    status: "failed",
+    processedCount: 0,
+    errorSummary: "list_filings:provider_error",
+  });
+});
+
 class InMemoryInsiderTransactionRepository implements InsiderTransactionRepository {
   readonly filings: SourceFiling[] = [];
   readonly transactions: InsiderTransaction[] = [];

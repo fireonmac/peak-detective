@@ -10,44 +10,26 @@ import { and, eq, gte, inArray, lte, notInArray } from "drizzle-orm";
 import type { DbClient } from "../connection.ts";
 import { insiderTransactions, sourceFilings } from "../schema.ts";
 
+type InsiderTransactionRepositoryDb = Pick<DbClient, "delete" | "insert" | "select">;
+
 export class DrizzleInsiderTransactionRepository implements InsiderTransactionRepository {
   constructor(private readonly db: DbClient) {}
 
   async upsertSourceFilingWithTransactions(
     input: UpsertSourceFilingWithTransactionsInput,
   ): Promise<SourceFilingWithTransactions> {
-    const filing = await this.upsertSourceFiling(input);
-    await this.deleteTransactionsMissingFromInput(filing.id, input.transactions);
+    return this.db.transaction(async (transactionDb) => {
+      const filing = await this.upsertSourceFiling(transactionDb, input);
+      await this.deleteTransactionsMissingFromInput(transactionDb, filing.id, input.transactions);
 
-    const transactions: InsiderTransaction[] = [];
+      const transactions: InsiderTransaction[] = [];
 
-    for (const transaction of input.transactions) {
-      const [row] = await this.db
-        .insert(insiderTransactions)
-        .values({
-          sourceFilingId: filing.id,
-          transactionId: transaction.transactionId,
-          reportingOwnerCik: transaction.reportingOwnerCik,
-          reportingOwnerName: transaction.reportingOwnerName,
-          reportingOwnerRelationship: transaction.reportingOwnerRelationship,
-          securityTitle: transaction.securityTitle,
-          transactionDate: transaction.transactionDate,
-          transactionCode: transaction.transactionCode,
-          acquiredDisposedCode: transaction.acquiredDisposedCode,
-          shares: transaction.shares,
-          pricePerShare: transaction.pricePerShare,
-          postTransactionShares: transaction.postTransactionShares,
-          directOrIndirectOwnership: transaction.directOrIndirectOwnership,
-          plannedStatus: transaction.plannedStatus,
-          category: transaction.category,
-          excludedReason: transaction.excludedReason,
-          footnoteIds: transaction.footnoteIds,
-          footnoteTexts: transaction.footnoteTexts,
-          metadata: transaction.metadata,
-        })
-        .onConflictDoUpdate({
-          target: [insiderTransactions.sourceFilingId, insiderTransactions.transactionId],
-          set: {
+      for (const transaction of input.transactions) {
+        const [row] = await transactionDb
+          .insert(insiderTransactions)
+          .values({
+            sourceFilingId: filing.id,
+            transactionId: transaction.transactionId,
             reportingOwnerCik: transaction.reportingOwnerCik,
             reportingOwnerName: transaction.reportingOwnerName,
             reportingOwnerRelationship: transaction.reportingOwnerRelationship,
@@ -65,15 +47,37 @@ export class DrizzleInsiderTransactionRepository implements InsiderTransactionRe
             footnoteIds: transaction.footnoteIds,
             footnoteTexts: transaction.footnoteTexts,
             metadata: transaction.metadata,
-            updatedAt: new Date(),
-          },
-        })
-        .returning();
+          })
+          .onConflictDoUpdate({
+            target: [insiderTransactions.sourceFilingId, insiderTransactions.transactionId],
+            set: {
+              reportingOwnerCik: transaction.reportingOwnerCik,
+              reportingOwnerName: transaction.reportingOwnerName,
+              reportingOwnerRelationship: transaction.reportingOwnerRelationship,
+              securityTitle: transaction.securityTitle,
+              transactionDate: transaction.transactionDate,
+              transactionCode: transaction.transactionCode,
+              acquiredDisposedCode: transaction.acquiredDisposedCode,
+              shares: transaction.shares,
+              pricePerShare: transaction.pricePerShare,
+              postTransactionShares: transaction.postTransactionShares,
+              directOrIndirectOwnership: transaction.directOrIndirectOwnership,
+              plannedStatus: transaction.plannedStatus,
+              category: transaction.category,
+              excludedReason: transaction.excludedReason,
+              footnoteIds: transaction.footnoteIds,
+              footnoteTexts: transaction.footnoteTexts,
+              metadata: transaction.metadata,
+              updatedAt: new Date(),
+            },
+          })
+          .returning();
 
-      transactions.push(toCoreInsiderTransaction(row));
-    }
+        transactions.push(toCoreInsiderTransaction(row));
+      }
 
-    return { filing, transactions };
+      return { filing, transactions };
+    });
   }
 
   async findSourceFiling(source: string, accessionNumber: string): Promise<SourceFiling | null> {
@@ -112,8 +116,11 @@ export class DrizzleInsiderTransactionRepository implements InsiderTransactionRe
     return rows.map((row) => toCoreInsiderTransaction(row.insider_transactions));
   }
 
-  private async upsertSourceFiling(input: UpsertSourceFilingWithTransactionsInput) {
-    const [filing] = await this.db
+  private async upsertSourceFiling(
+    db: InsiderTransactionRepositoryDb,
+    input: UpsertSourceFilingWithTransactionsInput,
+  ) {
+    const [filing] = await db
       .insert(sourceFilings)
       .values({
         source: input.filing.source,
@@ -153,17 +160,18 @@ export class DrizzleInsiderTransactionRepository implements InsiderTransactionRe
   }
 
   private async deleteTransactionsMissingFromInput(
+    db: InsiderTransactionRepositoryDb,
     sourceFilingId: string,
     transactions: UpsertSourceFilingWithTransactionsInput["transactions"],
   ) {
     if (transactions.length === 0) {
-      await this.db
+      await db
         .delete(insiderTransactions)
         .where(eq(insiderTransactions.sourceFilingId, sourceFilingId));
       return;
     }
 
-    await this.db
+    await db
       .delete(insiderTransactions)
       .where(
         and(
