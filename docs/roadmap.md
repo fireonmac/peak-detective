@@ -7,12 +7,12 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 3 완료 |
-| 현재 목표 | check-docs 리팩토링 착수 대기 |
+| 현재 목표 | Phase 4 착수 대기 |
 | 활성 계획 | 없음 |
-| 대기 계획 | [check-docs 리팩토링](plans/pending/check-docs-refactor.md) |
-| 마지막 완료 작업 | [Phase 3 수집 안정성 보강](plans/completed/2026-06-25-phase-3-ingestion-hardening.md) |
+| 대기 계획 | [Phase 4 디자인 기반](plans/pending/phase-4-design-foundation.md) |
+| 마지막 완료 작업 | [check-docs 리팩토링](plans/completed/check-docs-refactor.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | check-docs 리팩토링 착수 방식 선택 |
+| 다음 작업 | Phase 4 착수 방식 선택 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,7 +20,7 @@
 
 ### Now
 
-- check-docs 리팩토링 착수 대기
+- Phase 4 착수 대기
 
 ### Next
 

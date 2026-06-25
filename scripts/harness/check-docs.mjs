@@ -245,11 +245,7 @@ function parseRoleMap(docsIndex) {
 function requireSnippets(file, snippets, missingLabel) {
   const body = text(file);
 
-  for (const snippet of snippets) {
-    if (!body.includes(snippet)) {
-      fail(`${file}: missing ${missingLabel}: ${snippet}`);
-    }
-  }
+  reportMissingTerms(file, missingTerms(body, snippets), missingLabel);
 }
 
 function requireOrderedTerms(file, terms, label) {
@@ -302,15 +298,21 @@ function requireTermsInSection(file, heading, terms, label) {
     return;
   }
 
+  reportMissingTerms(file, missingTerms(section, terms), `${label} term in ${heading}`);
+}
+
+export function missingTerms(body, terms) {
+  return terms.filter((term) => !body.includes(term));
+}
+
+function reportMissingTerms(file, terms, label) {
   for (const term of terms) {
-    if (!section.includes(term)) {
-      fail(`${file}: missing ${label} term in ${heading}: ${term}`);
-    }
+    fail(`${file}: missing ${label}: ${term}`);
   }
 }
 
-function acceptanceCheckboxes(body) {
-  const section = body.match(/## Acceptance\n(?<content>[\s\S]*?)(?:\n## |\n$)/);
+export function acceptanceCheckboxes(body) {
+  const section = body.match(/## Acceptance\n(?<content>[\s\S]*?)(?:\n## |$)/);
   if (!section?.groups?.content) return [];
 
   return [...section.groups.content.matchAll(/^- \[(?<mark>[ xX])\] /gm)].map(
@@ -354,6 +356,30 @@ export function roadmapPlanState(roadmap) {
     hasNoActivePlan: /\| 활성 계획 \| 없음 \|/.test(roadmap),
     pendingPlan: pendingPlanMatch?.[1] ?? null,
   };
+}
+
+export function planLifecycleErrors(file, kind, body) {
+  const errors = [];
+  const expectedStatus = `status: ${kind}`;
+
+  if (!new RegExp(`^status:\\s*${kind}$`, "m").test(body)) {
+    errors.push(`${file}: ${kind} plan must declare ${expectedStatus}`);
+  }
+
+  if (kind === "completed" && !/^completed:\s*\d{4}-\d{2}-\d{2}$/m.test(body)) {
+    errors.push(`${file}: completed plan must declare completed: YYYY-MM-DD`);
+  }
+
+  const acceptance = acceptanceCheckboxes(body);
+  if (kind === "active" && acceptance.length > 0 && acceptance.every(Boolean)) {
+    errors.push(`${file}: active plan has all acceptance items checked; move it to completed/ or reopen scope`);
+  }
+
+  return errors;
+}
+
+function reportIssues(issues) {
+  for (const issue of issues) fail(issue);
 }
 
 function decodeFragment(fragment) {
@@ -542,32 +568,15 @@ const rules = [
     name: "Plan files match their lifecycle directories",
     run() {
       for (const file of readPlanFiles("active")) {
-        const body = text(file);
-        if (!/^status:\s*active$/m.test(body)) {
-          fail(`${file}: active plan must declare status: active`);
-        }
-
-        const acceptance = acceptanceCheckboxes(body);
-        if (acceptance.length > 0 && acceptance.every(Boolean)) {
-          fail(`${file}: active plan has all acceptance items checked; move it to completed/ or reopen scope`);
-        }
+        reportIssues(planLifecycleErrors(file, "active", text(file)));
       }
 
       for (const file of readPlanFiles("pending")) {
-        const body = text(file);
-        if (!/^status:\s*pending$/m.test(body)) {
-          fail(`${file}: pending plan must declare status: pending`);
-        }
+        reportIssues(planLifecycleErrors(file, "pending", text(file)));
       }
 
       for (const file of readPlanFiles("completed")) {
-        const body = text(file);
-        if (!/^status:\s*completed$/m.test(body)) {
-          fail(`${file}: completed plan must declare status: completed`);
-        }
-        if (!/^completed:\s*\d{4}-\d{2}-\d{2}$/m.test(body)) {
-          fail(`${file}: completed plan must declare completed: YYYY-MM-DD`);
-        }
+        reportIssues(planLifecycleErrors(file, "completed", text(file)));
       }
     },
   },
