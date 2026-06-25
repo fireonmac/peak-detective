@@ -55,6 +55,12 @@ node scripts/harness/check-docs.mjs
 - 검증: `pnpm --filter @peak-detective/jobs typecheck` 통과, `pnpm --filter @peak-detective/db typecheck` 통과, `pnpm --filter @peak-detective/jobs test` 통과, `pnpm --filter @peak-detective/db test` 통과, `node scripts/harness/check-docs.mjs` 통과, `pnpm test:harness` 통과
 - Pre-commit review: 새 provider, schema, queue, UI 변경 없이 기존 Repository/Job 경계 안에서 실패 감사성과 저장 원자성만 보강함. 커밋은 pre-commit safety check와 사용자 승인 후 진행한다.
 
+### 2026-06-25 — PR 준비
+
+- 상태: 전체 검증 완료, Draft PR 생성 준비
+- 검증: `pnpm harness:verify`는 샌드박스에서 PostgreSQL localhost 접속 `EPERM`으로 1회 실패했고, 동일 명령을 권한 승격 후 재실행해 통과했다.
+- PR 정리: 열린 PR #9 `문서 heading slug 테스트 추가`는 현재 브랜치에 patch-equivalent로 포함되어 중복 PR로 판단한다.
+
 ## 결과
 
-진행 중.
+Draft PR 생성 준비 완료.
