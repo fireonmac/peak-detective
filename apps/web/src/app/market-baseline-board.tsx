@@ -1,4 +1,5 @@
 import type { MarketBaselineBoardItem } from "@peak-detective/market-baselines";
+import { Card, CardContent } from "@/components/ui/card";
 
 export function MarketBaselineBoardSection({
   baselines,
@@ -25,28 +26,30 @@ export function MarketBaselineBoardSection({
 
 function MarketBaselineCard({ baseline }: { baseline: MarketBaselineBoardItem }) {
   return (
-    <article className="min-h-36 rounded-lg border border-border bg-card p-4 text-card-foreground shadow-sm">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-medium text-muted-foreground">{baseline.displayName}</h3>
-          <p className="mt-2 text-2xl font-semibold tabular-nums">
-            {baseline.value === null ? "--" : formatValue(baseline.value)}
-          </p>
+    <Card className="min-h-36 rounded-lg border border-border py-0 ring-0" role="article">
+      <CardContent className="p-4">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-medium text-muted-foreground">{baseline.displayName}</h3>
+            <p className="mt-2 text-2xl font-semibold tabular-nums">
+              {baseline.value === null ? "--" : formatValue(baseline.value)}
+            </p>
+          </div>
+          <StatusBadge status={baseline.freshnessStatus} />
         </div>
-        <StatusBadge status={baseline.freshnessStatus} />
-      </div>
 
-      <div className="mt-4 flex flex-col gap-1 text-sm">
-        <p className={changeClassName(baseline.changePercent)}>
-          {formatChangePercent(baseline.changePercent)}
-        </p>
-        <MarketBaselineSparkline baseline={baseline} />
-        <p className="text-muted-foreground">{observedAtLabel(baseline)}</p>
-        {baseline.message === null ? null : (
-          <p className="text-muted-foreground">{baseline.message}</p>
-        )}
-      </div>
-    </article>
+        <div className="mt-4 flex flex-col gap-1 text-sm">
+          <p className={changeClassName(baseline.changePercent)}>
+            {formatChangePercent(baseline.changePercent)}
+          </p>
+          <MarketBaselineSparkline baseline={baseline} />
+          <p className="text-muted-foreground">{observedAtLabel(baseline)}</p>
+          {baseline.message === null ? null : (
+            <p className="text-muted-foreground">{baseline.message}</p>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 

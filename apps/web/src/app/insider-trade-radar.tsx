@@ -1,4 +1,5 @@
 import type { InsiderTradeRadarCard } from "@peak-detective/insider-trades";
+import { Card, CardContent } from "@/components/ui/card";
 
 export function InsiderTradeRadarSection({
   radar,
@@ -14,56 +15,58 @@ export function InsiderTradeRadarSection({
         <p className="text-sm text-muted-foreground">{latestTransactionLabel(radar)}</p>
       </div>
 
-      <article className="rounded-lg border border-border bg-card p-4 text-card-foreground shadow-sm">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-xl font-semibold">{radar.title}</h3>
-              <StatusBadge status={radar.status} label={radar.statusLabel} />
+      <Card className="rounded-lg border border-border py-0 ring-0" role="article">
+        <CardContent className="p-4">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-xl font-semibold">{radar.title}</h3>
+                <StatusBadge status={radar.status} label={radar.statusLabel} />
+              </div>
+              <p className="mt-2 text-sm font-medium text-foreground">{radar.summary}</p>
+              <p className="mt-3 text-sm text-muted-foreground">{radar.counterEvidence}</p>
+              <p className="mt-3 text-xs text-muted-foreground">{radar.sourceLabel}</p>
             </div>
-            <p className="mt-2 text-sm font-medium text-foreground">{radar.summary}</p>
-            <p className="mt-3 text-sm text-muted-foreground">{radar.counterEvidence}</p>
-            <p className="mt-3 text-xs text-muted-foreground">{radar.sourceLabel}</p>
+
+            <dl className="grid min-w-72 grid-cols-3 gap-2 text-sm">
+              <Metric label="적격 매도" value={`${radar.eligibleSaleCount}건`} />
+              <Metric label="예정 거래" value={`${radar.plannedSaleCount}건`} />
+              <Metric label="내부자 매수" value={`${radar.purchaseEvidenceCount}건`} />
+            </dl>
           </div>
 
-          <dl className="grid min-w-72 grid-cols-3 gap-2 text-sm">
-            <Metric label="적격 매도" value={`${radar.eligibleSaleCount}건`} />
-            <Metric label="예정 거래" value={`${radar.plannedSaleCount}건`} />
-            <Metric label="내부자 매수" value={`${radar.purchaseEvidenceCount}건`} />
-          </dl>
-        </div>
-
-        {radar.transactions.length === 0 ? (
-          <p className="mt-4 rounded border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
-            최근 {radar.windowDays}일 표시할 적격 매도 거래가 없습니다.
-          </p>
-        ) : (
-          <ul className="mt-4 divide-y divide-border border-t border-border">
-            {radar.transactions.map((transaction) => (
-              <li
-                className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_auto_auto]"
-                key={transaction.id}
-              >
-                <div>
-                  <p className="font-medium text-foreground">
-                    {transaction.ownerName ?? "보고자 미상"}
+          {radar.transactions.length === 0 ? (
+            <p className="mt-4 rounded border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
+              최근 {radar.windowDays}일 표시할 적격 매도 거래가 없습니다.
+            </p>
+          ) : (
+            <ul className="mt-4 divide-y divide-border border-t border-border">
+              {radar.transactions.map((transaction) => (
+                <li
+                  className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_auto_auto]"
+                  key={transaction.id}
+                >
+                  <div>
+                    <p className="font-medium text-foreground">
+                      {transaction.ownerName ?? "보고자 미상"}
+                    </p>
+                    <p className="text-muted-foreground">
+                      {formatKstDate(transaction.transactionDate)} · 코드 {transaction.transactionCode}
+                      {transaction.plannedStatus === "yes" ? " · 10b5-1" : ""}
+                    </p>
+                  </div>
+                  <p className="tabular-nums text-foreground">
+                    {formatShares(transaction.shares)}주
                   </p>
-                  <p className="text-muted-foreground">
-                    {formatKstDate(transaction.transactionDate)} · 코드 {transaction.transactionCode}
-                    {transaction.plannedStatus === "yes" ? " · 10b5-1" : ""}
+                  <p className="font-medium tabular-nums text-foreground">
+                    {formatUsd(transaction.amount)}
                   </p>
-                </div>
-                <p className="tabular-nums text-foreground">
-                  {formatShares(transaction.shares)}주
-                </p>
-                <p className="font-medium tabular-nums text-foreground">
-                  {formatUsd(transaction.amount)}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </article>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </section>
   );
 }

@@ -66,6 +66,7 @@ test("market baseline board keeps the expected responsive grid contract", () => 
   );
 
   expect(html).toContain('aria-labelledby="market-baselines-title"');
+  expect(html).toContain('data-slot="card"');
   expect(html).toContain("grid-cols-2");
   expect(html).toContain("lg:grid-cols-6");
   expect(html).toContain("min-h-36");
