@@ -1,4 +1,5 @@
 import type { MarketBaselineBoardItem } from "@peak-detective/market-baselines";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
 export function MarketBaselineBoardSection({
@@ -35,7 +36,9 @@ function MarketBaselineCard({ baseline }: { baseline: MarketBaselineBoardItem })
               {baseline.value === null ? "--" : formatValue(baseline.value)}
             </p>
           </div>
-          <StatusBadge status={baseline.freshnessStatus} />
+          <Badge variant={badgeVariantFor(baseline.freshnessStatus)}>
+            {statusLabel(baseline.freshnessStatus)}
+          </Badge>
         </div>
 
         <div className="mt-4 flex flex-col gap-1 text-sm">
@@ -83,19 +86,18 @@ function MarketBaselineSparkline({
   );
 }
 
-function StatusBadge({ status }: { status: MarketBaselineBoardItem["freshnessStatus"] }) {
-  const tone =
-    status === "fresh"
-      ? "border-success/35 bg-success/10 text-foreground"
-      : status === "missing" || status === "failed"
-        ? "border-destructive/30 bg-destructive/10 text-destructive"
-        : "border-border bg-muted text-muted-foreground";
-
-  return (
-    <span className={`rounded border px-2 py-1 text-xs font-medium ${tone}`}>
-      {statusLabel(status)}
-    </span>
-  );
+function badgeVariantFor(
+  status: MarketBaselineBoardItem["freshnessStatus"],
+): "destructive" | "outline" {
+  switch (status) {
+    case "failed":
+    case "missing":
+      return "destructive";
+    case "delayed":
+    case "fresh":
+    case "stale":
+      return "outline";
+  }
 }
 
 function formatValue(value: string): string {

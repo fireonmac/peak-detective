@@ -1,4 +1,5 @@
 import type { InsiderTradeRadarCard } from "@peak-detective/insider-trades";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
 export function InsiderTradeRadarSection({
@@ -21,7 +22,7 @@ export function InsiderTradeRadarSection({
             <div className="max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-xl font-semibold">{radar.title}</h3>
-                <StatusBadge status={radar.status} label={radar.statusLabel} />
+                <Badge variant={badgeVariantFor(radar.status)}>{radar.statusLabel}</Badge>
               </div>
               <p className="mt-2 text-sm font-medium text-foreground">{radar.summary}</p>
               <p className="mt-3 text-sm text-muted-foreground">{radar.counterEvidence}</p>
@@ -71,21 +72,16 @@ export function InsiderTradeRadarSection({
   );
 }
 
-function StatusBadge({
-  status,
-  label,
-}: {
-  status: InsiderTradeRadarCard["status"];
-  label: string;
-}) {
-  const tone =
-    status === "active" || status === "watch"
-      ? "border-destructive/30 bg-destructive/10 text-destructive"
-      : status === "failed"
-        ? "border-destructive/30 bg-destructive/10 text-destructive"
-        : "border-border bg-muted text-muted-foreground";
-
-  return <span className={`rounded border px-2 py-1 text-xs font-medium ${tone}`}>{label}</span>;
+function badgeVariantFor(status: InsiderTradeRadarCard["status"]): "destructive" | "outline" {
+  switch (status) {
+    case "active":
+    case "failed":
+    case "watch":
+      return "destructive";
+    case "missing":
+    case "quiet":
+      return "outline";
+  }
 }
 
 function Metric({ label, value }: { label: string; value: string }) {

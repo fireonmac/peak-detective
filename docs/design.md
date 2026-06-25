@@ -36,6 +36,7 @@ shadcn/ui는 기본 선택지가 아니라, 접근성·일관성 이득이 명�
 승인된 도입 범위:
 
 - Button
+- Badge
 - Card
 - Switch
 - Avatar

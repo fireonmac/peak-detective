@@ -8,6 +8,7 @@ test("insider trade radar renders observed facts and counter evidence", () => {
 
   expect(html).toContain('aria-labelledby="insider-trade-radar-title"');
   expect(html).toContain('data-slot="card"');
+  expect(html).toContain('data-slot="badge"');
   expect(html).toContain("내부자는 탈출 중인가?");
   expect(html).toContain("혼재");
   expect(html).toContain("NVDA · 최근 30일 적격 매도 1건");

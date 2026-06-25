@@ -38,7 +38,7 @@ shadcn/ui는 기본 도입 대상이 아니라, 접근성·일관성 이득이 �
 - [x] Page shell과 첫 화면 정보 우선순위를 정리함
 - [x] UI 작업이 `@design`과 근접 README를 함께 참조하도록 문서 Gate를 정리함
 - [x] shadcn 도입은 사용자 승인과 실제 필요가 있을 때만 진행하도록 기준을 정함
-- [x] `Button`, `Card`, `Switch`, `Avatar`, `Skeleton`은 승인된 도입 범위로, `Drawer`, `Sonner`, `Dialog`, `Alert`, `Alert Dialog`, `Dropdown Menu`, `Date Picker`, `Chart`는 보류 후보로 분리함
+- [x] `Button`, `Badge`, `Card`, `Switch`, `Avatar`, `Skeleton`은 승인된 도입 범위로, `Drawer`, `Sonner`, `Dialog`, `Alert`, `Alert Dialog`, `Dropdown Menu`, `Date Picker`, `Chart`는 보류 후보로 분리함
 - [ ] Indicator Card, Freshness Badge, Empty/Error/Skeleton 상태 표현을 정리함
 - [ ] 모바일·데스크톱 overflow와 접근성 검증 기준을 고정함
 
@@ -141,6 +141,12 @@ node scripts/harness/check-docs.mjs
 - 상태: 진행 중
 - 결정: 카드 surface는 shadcn `Card` primitive를 기준으로 사용하되, 도메인 의미는 `Indicator Card`, `Freshness Badge` 같은 앱 컴포넌트가 소유한다.
 - 반영: 주요 시장 기준선과 내부자 매도 레이더의 카드 표면을 `Card`와 `CardContent`로 교체하고, 기존 8px radius와 token 기반 border는 override로 유지한다.
+
+### 2026-06-26 — shadcn Badge 상태 label 적용
+
+- 상태: 진행 중
+- 결정: 상태 label은 shadcn `Badge` primitive를 기준으로 사용하되, 상태 의미와 문구는 도메인 컴포넌트가 소유한다.
+- 반영: 주요 시장 기준선 freshness label과 내부자 매도 레이더 status label을 `Badge`로 교체하고, 도메인 status는 `switch`로 shadcn `Badge` variant에 매핑한다.
 
 ## 결과
 
