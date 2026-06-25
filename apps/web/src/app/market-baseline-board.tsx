@@ -40,12 +40,43 @@ function MarketBaselineCard({ baseline }: { baseline: MarketBaselineBoardItem })
         <p className={changeClassName(baseline.changePercent)}>
           {formatChangePercent(baseline.changePercent)}
         </p>
+        <MarketBaselineSparkline baseline={baseline} />
         <p className="text-zinc-500">{observedAtLabel(baseline)}</p>
         {baseline.message === null ? null : (
           <p className="text-zinc-500">{baseline.message}</p>
         )}
       </div>
     </article>
+  );
+}
+
+function MarketBaselineSparkline({
+  baseline,
+}: {
+  baseline: MarketBaselineBoardItem;
+}) {
+  if (baseline.sparkline.length < 2) {
+    return <p className="text-xs text-zinc-400">30일 흐름 없음</p>;
+  }
+
+  return (
+    <svg
+      aria-label={`${baseline.displayName} 30일 흐름`}
+      className={`h-10 w-full ${sparklineClassName(baseline.changePercent)}`}
+      preserveAspectRatio="none"
+      role="img"
+      viewBox="0 0 100 32"
+    >
+      <polyline
+        fill="none"
+        points={sparklinePoints(baseline.sparkline)}
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
   );
 }
 
@@ -92,6 +123,37 @@ function changeClassName(changePercent: string | null): string {
   }
 
   return parsed > 0 ? "text-rose-600" : "text-blue-600";
+}
+
+function sparklineClassName(changePercent: string | null): string {
+  const parsed = changePercent === null ? null : Number(changePercent);
+  if (parsed === null || !Number.isFinite(parsed) || parsed === 0) {
+    return "text-zinc-300";
+  }
+
+  return parsed > 0 ? "text-rose-300" : "text-blue-300";
+}
+
+function sparklinePoints(
+  points: MarketBaselineBoardItem["sparkline"],
+): string {
+  const values = points.map((point) => point.value);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min;
+
+  return points
+    .map((point, index) => {
+      const x = (index / (points.length - 1)) * 100;
+      const y = range === 0 ? 16 : 30 - ((point.value - min) / range) * 28;
+      return `${roundCoordinate(x)},${roundCoordinate(y)}`;
+    })
+    .join(" ");
+}
+
+function roundCoordinate(value: number): string {
+  const fixed = value.toFixed(2);
+  return fixed.endsWith(".00") ? fixed.slice(0, -3) : fixed.replace(/0$/, "");
 }
 
 function observedAtLabel(baseline: MarketBaselineBoardItem): string {

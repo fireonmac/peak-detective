@@ -13,11 +13,24 @@ import {
 
 test("market baseline board service maps latest observations into UI read models", async () => {
   const observedAt = new Date("2026-06-24T21:10:00.000Z");
+  const definitionId = marketBaselineValueDefinitionKey("bitcoin-usd");
   const repository = new InMemoryObservationRepository([
+    {
+      id: "obs-btc-old",
+      instrumentId: "bitcoin-usd",
+      definitionId,
+      observedAt: new Date("2026-06-21T21:10:00.000Z"),
+      storedAt: new Date("2026-06-21T21:11:00.000Z"),
+      source: "twelve-data",
+      rawValue: "62000.00000",
+      normalizedScore: null,
+      status: "fresh",
+      sourceMetadata: {},
+    },
     {
       id: "obs-btc",
       instrumentId: "bitcoin-usd",
-      definitionId: marketBaselineValueDefinitionKey("bitcoin-usd"),
+      definitionId,
       observedAt,
       storedAt: new Date("2026-06-24T21:11:00.000Z"),
       source: "twelve-data",
@@ -32,9 +45,23 @@ test("market baseline board service maps latest observations into UI read models
         marketStatus: "open",
       },
     },
+    {
+      id: "obs-btc-outside-history",
+      instrumentId: "bitcoin-usd",
+      definitionId,
+      observedAt: new Date("2026-05-01T21:10:00.000Z"),
+      storedAt: new Date("2026-05-01T21:11:00.000Z"),
+      source: "twelve-data",
+      rawValue: "60000.00000",
+      normalizedScore: null,
+      status: "fresh",
+      sourceMetadata: {},
+    },
   ]);
 
-  const service = createMarketBaselineBoardService(repository);
+  const service = createMarketBaselineBoardService(repository, undefined, {
+    now: () => new Date("2026-06-25T00:00:00.000Z"),
+  });
   const board = await service.getMarketBaselineBoard();
 
   expect(board).toHaveLength(6);
@@ -46,11 +73,22 @@ test("market baseline board service maps latest observations into UI read models
     freshnessStatus: "fresh",
     marketStatus: "open",
     message: null,
+    sparkline: [
+      {
+        observedAt: new Date("2026-06-21T21:10:00.000Z"),
+        value: 62000,
+      },
+      {
+        observedAt,
+        value: 64210.12,
+      },
+    ],
   });
   expect(board.find((item) => item.id === "kospi-composite")).toMatchObject({
     value: null,
     freshnessStatus: "missing",
     message: "아직 수집된 기준선 값이 없습니다.",
+    sparkline: [],
   });
 });
 
@@ -63,6 +101,7 @@ test("market baseline board service can produce a DB-unavailable fallback", () =
     freshnessStatus: "failed",
     marketStatus: "unknown",
     message: "DB 연결 실패",
+    sparkline: [],
   });
 });
 
@@ -91,13 +130,15 @@ class InMemoryObservationRepository implements IndicatorObservationRepository {
     instrumentSymbol: string,
     definitionKey: string,
   ): Promise<IndicatorObservation | null> {
-    return (
-      this.observations.find(
+    const observations = this.observations
+      .filter(
         (observation) =>
           observation.instrumentId === instrumentSymbol &&
           observation.definitionId === definitionKey,
-      ) ?? null
-    );
+      )
+      .sort((a, b) => b.observedAt.getTime() - a.observedAt.getTime());
+
+    return observations[0] ?? null;
   }
 
   async findIndicatorObservationsInRange(

@@ -23,28 +23,49 @@ export interface MarketBaselineBoardItem {
   freshnessStatus: MarketBaselineFreshnessStatus;
   marketStatus: "open" | "closed" | "unknown";
   message: string | null;
+  sparkline: MarketBaselineSparklinePoint[];
+}
+
+export interface MarketBaselineSparklinePoint {
+  observedAt: Date;
+  value: number;
 }
 
 export interface MarketBaselineBoardService {
   getMarketBaselineBoard(): Promise<MarketBaselineBoardItem[]>;
 }
 
+export interface MarketBaselineBoardServiceOptions {
+  historyDays?: number;
+  now?: () => Date;
+}
+
 export function createMarketBaselineBoardService(
   repository: IndicatorObservationRepository,
   baselines: readonly MarketBaselineDefinition[] = marketBaselineDefinitions,
+  options: MarketBaselineBoardServiceOptions = {},
 ): MarketBaselineBoardService {
   return {
     async getMarketBaselineBoard() {
+      const historyDays = options.historyDays ?? 30;
+      const to = options.now?.() ?? new Date();
+      const from = subtractDays(to, historyDays);
+
       return Promise.all(
-        baselines.map(async (baseline) =>
-          toBoardItem(
-            baseline,
-            await repository.findLatestIndicatorObservation(
-              baseline.id,
-              marketBaselineValueDefinitionKey(baseline.id),
-            ),
-          ),
-        ),
+        baselines.map(async (baseline) => {
+          const definitionKey = marketBaselineValueDefinitionKey(baseline.id);
+          const [latestObservation, history] = await Promise.all([
+            repository.findLatestIndicatorObservation(baseline.id, definitionKey),
+            repository.findIndicatorObservationsInRange({
+              instrumentSymbol: baseline.id,
+              definitionKey,
+              from,
+              to,
+            }),
+          ]);
+
+          return toBoardItem(baseline, latestObservation, history);
+        }),
       );
     },
   };
@@ -67,12 +88,14 @@ export function createMissingMarketBaselineBoard(
     freshnessStatus: "failed",
     marketStatus: "unknown",
     message,
+    sparkline: [],
   }));
 }
 
 function toBoardItem(
   baseline: MarketBaselineDefinition,
   observation: IndicatorObservation | null,
+  history: IndicatorObservation[],
 ): MarketBaselineBoardItem {
   if (observation === null) {
     return {
@@ -88,6 +111,7 @@ function toBoardItem(
       freshnessStatus: "missing",
       marketStatus: "unknown",
       message: "아직 수집된 기준선 값이 없습니다.",
+      sparkline: toSparkline(history),
     };
   }
 
@@ -104,7 +128,22 @@ function toBoardItem(
     freshnessStatus: observation.status,
     marketStatus: readMarketStatus(observation.sourceMetadata.marketStatus),
     message: messageFor(observation.status),
+    sparkline: toSparkline(history),
   };
+}
+
+function toSparkline(history: IndicatorObservation[]): MarketBaselineSparklinePoint[] {
+  return history
+    .map((observation) => ({
+      observedAt: observation.observedAt,
+      value: Number(observation.rawValue),
+    }))
+    .filter((point) => Number.isFinite(point.value))
+    .sort((a, b) => a.observedAt.getTime() - b.observedAt.getTime());
+}
+
+function subtractDays(value: Date, days: number): Date {
+  return new Date(value.getTime() - days * 24 * 60 * 60 * 1000);
 }
 
 function readNullableString(value: unknown): string | null {

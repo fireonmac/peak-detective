@@ -42,7 +42,8 @@ PWA, push, 다중 지표 점수, 장기 캐시·queue·Hono 도입은 변경하�
 - [x] Application Service가 Repository interface만 통해 조회함
 - [x] RSC 카드가 DB 조회 모델을 표시하고 외부 provider를 직접 호출하지 않음
 - [x] 실패·지연·빈 상태와 모바일·데스크톱 표시를 검증함
-- [ ] 30일 sparkline/history 조회 계약과 카드 표현 범위를 확정함
+- [x] 30일 sparkline/history 조회 계약과 카드 표현 범위를 확정함
+- [ ] 첫 과열 단서 카드 후보와 데이터 수집 경계를 확정함
 
 ## 검증
 
@@ -105,6 +106,14 @@ pnpm harness:verify
 - 자동 검증: `pnpm --filter web test` 통과, `pnpm --filter web typecheck` 통과, `pnpm --filter web lint` 통과
 - 수동 검증: in-app browser에서 `http://localhost:3000/`을 390x844 viewport로 확인해 첫 줄 2개, 1280x800 viewport로 확인해 첫 줄 6개와 가로 overflow 없음, browser console error 없음
 - 다음: 30일 sparkline/history 조회 계약과 카드 표현 범위를 확정한다.
+
+### 2026-06-25 — 기준선 30일 sparkline/history
+
+- 상태: 조회 계약과 카드 표현 범위 확정
+- 범위: `MarketBaselineBoardItem`에 30일 sparkline point를 추가하고 `IndicatorObservationRepository.findIndicatorObservationsInRange`로 조회, 카드에는 history가 2개 이상이면 SVG sparkline을 표시하고 부족하면 `30일 흐름 없음`으로 표시
+- 검증: `pnpm --filter @peak-detective/market-baselines typecheck` 통과, `pnpm --filter @peak-detective/market-baselines test` 통과, `pnpm --filter web typecheck` 통과, `pnpm --filter web test` 통과, `pnpm --filter web lint` 통과
+- 수동 확인: in-app browser에서 현재 dev DB 기준 카드 6개와 `30일 흐름 없음` fallback, 가로 overflow 없음, browser console error 없음 확인
+- 다음: 첫 과열 단서 카드 후보와 데이터 수집 경계를 확정한다.
 
 ## 결과
 

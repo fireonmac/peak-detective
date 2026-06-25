@@ -7,11 +7,11 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 3 — 첫 데이터 세로 슬라이스 준비 |
-| 현재 목표 | 외부 데이터에서 DB, Application Service, RSC까지 이어지는 첫 조회 흐름 검증 |
+| 현재 목표 | 기준선 조회 흐름을 기반으로 첫 과열 단서 카드 범위 확정 |
 | 활성 계획 | [Phase 3 첫 데이터 세로 슬라이스](plans/active/phase-3-first-data-vertical-slice.md) |
 | 마지막 완료 작업 | [Phase 2 PostgreSQL과 Drizzle](plans/completed/2026-06-24-phase-2-postgresql-drizzle-repository.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | market baseline 30일 sparkline/history 조회 계약과 카드 표현 범위 확정 |
+| 다음 작업 | 첫 과열 단서 카드 후보와 데이터 수집 경계 확정 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -19,7 +19,7 @@
 
 ### Now
 
-- Phase 3 진행: market baseline DB 조회 모델의 history와 sparkline 범위 확정
+- Phase 3 진행: 첫 과열 단서 카드 후보와 데이터 수집 경계 확정
 
 ### Next
 

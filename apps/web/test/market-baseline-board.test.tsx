@@ -31,6 +31,7 @@ test("market baseline board renders delayed, stale, missing, and failed states",
           observedAt: null,
           freshnessStatus: "missing",
           message: "아직 수집된 기준선 값이 없습니다.",
+          sparkline: [],
         }),
         baseline({
           id: "usd-krw",
@@ -40,6 +41,7 @@ test("market baseline board renders delayed, stale, missing, and failed states",
           observedAt: null,
           freshnessStatus: "failed",
           message: "기준선 데이터를 불러오지 못했습니다.",
+          sparkline: [],
         }),
       ]}
     />,
@@ -54,6 +56,8 @@ test("market baseline board renders delayed, stale, missing, and failed states",
   expect(html).toContain("실패");
   expect(html).toContain("기준선 데이터를 불러오지 못했습니다.");
   expect(html).toContain("--");
+  expect(html).toContain("Bitcoin/USD 30일 흐름");
+  expect(html).toContain("30일 흐름 없음");
 });
 
 test("market baseline board keeps the expected responsive grid contract", () => {
@@ -83,6 +87,16 @@ function baseline(
     freshnessStatus: "fresh",
     marketStatus: "open",
     message: null,
+    sparkline: [
+      {
+        observedAt: new Date("2026-06-21T21:10:00.000Z"),
+        value: 17000,
+      },
+      {
+        observedAt: new Date("2026-06-24T21:10:00.000Z"),
+        value: 17451.22,
+      },
+    ],
     ...overrides,
   };
 }
