@@ -53,7 +53,7 @@ node scripts/harness/check-docs.mjs
 - 상태: 검증 완료, 커밋 승인 대기
 - 범위: 내부자 거래 Job이 provider 목록 조회 실패도 failed `job_runs`로 기록하도록 변경, 내부자 거래 filing과 transactions upsert를 DB transaction으로 묶음, 관련 unit/integration test 추가
 - 검증: `pnpm --filter @peak-detective/jobs typecheck` 통과, `pnpm --filter @peak-detective/db typecheck` 통과, `pnpm --filter @peak-detective/jobs test` 통과, `pnpm --filter @peak-detective/db test` 통과, `node scripts/harness/check-docs.mjs` 통과, `pnpm test:harness` 통과
-- Self-review: 새 provider, schema, queue, UI 변경 없이 기존 Repository/Job 경계 안에서 실패 감사성과 저장 원자성만 보강함. 커밋은 pre-commit safety check와 사용자 승인 후 진행한다.
+- Pre-commit review: 새 provider, schema, queue, UI 변경 없이 기존 Repository/Job 경계 안에서 실패 감사성과 저장 원자성만 보강함. 커밋은 pre-commit safety check와 사용자 승인 후 진행한다.
 
 ## 결과
 
