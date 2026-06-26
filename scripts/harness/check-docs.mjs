@@ -375,6 +375,11 @@ export function planLifecycleErrors(file, kind, body) {
     errors.push(`${file}: active plan has all acceptance items checked; move it to completed/ or reopen scope`);
   }
 
+  const openProgressLogs = [...body.matchAll(/^- 상태: 진행 중$/gm)];
+  if (kind === "active" && openProgressLogs.length > 1) {
+    errors.push(`${file}: active plan must not keep more than one progress log entry as 진행 중`);
+  }
+
   return errors;
 }
 

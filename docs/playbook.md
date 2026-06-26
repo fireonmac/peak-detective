@@ -29,7 +29,7 @@
 | Plan | Medium·Large 또는 기술 스택·package·public contract·schema·하네스 변경이면 active plan을 만들거나 갱신한다. 시작 전 후보는 pending plan으로 두고, pending 승격은 격리와 통합 규칙을 따른다. 패키지 경계를 새로 정했다면 이유를 한 줄 남긴다. |
 | Execute | 허용 범위 안에서 수정하고, 코드와 역할 문서를 함께 동기화한다. |
 | Verify | 변경 종류에 맞는 deterministic gate를 실행한다. |
-| Record | 실행 계획, 역할 문서, 결정 기록, PR 본문에 실제 결과와 생략 이유를 남긴다. 코드가 포함된 작업 단위는 pre-commit-review를 기록하고, 커밋 gate는 `@conventions`를 따른다. |
+| Record | 실행 계획, 역할 문서, 결정 기록, PR 본문에 실제 결과와 생략 이유를 남긴다. 완료한 실행 계획 로그는 `완료`로 닫고, `진행 중`은 현재 열린 작업 하나에만 사용한다. 코드가 포함된 작업 단위는 pre-commit-review를 기록하고, 커밋 gate는 `@conventions`를 따른다. |
 | PR | PR 템플릿을 채우고 merge-ready에서 멈춘다. |
 
 ## 작업 크기 판단
@@ -50,6 +50,15 @@ Playbook은 반복 절차의 시작 조건과 완료 기준만 소유합니다. 
 | 여러 변경을 맥락별 커밋으로 나누기 | `contextual-commits` skill과 `@conventions`의 커밋 규칙 |
 | 반복된 하네스 누락의 원인 분석과 재발 방지 | `harness-feedback-loop` skill과 하네스 결정 기록 |
 | 코드 포함 작업 단위의 리뷰 기록 | `pre-commit-review` skill과 `@conventions`의 에이전트 규칙 |
+
+## UI 작업 문서 Gate
+
+UI 작업은 `@design`을 먼저 읽고, 변경 대상과 같은 경로 또는 가장 가까운 상위 경로의 `README.md`를 함께 읽은 뒤 시작합니다.
+
+- 근접 README가 있으면 해당 페이지·컴포넌트의 정보 구조, 상태 표현과 acceptance의 정본으로 봅니다.
+- 근접 README가 없고 화면의 지속적인 디자인 의도가 새로 생기면, 작업 범위에 README 생성 또는 갱신을 포함합니다.
+- 근접 README와 `@design`이 충돌하면 `@design`의 전역 원칙을 우선하고, 페이지 세부 의도는 README에서 정리합니다.
+- 단순 오타, import 정리, 테스트 수정처럼 사용자 경험을 바꾸지 않는 변경은 이 Gate를 생략할 수 있습니다.
 
 ## 격리와 통합
 

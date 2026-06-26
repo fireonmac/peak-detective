@@ -19,7 +19,7 @@ completed: 2026-06-23
 ## 관련 컨텍스트
 
 - [@product](../../product.md): 목표 사용자, 초기 시장, 데이터·규제 원칙
-- [@design](../../design.md): 지표 카드와 데이터 상태 모델
+- [@design](../../design.md): 지표 카드와 데이터 신뢰도 표현
 - [@architecture](../../architecture.md): 데이터 모델, 수집 Job과 시간 기준
 - [@decisions](../../decisions.md): PostgreSQL, Job 분리, 초기 API 결정
 
@@ -354,7 +354,7 @@ sourceLabel: SEC Form 4
 disclaimer: 공개된 행동 단서이며 매매 신호가 아닙니다.
 ```
 
-숫자는 DTO 구조 설명용이며 실제 현재 집계가 아니다. UI 예시는 [@design의 내부자 매도 레이더](../../design.md#내부자-매도-레이더)를 따른다.
+숫자는 DTO 구조 설명용이며 실제 현재 집계가 아니다. UI 예시는 [홈 README의 내부자 매도 레이더](../../../apps/web/src/app/README.md#내부자-매도-레이더)를 따른다.
 
 ### 상태와 제외 판정
 

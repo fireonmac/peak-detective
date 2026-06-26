@@ -48,16 +48,19 @@ test("market baseline board renders delayed, stale, missing, and failed states",
   );
 
   expect(html).toContain("지연");
-  expect(html).toContain("지연 제공된 값입니다.");
+  expect(html).toContain("수집 상태: 지연 제공된 값입니다.");
   expect(html).toContain("오래됨");
-  expect(html).toContain("마지막 정상 값이 오래되었습니다.");
+  expect(html).toContain("수집 상태: 마지막 정상 값이 오래되었습니다.");
   expect(html).toContain("없음");
-  expect(html).toContain("아직 수집된 기준선 값이 없습니다.");
+  expect(html).toContain("수집 상태: 아직 수집된 기준선 값이 없습니다.");
   expect(html).toContain("실패");
-  expect(html).toContain("기준선 데이터를 불러오지 못했습니다.");
+  expect(html).toContain("수집 실패: 기준선 데이터를 불러오지 못했습니다.");
   expect(html).toContain("--");
   expect(html).toContain("Bitcoin/USD 30일 흐름");
   expect(html).toContain("30일 흐름 없음");
+  expect(html).toContain('data-slot="badge"');
+  expect(html).toContain("wrap-break-word");
+  expect(html).toContain("min-w-0");
 });
 
 test("market baseline board keeps the expected responsive grid contract", () => {
@@ -66,6 +69,7 @@ test("market baseline board keeps the expected responsive grid contract", () => 
   );
 
   expect(html).toContain('aria-labelledby="market-baselines-title"');
+  expect(html).toContain('data-slot="card"');
   expect(html).toContain("grid-cols-2");
   expect(html).toContain("lg:grid-cols-6");
   expect(html).toContain("min-h-36");

@@ -1,4 +1,6 @@
 import type { MarketBaselineBoardItem } from "@peak-detective/market-baselines";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 
 export function MarketBaselineBoardSection({
   baselines,
@@ -11,7 +13,7 @@ export function MarketBaselineBoardSection({
         <h2 id="market-baselines-title" className="text-base font-semibold">
           주요 시장 기준선
         </h2>
-        <p className="text-sm text-zinc-500">{latestObservedLabel(baselines)}</p>
+        <p className="text-sm text-muted-foreground">{latestObservedLabel(baselines)}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
@@ -25,28 +27,42 @@ export function MarketBaselineBoardSection({
 
 function MarketBaselineCard({ baseline }: { baseline: MarketBaselineBoardItem }) {
   return (
-    <article className="min-h-36 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-medium text-zinc-700">{baseline.displayName}</h3>
-          <p className="mt-2 text-2xl font-semibold tabular-nums">
-            {baseline.value === null ? "--" : formatValue(baseline.value)}
-          </p>
+    <Card className="min-h-36 rounded-lg border border-border py-0 ring-0" role="article">
+      <CardContent className="p-4">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="wrap-break-word text-sm font-medium text-muted-foreground">
+              {baseline.displayName}
+            </h3>
+            <p className="mt-2 wrap-break-word text-2xl font-semibold tabular-nums">
+              {baseline.value === null ? "--" : formatValue(baseline.value)}
+            </p>
+          </div>
+          <Badge variant={badgeVariantFor(baseline.freshnessStatus)}>
+            {statusLabel(baseline.freshnessStatus)}
+          </Badge>
         </div>
-        <StatusBadge status={baseline.freshnessStatus} />
-      </div>
 
-      <div className="mt-4 flex flex-col gap-1 text-sm">
-        <p className={changeClassName(baseline.changePercent)}>
-          {formatChangePercent(baseline.changePercent)}
-        </p>
-        <MarketBaselineSparkline baseline={baseline} />
-        <p className="text-zinc-500">{observedAtLabel(baseline)}</p>
-        {baseline.message === null ? null : (
-          <p className="text-zinc-500">{baseline.message}</p>
-        )}
-      </div>
-    </article>
+        <div className="mt-4 flex flex-col gap-1 text-sm">
+          <p className={changeClassName(baseline.changePercent)}>
+            {formatChangePercent(baseline.changePercent)}
+          </p>
+          <MarketBaselineSparkline baseline={baseline} />
+          <p className="text-muted-foreground">{observedAtLabel(baseline)}</p>
+          {baseline.message === null ? null : <BaselineStatusMessage baseline={baseline} />}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function BaselineStatusMessage({ baseline }: { baseline: MarketBaselineBoardItem }) {
+  const label = baseline.freshnessStatus === "failed" ? "수집 실패" : "수집 상태";
+
+  return (
+    <p className="wrap-break-word rounded border border-border bg-muted px-2 py-1 text-muted-foreground">
+      {label}: {baseline.message}
+    </p>
   );
 }
 
@@ -56,7 +72,7 @@ function MarketBaselineSparkline({
   baseline: MarketBaselineBoardItem;
 }) {
   if (baseline.sparkline.length < 2) {
-    return <p className="text-xs text-zinc-400">30일 흐름 없음</p>;
+    return <p className="text-xs text-muted-foreground">30일 흐름 없음</p>;
   }
 
   return (
@@ -80,19 +96,18 @@ function MarketBaselineSparkline({
   );
 }
 
-function StatusBadge({ status }: { status: MarketBaselineBoardItem["freshnessStatus"] }) {
-  const tone =
-    status === "fresh"
-      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-      : status === "missing" || status === "failed"
-        ? "border-rose-200 bg-rose-50 text-rose-700"
-        : "border-amber-200 bg-amber-50 text-amber-700";
-
-  return (
-    <span className={`rounded border px-2 py-1 text-xs font-medium ${tone}`}>
-      {statusLabel(status)}
-    </span>
-  );
+function badgeVariantFor(
+  status: MarketBaselineBoardItem["freshnessStatus"],
+): "destructive" | "outline" {
+  switch (status) {
+    case "failed":
+    case "missing":
+      return "destructive";
+    case "delayed":
+    case "fresh":
+    case "stale":
+      return "outline";
+  }
 }
 
 function formatValue(value: string): string {
@@ -119,19 +134,19 @@ function formatChangePercent(changePercent: string | null): string {
 function changeClassName(changePercent: string | null): string {
   const parsed = changePercent === null ? null : Number(changePercent);
   if (parsed === null || !Number.isFinite(parsed) || parsed === 0) {
-    return "text-zinc-500";
+    return "text-muted-foreground";
   }
 
-  return parsed > 0 ? "text-rose-600" : "text-blue-600";
+  return "text-foreground";
 }
 
 function sparklineClassName(changePercent: string | null): string {
   const parsed = changePercent === null ? null : Number(changePercent);
   if (parsed === null || !Number.isFinite(parsed) || parsed === 0) {
-    return "text-zinc-300";
+    return "text-muted-foreground";
   }
 
-  return parsed > 0 ? "text-rose-300" : "text-blue-300";
+  return "text-muted-foreground";
 }
 
 function sparklinePoints(

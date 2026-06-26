@@ -7,7 +7,7 @@
 | 별칭 | 문서 | 답하는 질문 | 답하지 않는 질문 |
 |---|---|---|---|
 | `@product` | [product.md](product.md) | 누구의 어떤 문제를 왜 해결하는가? 무엇을 만들고 만들지 않는가? | 화면 구현법, 기술 스택 |
-| `@design` | [design.md](design.md) | 사용자가 무엇을 보고 어떻게 탐색하는가? 어떤 상태와 표현이 필요한가? | 데이터 저장법, 배포 구조 |
+| `@design` | [design.md](design.md) | 전역 경험 원칙, 상태 표현, 디자인 시스템, 접근성, 반응형 기준은 무엇인가? | 데이터 저장법, 배포 구조, 화면·페이지 후보 |
 | `@architecture` | [architecture.md](architecture.md) | 시스템을 어떤 경계와 데이터 흐름으로 구현하는가? | 제품 우선순위, 작업 완료 상태 |
 | `@decisions` | [decisions.md](decisions.md) | 제품·기술·방향성 선택을 왜 했고 언제 재검토하는가? | 현재 작업 순서, 상세 구현법 |
 | `@roadmap` | [roadmap.md](roadmap.md) | 현재 어디에 있고 다음에 무엇을 만드는가? | 개별 작업의 세부 완료 조건 |
@@ -19,7 +19,7 @@
 
 ```text
 @product 기준으로 MVP 범위를 검토해줘.
-@design의 데이터 상태 모델을 기준으로 홈 카드를 설계해줘.
+@design의 데이터 신뢰도 표현을 기준으로 홈 카드를 설계해줘.
 @architecture를 따르고 @playbook Phase 1 범위만 구현해줘.
 @harness 기준으로 이 작업의 실행기와 검증 Gate를 선택해줘.
 이 변경이 @decisions의 Hono 도입 조건을 충족하는지 판단해줘.
@@ -34,6 +34,7 @@
 | [하네스 결정 기록](harness-decisions.md) | 도구·모델·컨텍스트·검증 정책의 선택과 재검토 조건 |
 | [하네스 참고 자료](references/harness.md) | Codex, Hermes와 보류 도구의 공식 자료 |
 | [실행 계획](plans/README.md) | 활성 작업, 대기 작업, 완료된 작업과 backlog의 수명주기 |
+| [화면 후보](surfaces.md) | 구현 전 화면·페이지·탐색 후보와 route README로 이동할 임시 메모 |
 
 ## 현재 작업
 
@@ -43,10 +44,11 @@
 
 1. 한 사실은 가장 가까운 역할 문서 한 곳에서만 정의합니다.
 2. 다른 문서에서 필요하면 요약을 복사하지 않고 링크합니다.
-3. 작업 상태는 `@roadmap`, 세부 체크와 검증 결과는 `@playbook`에서만 바꿉니다.
-4. 제품·기술·방향성 선택을 바꾸면 `@decisions`, 에이전트 하네스를 바꾸면 [하네스 결정 기록](harness-decisions.md)에 근거를 남깁니다.
-5. 구현 후 실제 버전·명령·스키마·환경변수는 문서가 아니라 코드와 설정 파일을 정본으로 삼습니다.
-6. 역할 라우팅은 이 파일에서만 정의합니다. `.agents/skills/project-context/SKILL.md`는 이 표를 읽는 adapter이며 개별 경로를 복제하지 않습니다. 루트 README에도 개별 문서 목록을 추가하지 않습니다.
+3. UI 페이지·컴포넌트의 세부 정보 구조는 구현 경로의 가장 가까운 `README.md`에서 정의하고, `@design`은 전역 원칙만 정의합니다.
+4. 작업 상태는 `@roadmap`, 세부 체크와 검증 결과는 `@playbook`에서만 바꿉니다.
+5. 제품·기술·방향성 선택을 바꾸면 `@decisions`, 에이전트 하네스를 바꾸면 [하네스 결정 기록](harness-decisions.md)에 근거를 남깁니다.
+6. 구현 후 실제 버전·명령·스키마·환경변수는 문서가 아니라 코드와 설정 파일을 정본으로 삼습니다.
+7. 역할 라우팅은 이 파일에서만 정의합니다. `.agents/skills/project-context/SKILL.md`는 이 표를 읽는 adapter이며 개별 경로를 복제하지 않습니다. 루트 README에도 개별 문서 목록을 추가하지 않습니다.
 
 ## 구현 후 추가할 문서
 

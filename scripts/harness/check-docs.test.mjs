@@ -125,4 +125,26 @@ describe("planLifecycleErrors", () => {
       "docs/plans/completed/work.md: completed plan must declare completed: YYYY-MM-DD",
     ]);
   });
+
+  test("allows at most one active progress log entry to stay open", () => {
+    const body = [
+      "---",
+      "status: active",
+      "---",
+      "",
+      "## 진행 로그",
+      "",
+      "### 첫 작업",
+      "",
+      "- 상태: 진행 중",
+      "",
+      "### 둘째 작업",
+      "",
+      "- 상태: 진행 중",
+    ].join("\n");
+
+    expect(planLifecycleErrors("docs/plans/active/work.md", "active", body)).toEqual([
+      "docs/plans/active/work.md: active plan must not keep more than one progress log entry as 진행 중",
+    ]);
+  });
 });
