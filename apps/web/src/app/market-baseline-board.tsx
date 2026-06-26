@@ -47,12 +47,20 @@ function MarketBaselineCard({ baseline }: { baseline: MarketBaselineBoardItem })
           </p>
           <MarketBaselineSparkline baseline={baseline} />
           <p className="text-muted-foreground">{observedAtLabel(baseline)}</p>
-          {baseline.message === null ? null : (
-            <p className="text-muted-foreground">{baseline.message}</p>
-          )}
+          {baseline.message === null ? null : <BaselineStatusMessage baseline={baseline} />}
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function BaselineStatusMessage({ baseline }: { baseline: MarketBaselineBoardItem }) {
+  const label = baseline.freshnessStatus === "failed" ? "수집 실패" : "수집 상태";
+
+  return (
+    <p className="rounded border border-border bg-muted px-2 py-1 text-muted-foreground">
+      {label}: {baseline.message}
+    </p>
   );
 }
 

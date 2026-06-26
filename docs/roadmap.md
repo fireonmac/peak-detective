@@ -12,7 +12,7 @@
 | 대기 계획 | 없음 |
 | 마지막 완료 작업 | [check-docs 리팩토링](plans/completed/check-docs-refactor.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | Page shell과 공용 상태 표현 정리 |
+| 다음 작업 | 모바일·데스크톱 overflow와 접근성 검증 기준 고정 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 

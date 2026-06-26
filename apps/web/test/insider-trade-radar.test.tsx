@@ -42,7 +42,37 @@ test("insider trade radar renders no-new-filing state separately from failure", 
 
   expect(html).toContain("새 신고 없음");
   expect(html).toContain("최근 거래 없음");
-  expect(html).toContain("최근 30일 표시할 적격 매도 거래가 없습니다.");
+  expect(html).toContain("최근 30일 새 신고가 없어 표시할 적격 매도 거래가 없습니다.");
+});
+
+test("insider trade radar renders failed lookup state without implying no trades", () => {
+  const html = renderToStaticMarkup(
+    <InsiderTradeRadarSection
+      radar={{
+        ...radar(),
+        status: "failed",
+        statusLabel: "확인 실패",
+        latestTransactionDate: null,
+        eligibleSaleCount: 0,
+        eligibleSaleAmount: null,
+        plannedSaleCount: 0,
+        purchaseEvidenceCount: 0,
+        excludedTransactionCount: 0,
+        totalTransactionCount: 0,
+        summary: "내부자 거래 데이터를 불러오지 못했습니다.",
+        counterEvidence: "원천 DB 조회가 회복되면 SEC Form 4 기준으로 다시 표시합니다.",
+        sourceLabel: "SEC Form 4 · DB 조회 실패 · 매매 신호 아님",
+        transactions: [],
+      }}
+    />,
+  );
+
+  expect(html).toContain("확인 실패");
+  expect(html).toContain("최근 거래 없음");
+  expect(html).toContain(
+    "내부자 거래 데이터를 확인하지 못했습니다. 원천 DB 조회가 회복되면 다시 표시합니다.",
+  );
+  expect(html).not.toContain("최근 30일 표시할 적격 매도 거래가 없습니다.");
 });
 
 function radar(overrides: Partial<InsiderTradeRadarCard> = {}): InsiderTradeRadarCard {

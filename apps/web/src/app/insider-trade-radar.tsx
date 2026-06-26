@@ -38,7 +38,7 @@ export function InsiderTradeRadarSection({
 
           {radar.transactions.length === 0 ? (
             <p className="mt-4 rounded border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
-              최근 {radar.windowDays}일 표시할 적격 매도 거래가 없습니다.
+              {emptyTransactionMessage(radar)}
             </p>
           ) : (
             <ul className="mt-4 divide-y divide-border border-t border-border">
@@ -70,6 +70,19 @@ export function InsiderTradeRadarSection({
       </Card>
     </section>
   );
+}
+
+function emptyTransactionMessage(radar: InsiderTradeRadarCard): string {
+  switch (radar.status) {
+    case "failed":
+      return "내부자 거래 데이터를 확인하지 못했습니다. 원천 DB 조회가 회복되면 다시 표시합니다.";
+    case "missing":
+      return `최근 ${radar.windowDays}일 새 신고가 없어 표시할 적격 매도 거래가 없습니다.`;
+    case "active":
+    case "quiet":
+    case "watch":
+      return `최근 ${radar.windowDays}일 표시할 적격 매도 거래가 없습니다.`;
+  }
 }
 
 function badgeVariantFor(status: InsiderTradeRadarCard["status"]): "destructive" | "outline" {
