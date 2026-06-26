@@ -45,21 +45,20 @@ Checkpoint: 외부 데이터 → DB → Application Service → RSC를 시연하
 - server data, UI state, URL state 분리
 - focus, landmark, heading, label, contrast, reduced motion
 
-## Phase 5 — 다중 지표와 점수
+## Phase 5 — 경제 이해도 기반 최소 지표
 
-- 지표 5~6개의 adapter, 갱신 주기, 이용 조건
-- methodology, snapshot, component 데이터 모델
-- 정규화, 방향, 가중치, 결측과 완전성
-- 경계값, stale, 누락, 버전 변경과 결정성 테스트
-- 포함·제외 단서와 변화 원인 설명
-- 상승·하락 근거를 비교하는 포지션 대결판과 구성 근거 drill-down
-- 실제 시장 전체 롱·숏 비율로 오인되지 않는 명칭·면책·불완전 상태 검증
+- 운영자가 이해하고 설명할 수 있는 지표 후보 정리
+- 무료 공공·준공공 source 우선 검토
+- 환율, 유가, 시장 기준선, 투자자별 수급, 반도체 상대 강도, 신용·레버리지 후보 설명
+- 사용자가 승인한 최소 2~4개 지표만 구현 후보로 승격
+- 승인 전에는 점수, 가중치, 대결판, 차트 구조를 확정하지 않음
+- 결측, 지연, 실패와 기준 시각을 숨기지 않는 표현 검증
 
-## Phase 6 — 차트와 사건일지
+## Phase 6 — 차트와 사건일지 후보 검증
 
-- 30일·90일·1년과 개별 지표 overlay
-- 날짜·지표·사건 선택 동기화와 URL 저장
-- 모바일 touch, 데스크톱 hover
+- 승인된 지표의 실제 관측 데이터를 본 뒤 차트 필요성 판단
+- 필요한 경우에만 기간, overlay, 날짜·지표·사건 선택 동기화와 URL 저장 설계
+- 모바일 touch, 데스크톱 hover는 차트 도입이 승인된 뒤 설계
 - 요약 문장, 데이터 표, 키보드 탐색
 - 지연 로딩, 범위 요청, profile과 필요 시 downsampling
 
