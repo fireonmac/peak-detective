@@ -13,6 +13,9 @@ test("home content uses the page shell and renders current priority order", () =
   expect(html).toContain('id="page-title"');
   expect(html).toContain("오늘의 수사 현황");
   expect(html).toContain("기준선 1개 · 첫 단서 1개");
+  expect(html).toContain("min-w-0");
+  expect(html).toContain("wrap-break-word");
+  expect(html).toContain("sm:text-right");
 
   const marketBaselineIndex = html.indexOf("주요 시장 기준선");
   const firstClueIndex = html.indexOf("첫 과열 단서");

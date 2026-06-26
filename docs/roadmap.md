@@ -6,13 +6,13 @@
 
 | 항목 | 상태 |
 |---|---|
-| 현재 Phase | Phase 4 — 디자인 기반 |
-| 현재 목표 | 승인된 shadcn 기반과 홈 UI 상태 표현 정리 |
-| 활성 계획 | [Phase 4 디자인 기반](plans/active/phase-4-design-foundation.md) |
+| 현재 Phase | Phase 4 완료, Phase 5 착수 전 |
+| 현재 목표 | Phase 5 다중 지표와 점수 작업 계약 수립 |
+| 활성 계획 | 없음 |
 | 대기 계획 | 없음 |
-| 마지막 완료 작업 | [check-docs 리팩토링](plans/completed/check-docs-refactor.md) |
+| 마지막 완료 작업 | [Phase 4 디자인 기반](plans/completed/phase-4-design-foundation.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | 모바일·데스크톱 overflow와 접근성 검증 기준 고정 |
+| 다음 작업 | Phase 5 다중 지표와 점수 계획 수립 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,7 +20,7 @@
 
 ### Now
 
-- Phase 4 디자인 기반: 승인된 shadcn 기반과 홈 UI 상태 표현 정리
+- Phase 5 착수 전: 다중 지표와 점수 작업 계약 수립
 
 ### Next
 

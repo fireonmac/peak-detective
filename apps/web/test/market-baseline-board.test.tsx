@@ -59,6 +59,8 @@ test("market baseline board renders delayed, stale, missing, and failed states",
   expect(html).toContain("Bitcoin/USD 30일 흐름");
   expect(html).toContain("30일 흐름 없음");
   expect(html).toContain('data-slot="badge"');
+  expect(html).toContain("wrap-break-word");
+  expect(html).toContain("min-w-0");
 });
 
 test("market baseline board keeps the expected responsive grid contract", () => {

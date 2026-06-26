@@ -46,7 +46,7 @@ export default function Loading() {
         <Card className="rounded-lg border border-border py-0 ring-0" role="article">
           <CardContent className="p-4">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div className="flex max-w-2xl flex-1 flex-col gap-3">
+              <div className="flex min-w-0 max-w-2xl flex-1 flex-col gap-3">
                 <div className="flex items-center gap-2">
                   <Skeleton className="h-7 w-48 rounded" />
                   <Skeleton className="h-5 w-12 rounded-2xl" />
@@ -56,7 +56,7 @@ export default function Loading() {
                 <Skeleton className="h-3 w-64 rounded" />
               </div>
 
-              <div className="grid min-w-72 grid-cols-3 gap-2">
+              <div className="grid w-full min-w-0 grid-cols-3 gap-2 lg:w-auto lg:min-w-72">
                 <Skeleton className="h-14 rounded" />
                 <Skeleton className="h-14 rounded" />
                 <Skeleton className="h-14 rounded" />

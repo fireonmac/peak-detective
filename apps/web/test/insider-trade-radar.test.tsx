@@ -17,6 +17,10 @@ test("insider trade radar renders observed facts and counter evidence", () => {
   expect(html).toContain("Example Officer");
   expect(html).toContain("$174,300");
   expect(html).toContain("10b5-1");
+  expect(html).toContain("wrap-break-word");
+  expect(html).toContain("w-full min-w-0 grid-cols-3");
+  expect(html).toContain("lg:min-w-72");
+  expect(html).not.toContain("grid min-w-72 grid-cols-3");
 });
 
 test("insider trade radar renders no-new-filing state separately from failure", () => {

@@ -19,17 +19,17 @@ export function InsiderTradeRadarSection({
       <Card className="rounded-lg border border-border py-0 ring-0" role="article">
         <CardContent className="p-4">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="max-w-2xl">
+            <div className="min-w-0 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-xl font-semibold">{radar.title}</h3>
+                <h3 className="wrap-break-word text-xl font-semibold">{radar.title}</h3>
                 <Badge variant={badgeVariantFor(radar.status)}>{radar.statusLabel}</Badge>
               </div>
-              <p className="mt-2 text-sm font-medium text-foreground">{radar.summary}</p>
-              <p className="mt-3 text-sm text-muted-foreground">{radar.counterEvidence}</p>
-              <p className="mt-3 text-xs text-muted-foreground">{radar.sourceLabel}</p>
+              <p className="mt-2 wrap-break-word text-sm font-medium text-foreground">{radar.summary}</p>
+              <p className="mt-3 wrap-break-word text-sm text-muted-foreground">{radar.counterEvidence}</p>
+              <p className="mt-3 wrap-break-word text-xs text-muted-foreground">{radar.sourceLabel}</p>
             </div>
 
-            <dl className="grid min-w-72 grid-cols-3 gap-2 text-sm">
+            <dl className="grid w-full min-w-0 grid-cols-3 gap-2 text-sm lg:w-auto lg:min-w-72">
               <Metric label="적격 매도" value={`${radar.eligibleSaleCount}건`} />
               <Metric label="예정 거래" value={`${radar.plannedSaleCount}건`} />
               <Metric label="내부자 매수" value={`${radar.purchaseEvidenceCount}건`} />
@@ -37,7 +37,7 @@ export function InsiderTradeRadarSection({
           </div>
 
           {radar.transactions.length === 0 ? (
-            <p className="mt-4 rounded border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
+            <p className="mt-4 wrap-break-word rounded border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
               {emptyTransactionMessage(radar)}
             </p>
           ) : (
@@ -47,11 +47,11 @@ export function InsiderTradeRadarSection({
                   className="grid gap-2 py-3 text-sm sm:grid-cols-[1fr_auto_auto]"
                   key={transaction.id}
                 >
-                  <div>
-                    <p className="font-medium text-foreground">
+                  <div className="min-w-0">
+                    <p className="wrap-break-word font-medium text-foreground">
                       {transaction.ownerName ?? "보고자 미상"}
                     </p>
-                    <p className="text-muted-foreground">
+                    <p className="wrap-break-word text-muted-foreground">
                       {formatKstDate(transaction.transactionDate)} · 코드 {transaction.transactionCode}
                       {transaction.plannedStatus === "yes" ? " · 10b5-1" : ""}
                     </p>

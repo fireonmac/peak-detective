@@ -1,8 +1,9 @@
 ---
 id: phase-4-design-foundation
 phase: 4
-status: active
+status: completed
 updated: 2026-06-26
+completed: 2026-06-26
 ---
 
 # Phase 4 — 디자인 기반
@@ -40,7 +41,7 @@ shadcn/ui는 기본 도입 대상이 아니라, 접근성·일관성 이득이 �
 - [x] shadcn 도입은 사용자 승인과 실제 필요가 있을 때만 진행하도록 기준을 정함
 - [x] `Button`, `Badge`, `Card`, `Switch`, `Avatar`, `Skeleton`은 승인된 도입 범위로, `Drawer`, `Sonner`, `Dialog`, `Alert`, `Alert Dialog`, `Dropdown Menu`, `Date Picker`, `Chart`는 보류 후보로 분리함
 - [x] Indicator Card, Freshness Badge, Empty/Error/Skeleton 상태 표현을 정리함
-- [ ] 모바일·데스크톱 overflow와 접근성 검증 기준을 고정함
+- [x] 모바일·데스크톱 overflow와 접근성 검증 기준을 고정함
 
 ## 검증
 
@@ -169,6 +170,13 @@ node scripts/harness/check-docs.mjs
 - 반영: 주요 시장 기준선은 `수집 상태`와 `수집 실패` 문구를 구분하고, 내부자 매도 레이더는 새 신고 없음과 DB 조회 실패를 다른 빈 카드 문구로 표시한다.
 - 검증: `pnpm --filter web test`, `pnpm --filter web lint`, `pnpm --filter web typecheck`, `pnpm --filter web build`, `node scripts/harness/check-docs.mjs` 통과.
 
+### 2026-06-26 — 반응형·접근성 검증 기준 고정
+
+- 상태: 완료
+- 결정: 새 E2E 도구를 도입하지 않고, 현재 Phase 4 범위에서는 홈 route README와 Vitest server-render 테스트로 반응형·접근성 계약을 고정한다.
+- 반영: page shell heading 연결, section `aria-labelledby`, 모바일 metric grid overflow 방지, 긴 텍스트 줄바꿈 기준을 코드와 테스트에 반영했다.
+- 검증: `pnpm --filter web test`, `pnpm --filter web lint`, `pnpm --filter web typecheck`, `pnpm --filter web build`, `pnpm harness:verify` 통과.
+
 ## 결과
 
-진행 중.
+Phase 4 디자인 기반 작업을 완료했다. 승인된 shadcn 기반, 홈 정보 우선순위, 상태 표현, skeleton, empty/error, 반응형·접근성 검증 기준을 정리했고, 다음 작업은 Phase 5 다중 지표와 점수 착수다.

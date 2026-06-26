@@ -30,9 +30,11 @@ function MarketBaselineCard({ baseline }: { baseline: MarketBaselineBoardItem })
     <Card className="min-h-36 rounded-lg border border-border py-0 ring-0" role="article">
       <CardContent className="p-4">
         <div className="flex items-start justify-between gap-2">
-          <div>
-            <h3 className="text-sm font-medium text-muted-foreground">{baseline.displayName}</h3>
-            <p className="mt-2 text-2xl font-semibold tabular-nums">
+          <div className="min-w-0">
+            <h3 className="wrap-break-word text-sm font-medium text-muted-foreground">
+              {baseline.displayName}
+            </h3>
+            <p className="mt-2 wrap-break-word text-2xl font-semibold tabular-nums">
               {baseline.value === null ? "--" : formatValue(baseline.value)}
             </p>
           </div>
@@ -58,7 +60,7 @@ function BaselineStatusMessage({ baseline }: { baseline: MarketBaselineBoardItem
   const label = baseline.freshnessStatus === "failed" ? "수집 실패" : "수집 상태";
 
   return (
-    <p className="rounded border border-border bg-muted px-2 py-1 text-muted-foreground">
+    <p className="wrap-break-word rounded border border-border bg-muted px-2 py-1 text-muted-foreground">
       {label}: {baseline.message}
     </p>
   );
