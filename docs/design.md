@@ -41,6 +41,7 @@ shadcn/ui는 기본 선택지가 아니라, 접근성·일관성 이득이 명�
 - Switch
 - Avatar
 - Skeleton
+- Chart
 
 보류 후보:
 
@@ -51,7 +52,6 @@ shadcn/ui는 기본 선택지가 아니라, 접근성·일관성 이득이 명�
 - Alert Dialog
 - Dropdown Menu
 - Date Picker
-- Chart
 
 보류 후보는 코드 관리와 접근성에는 도움이 될 수 있지만, 도입 순간 컴포넌트 구조와 스타일 자유도를 제한할 수 있다. 실제 화면 요구가 생길 때 다시 판단한다.
 
