@@ -8,6 +8,7 @@
   },
   "scripts": {
     "ingest-insider-trades:fixture": "tsx src/cli/ingest-insider-trades.ts",
+    "ingest-margin-supply:freesis-file": "tsx src/cli/ingest-margin-supply.ts",
     "ingest-market-baselines:fixture": "tsx src/cli/ingest-market-baselines.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
