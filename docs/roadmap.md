@@ -6,13 +6,13 @@
 
 | 항목 | 상태 |
 |---|---|
-| 현재 Phase | Phase 4 완료, Phase 5 착수 전 |
-| 현재 목표 | Phase 5 다중 지표와 점수 작업 계약 수립 |
-| 활성 계획 | 없음 |
+| 현재 Phase | Phase 5 |
+| 현재 목표 | 경제 이해도 기반 최소 지표 선정 |
+| 활성 계획 | [Phase 5 경제 이해도 기반 최소 지표](plans/active/phase-5-multi-signal-scoring.md) |
 | 대기 계획 | 없음 |
 | 마지막 완료 작업 | [Phase 4 디자인 기반](plans/completed/phase-4-design-foundation.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | Phase 5 다중 지표와 점수 계획 수립 |
+| 다음 작업 | 우선 설명 후보의 쉬운 해석과 무료 공공·준공공 source 후보 정리 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,15 +20,15 @@
 
 ### Now
 
-- Phase 5 착수 전: 다중 지표와 점수 작업 계약 수립
+- Phase 5: 우선 설명 후보의 쉬운 해석과 무료 공공·준공공 source 후보 정리
 
 ### Next
 
-- Phase 5: 다중 지표와 점수
+- Phase 5: 사용자가 승인한 최소 지표만 구현 후보로 승격
 
 ### Later
 
-- Phase 4~6: 디자인 시스템, 다중 지표, 점수, 차트와 사건일지
+- Phase 4~6: 디자인 시스템, 경제 이해도 기반 최소 지표, 필요성이 확인된 점수·차트
 - Phase 7~8: PWA, 관심 종목과 Web Push
 - Phase 9~10: 품질·운영·보안, 배포와 공개
 - Phase 11: 8주 제품 검증과 다음 투자 판단
@@ -43,7 +43,7 @@
 | M1 개발 기반 | PNPM workspace와 Next.js 실행 | 새 환경에서 build 성공 |
 | M2 데이터 기반 | PostgreSQL, Drizzle, Repository | 실제 DB integration test |
 | M3 세로 슬라이스 | 기준선과 첫 과열 단서의 외부 데이터부터 RSC 카드까지 | 실패·재실행·반응형 검증 |
-| M4 Web MVP | 다중 지표, 점수, 차트, 사건일지 | 설명 가능성·접근성 검증 |
+| M4 Web MVP | 이해 가능한 시장 단서, 승인된 최소 지표, 필요성이 확인된 점수·차트 | 설명 가능성·접근성 검증 |
 | M5 PWA | 설치, 오프라인, 업데이트 | 플랫폼별 수동 검증 |
 | M6 관심 종목·Push | 조건 기반 알림 | 중복 방지·deep link 검증 |
 | M7 출시 | 자동 수집과 운영 가능 | smoke test와 rollback 문서 |
