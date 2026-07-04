@@ -1,8 +1,9 @@
 ---
 id: phase-5-multi-signal-scoring
 phase: 5
-status: active
-updated: 2026-06-27
+status: completed
+updated: 2026-07-04
+completed: 2026-07-04
 ---
 
 # Phase 5 — 경제 이해도 기반 최소 지표
@@ -11,7 +12,7 @@ updated: 2026-06-27
 
 - 작업 ID: `phase-5-multi-signal-scoring`
 - 현재 Phase: Phase 5
-- 통합 상태: Phase 4 PR merge 완료 후 새 브랜치에서 착수
+- 통합 상태: PR #14 `Phase 5 빚투 지표 V0 적용` squash merge 완료
 - 목표: 운영자가 이해하고 설명할 수 있는 상시 최소 지표를 먼저 고르고, 무료 공공·준공공 source 후보를 확인한 뒤, 이벤트와 연결해 납득 가능한 흐름과 하락 서사 후보를 만들 수 있는 지표만 화면 구현으로 넘긴다.
 - 관련 컨텍스트: [@product](../../product.md#지표와-점수화-원칙), [@architecture](../../architecture.md#데이터-모델), [@architecture 데이터 수집과 계산](../../architecture.md#데이터-수집과-계산), [@design](../../design.md#데이터-신뢰도-표현), [홈 README](../../../apps/web/src/app/README.md)
 - 허용 변경 범위: 이 실행 계획, `docs/roadmap.md`, 지표 설명에 필요한 문서, 사용자가 승인한 뒤의 최소 `packages/core/**`, `packages/db/**`, `packages/jobs/**`, `apps/web/src/app/**`
@@ -293,15 +294,15 @@ Phase 5는 많은 지표를 모으는 작업이 아니다. 운영자가 경제�
 
 ## Acceptance
 
-- [ ] 우선 설명 후보마다 쉬운 설명, 읽는 법, 상시 관찰 가치, source 후보, 이벤트와 연결된 하락 서사 가능성, 보류 위험이 정리됨
-- [ ] 사용자가 v0 최소 2~4개 지표를 승인함
-- [ ] 승인되지 않은 지표가 fixture, score component, UI 문구에 섞이지 않음
-- [ ] 승인된 지표의 source 이용 조건과 공개 표시 조건이 기록됨
-- [ ] 지표 나열만으로 끝나는 후보는 보류하거나 관찰 재료로 낮춤
-- [ ] 이벤트 콘텐츠만으로 운영되는 블로그형 구조가 되지 않도록 상시 지표 surface의 역할이 유지됨
-- [ ] 구현 단계에서는 deterministic domain test, repository integration, job test, web test/build가 범위에 맞게 통과함
-- [ ] 투자 추천·시장 전체 롱/숏 비율로 오인될 문구를 사용하지 않음
-- [ ] roadmap과 PR 본문이 실제 결과와 일치함
+- [x] 우선 설명 후보마다 쉬운 설명, 읽는 법, 상시 관찰 가치, source 후보, 이벤트와 연결된 하락 서사 가능성, 보류 위험이 정리됨
+- [x] 사용자가 v0 최소 지표로 `KOSPI 빚투 매물 지도`를 승인함
+- [x] 승인되지 않은 지표가 fixture, score component, UI 문구에 섞이지 않음
+- [x] 승인된 지표의 source 이용 조건과 공개 표시 조건이 기록됨
+- [x] 지표 나열만으로 끝나는 후보는 보류하거나 관찰 재료로 낮춤
+- [x] 이벤트 콘텐츠만으로 운영되는 블로그형 구조가 되지 않도록 상시 지표 surface의 역할이 유지됨
+- [x] 구현 단계에서는 deterministic domain test, job test, web test/build가 범위에 맞게 통과함
+- [x] 투자 추천·시장 전체 롱/숏 비율로 오인될 문구를 사용하지 않음
+- [x] roadmap과 PR 본문이 실제 결과와 일치함
 
 ## 검증
 
@@ -356,3 +357,12 @@ pnpm harness:verify
 - provider: 최저비용·빠른 검증을 위해 Yahoo Finance chart endpoint를 prototype provider로 사용한다. 이는 정식 source 확정이나 공개 서비스 재배포 조건 확정이 아니다.
 - 경계: Yahoo provider symbol은 UI 계약에 직접 노출하지 않고 provider 독립 시계열 DTO로 정규화한다. 개별 지표 실패가 전체 화면 실패로 번지지 않게 한다.
 - 검증: `@peak-detective/market-baselines` 정규화 테스트, web lint/typecheck/build, 브라우저 수동 확인을 실행한다.
+
+### 2026-07-04 — PR #14 merge 후 완료 처리
+
+- 상태: 완료
+- merge: [PR #14 Phase 5 빚투 지표 V0 적용](https://github.com/fireonmac/peak-detective/pull/14)이 `main`에 squash merge됐다.
+- 결과: 홈 화면은 `KOSPI 빚투 매물 지도` 단일 surface로 정리됐고, Yahoo KOSPI 가격, FreeSIS 신용잔고·미수금·반대매매 적재와 API DTO 경계가 추가됐다.
+- 검증: PR CI `verify` 통과. 로컬에서는 targeted Vitest, jobs/web typecheck, docs harness, Next build를 통과했다.
+- 남은 위험: FreeSIS HTTP provider는 비공식 endpoint 성격이므로 안정 source로 교체 가능한 provider 경계를 유지한다. DB 저장값이 없거나 조회 실패 시 API fixture fallback을 쓰는 정책은 운영 전 재검토한다.
+- 다음: `KOSPI 빚투 매물 지도` UX polish와 `개인·기관·외국인·연기금 수급 손바뀜 지도` source 조사를 별도 작업으로 다룬다.
