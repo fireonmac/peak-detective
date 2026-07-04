@@ -7,12 +7,12 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 5 |
-| 현재 목표 | 경제 이해도 기반 최소 지표 선정 |
-| 활성 계획 | [Phase 5 경제 이해도 기반 최소 지표](plans/active/phase-5-multi-signal-scoring.md) |
+| 현재 목표 | 빚투 V0 기반 최소 제품화 가능성 검증 |
+| 활성 계획 | 없음 |
 | 대기 계획 | 없음 |
-| 마지막 완료 작업 | [Phase 4 디자인 기반](plans/completed/phase-4-design-foundation.md) |
+| 마지막 완료 작업 | [Phase 5 빚투 지표 V0](plans/completed/phase-5-margin-supply-v0.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | 우선 설명 후보의 쉬운 해석과 무료 공공·준공공 source 후보 정리 |
+| 다음 작업 | 빚투 지도 UX polish 또는 개인·기관·외국인·연기금 수급 손바뀜 지도 source 조사 중 하나 선택 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,11 +20,12 @@
 
 ### Now
 
-- Phase 5: 우선 설명 후보의 쉬운 해석과 무료 공공·준공공 source 후보 정리
+- Phase 5: PR #14에서 merge된 `KOSPI 빚투 매물 지도`를 기준선으로 두고 다음 작업을 선택한다.
 
 ### Next
 
-- Phase 5: 사용자가 승인한 최소 지표만 구현 후보로 승격
+- Phase 5: 빚투 지도 UX polish
+- Phase 5: 개인·기관·외국인·연기금 수급 손바뀜 지도 source 조사
 
 ### Later
 
