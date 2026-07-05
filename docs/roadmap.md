@@ -7,12 +7,12 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 5 |
-| 현재 목표 | 빚투 V0 기반 최소 제품화 가능성 검증 |
-| 활성 계획 | 없음 |
-| 대기 계획 | 없음 |
+| 현재 목표 | SEC 내부자 매도 전광판 placeholder로 홈 surface 정리 |
+| 활성 계획 | [Phase 5 무료 공개 지표 전환 V0](plans/active/phase-5-free-public-signals-v0.md) |
+| 대기 계획 | [Phase 5 수급 손바뀜 V0](plans/pending/phase-5-investor-flow-v0.md) |
 | 마지막 완료 작업 | [Phase 5 빚투 지표 V0](plans/completed/phase-5-margin-supply-v0.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | 빚투 지도 UX polish 또는 개인·기관·외국인·연기금 수급 손바뀜 지도 source 조사 중 하나 선택 |
+| 다음 작업 | SEC EDGAR 내부자 매도 adapter와 전광판 DTO 계약 설계 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,12 +20,11 @@
 
 ### Now
 
-- Phase 5: PR #14에서 merge된 `KOSPI 빚투 매물 지도`를 기준선으로 두고 다음 작업을 선택한다.
+- Phase 5: 국내 fixture/회색지대 홈 surface 제거와 SEC 내부자 매도 전광판 placeholder 정리
 
 ### Next
 
-- Phase 5: 빚투 지도 UX polish
-- Phase 5: 개인·기관·외국인·연기금 수급 손바뀜 지도 source 조사
+- Phase 5: SEC EDGAR 내부자 매도 source 이용 조건과 첫 세로 슬라이스 확정
 
 ### Later
 

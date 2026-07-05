@@ -246,6 +246,8 @@ Job 종류:
 
 사용자 화면은 수집 Job이 저장한 지표 관측값을 DB에서 조회한다. 이 완충층은 같은 화면을 여러 사용자가 보더라도 외부 provider 호출이 선형으로 늘지 않게 하며, 요금·쿼터·rate limit·provider 장애를 Job 경계에서 통제하게 한다.
 
+예외: D-023에 따라 SEC 내부자 매도 전광판 V0는 제품 감각 검증을 위해 Next.js 서버에서 SEC EDGAR를 읽고 15분 프로세스 캐시로 표시한다. 이 경로는 공개 배포와 반복 트래픽 전 임시 경로이며, 이후 `ingest-insider-trades` Job과 PostgreSQL 조회 모델로 되돌린다.
+
 ```mermaid
 flowchart LR
     E["SEC EDGAR·시장 provider"] --> J["증분 수집 Job"]
