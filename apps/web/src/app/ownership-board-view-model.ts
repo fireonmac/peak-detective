@@ -26,7 +26,7 @@ const tickerLogoDomains: Record<string, string> = {
   AMD: "amd.com",
   AMZN: "amazon.com",
   AVGO: "broadcom.com",
-  COP: "conocophillips.com",
+  COP: "www.conocophillips.com",
   CVX: "chevron.com",
   GOOGL: "google.com",
   INTC: "intel.com",
