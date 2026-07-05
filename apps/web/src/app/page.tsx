@@ -2,14 +2,16 @@ import { Suspense } from "react";
 import {
   FixtureInsiderTradeFilingProvider,
   SecEdgarFilingProvider,
+  createOpenDartElestockBoardService,
   createInsiderSaleBoardService,
+  type DartElestockIssuer,
   type InsiderSaleBoard,
-  type InsiderSaleBoardExcludedReasonCount,
   type InsiderSaleBoardRow,
   type InsiderTradeRadarIssuer,
   type SecForm4ExcludedReason,
 } from "@peak-detective/insider-trades";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs.tsx";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip.tsx";
 
 export const dynamic = "force-dynamic";
@@ -40,109 +42,138 @@ export default async function Home({ searchParams }: HomeProps = {}) {
   const boardPromise = getInsiderSaleBoard(boardTheme);
 
   return (
-    <main aria-label="내부자 매수·매도 전광판" className="min-h-screen bg-background px-4 py-5 text-foreground sm:px-6 lg:px-8">
-      <section className="mx-auto w-full max-w-6xl overflow-hidden rounded-lg border border-border bg-card">
+    <main aria-label="내부자 매수·매도 전광판" className="flex min-h-screen flex-col bg-background text-foreground">
+      <ProductHeader />
+
+      <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 lg:px-8">
         <h1 id="insider-board-title" className="sr-only">
           내부자 매수·매도 전광판
         </h1>
 
-        <div className="flex min-h-14 items-center justify-between gap-4 border-b border-border px-4 py-3 sm:px-5">
-          <div className="flex min-w-0 items-center gap-3">
-            <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-destructive" />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">고점탐정</p>
-              <p className="truncate text-xs text-muted-foreground">SEC Form 4 insider trade tape</p>
-            </div>
-          </div>
-          <Suspense fallback={<StatusBadge label="조회 중" />}>
-            <BoardStatus boardPromise={boardPromise} />
-          </Suspense>
-        </div>
+        <div className="space-y-3">
+          <AdSensePlaceholder />
+          <p className="px-1 text-sm font-semibold text-foreground">내부자 매수·매도</p>
 
-        <div className="space-y-2.5 border-b border-border bg-muted/30 px-4 py-3 sm:px-5">
-          <nav aria-label="감시 테마" className="flex gap-1.5 overflow-x-auto py-1">
-            {themeTabs.map((theme) => {
-              const isActive = theme.id === activeTheme.id;
-
-              return (
-                <a
-                  key={theme.id}
-                  aria-current={isActive ? "page" : undefined}
-                  className={[
-                    "inline-flex min-h-9 shrink-0 items-center rounded-md border px-3 py-2 text-sm font-semibold leading-none transition-colors",
-                    isActive
-                      ? "border-border bg-background text-foreground shadow-sm"
-                      : "border-transparent text-muted-foreground hover:bg-background/70 hover:text-foreground",
-                  ].join(" ")}
-                  href={themeHref(theme)}
+          <section className="overflow-hidden rounded-lg border border-border bg-card">
+            <div className="space-y-2.5 border-b border-border bg-muted/30 px-4 py-3 sm:px-5">
+              <Tabs value={activeTheme.id} className="overflow-visible">
+                <TabsList
+                  aria-label="감시 테마"
+                  className="h-9 w-fit justify-start gap-5 overflow-visible bg-transparent p-0"
+                  variant="line"
                 >
-                  {theme.label}
-                </a>
-              );
-            })}
-          </nav>
-
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <p className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-              감시 대상
-            </p>
-            <ul className="flex min-w-0 flex-wrap gap-1.5 py-0.5" aria-label={`${activeTheme.label} 감시 대상 기업`}>
-              {activeTheme.issuers.map((issuer) => {
-                const isActive = activeIssuer?.symbol === issuer.symbol;
-
-                return (
-                  <li key={issuer.symbol}>
-                    <a
-                      aria-current={isActive ? "page" : undefined}
-                      className={[
-                        "inline-flex min-h-9 items-center gap-2 rounded-full border px-2.5 py-1.5 text-xs font-medium leading-none transition-colors",
-                        isActive
-                          ? "border-foreground bg-background text-foreground shadow-sm"
-                          : "border-border bg-background text-muted-foreground hover:text-foreground",
-                      ].join(" ")}
-                      href={issuerHref(activeTheme, issuer)}
+                  {themeTabs.map((theme) => (
+                    <TabsTrigger
+                      key={theme.id}
+                      asChild
+                      className="h-9 !flex-none shrink-0 rounded-none px-0 text-sm font-semibold text-muted-foreground after:!bottom-0 after:!h-0.5 after:bg-foreground data-[state=active]:text-foreground data-[state=active]:after:opacity-100"
+                      value={theme.id}
                     >
-                      <span className="grid h-5 w-5 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-background">
-                        {/* eslint-disable-next-line @next/next/no-img-element -- Small external logo/avatar image inside a compact issuer chip. */}
-                        <img
-                          alt=""
-                          aria-hidden="true"
-                          className="h-full w-full rounded-full object-contain"
-                          height="20"
-                          src={tickerLogoUrl(issuer.symbol) ?? tickerAvatarSrc(issuer.symbol)}
-                          width="20"
-                        />
-                      </span>
-                      <span className="whitespace-nowrap">
-                        {issuerDisplayName(issuer.symbol, issuer.displayName)}
-                        <span className="ml-1 text-muted-foreground">{issuer.symbol}</span>
-                      </span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </div>
+                      <a href={themeHref(theme)}>{theme.label}</a>
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </Tabs>
 
-        <Suspense fallback={<BoardTableSkeleton />}>
-          <BoardTable activeIssuer={activeIssuer} boardPromise={boardPromise} />
-        </Suspense>
-      </section>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <ul
+                  className="flex min-w-0 flex-wrap gap-1.5 py-0.5"
+                  aria-label={`${activeTheme.label} 감시 대상 기업`}
+                >
+                  {activeTheme.issuers.map((issuer) => {
+                    const isActive = activeIssuer?.symbol === issuer.symbol;
+
+                    return (
+                      <li key={issuer.symbol}>
+                        <a
+                          aria-current={isActive ? "page" : undefined}
+                          className={[
+                            "inline-flex min-h-7 items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium leading-none transition-colors",
+                            isActive
+                              ? "border-foreground bg-background text-foreground"
+                              : "border-transparent bg-transparent text-muted-foreground hover:bg-background hover:text-foreground",
+                          ].join(" ")}
+                          href={issuerHref(activeTheme, issuer)}
+                        >
+                          <span className="grid h-4 w-4 shrink-0 place-items-center overflow-hidden rounded-full bg-background">
+                            {/* eslint-disable-next-line @next/next/no-img-element -- Small external logo/avatar image inside a compact issuer chip. */}
+                            <img
+                              alt=""
+                              aria-hidden="true"
+                              className="h-full w-full rounded-full object-contain"
+                              height="16"
+                              src={tickerLogoUrl(issuer.symbol) ?? tickerAvatarSrc(issuer.symbol)}
+                              width="16"
+                            />
+                          </span>
+                          <span className="whitespace-nowrap">{issuerDisplayName(issuer.symbol, issuer.displayName)}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
+
+            <Suspense fallback={<BoardTableSkeleton />}>
+              <BoardTable activeIssuer={activeIssuer} boardPromise={boardPromise} />
+            </Suspense>
+          </section>
+        </div>
+      </div>
+
+      <ProductFooter />
     </main>
   );
 }
 
-async function BoardStatus({ boardPromise }: { boardPromise: Promise<InsiderSaleBoard> }) {
-  const board = await boardPromise;
-  return <StatusBadge label={board.statusLabel} />;
+function AdSensePlaceholder() {
+  return (
+    <div
+      aria-label="광고 영역"
+      className="rounded-lg border border-border bg-muted/30 px-4 py-4 sm:px-5"
+    >
+      <div className="flex min-h-[90px] items-center justify-center rounded-md border border-dashed border-muted-foreground/40 bg-background px-4 text-xs font-semibold text-muted-foreground">
+        AdSense 광고 영역 -- 728 x 90
+      </div>
+    </div>
+  );
 }
 
-function StatusBadge({ label }: { label: string }) {
+function ProductHeader() {
   return (
-    <p className="shrink-0 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground">
-      {label}
-    </p>
+    <header className="border-b border-border bg-background text-foreground">
+      <div className="border-b border-border bg-muted/30">
+        <div className="mx-auto flex min-h-8 w-full max-w-6xl items-center overflow-hidden px-4 text-[11px] font-medium sm:px-6 lg:px-8">
+          <span className="shrink-0 text-muted-foreground">환율</span>
+          <span className="ml-1.5 shrink-0 tabular-nums text-foreground">USD/KRW --</span>
+          <span className="ml-1 shrink-0 tabular-nums text-muted-foreground">0.00%</span>
+        </div>
+      </div>
+
+      <div className="mx-auto flex min-h-12 w-full max-w-6xl items-center gap-7 px-4 sm:px-6 lg:px-8">
+        <p className="shrink-0 text-xl font-black leading-none tracking-tight text-foreground">고점탐정</p>
+        <nav aria-label="사이트 내비게이션" className="flex min-w-0 items-center gap-5 text-sm font-semibold">
+          <span className="relative flex h-12 items-center text-foreground after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-foreground">
+            내부자 매수·매도
+          </span>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function ProductFooter() {
+  return (
+    <footer aria-label="사이트 푸터" className="border-t border-border bg-background text-muted-foreground">
+      <div className="mx-auto flex min-h-12 w-full max-w-6xl items-center justify-between gap-4 px-4 text-[11px] font-medium sm:px-6 lg:px-8">
+        <span className="shrink-0 text-foreground">고점탐정</span>
+        <div className="flex min-w-0 items-center gap-4 overflow-hidden">
+          <span className="shrink-0">서비스 정보 --</span>
+          <span className="shrink-0">문의 --</span>
+        </div>
+      </div>
+    </footer>
   );
 }
 
@@ -150,7 +181,7 @@ async function BoardTable({
   activeIssuer,
   boardPromise,
 }: {
-  activeIssuer: InsiderTradeRadarIssuer | null;
+  activeIssuer: BoardIssuer | null;
   boardPromise: Promise<InsiderSaleBoard>;
 }) {
   const board = await boardPromise;
@@ -247,14 +278,6 @@ async function BoardTable({
         </div>
       </TooltipProvider>
 
-      {rows.length === 0 ? null : (
-        <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground sm:px-5">
-          {board.sourceLabel}
-          {" · "}
-          {summaryWithEligibilityNote(board.summary)}
-          {board.failureMessage === null ? "" : ` · ${board.failureMessage}`}
-        </p>
-      )}
     </>
   );
 }
@@ -316,6 +339,15 @@ function BoardHeader() {
 
 async function getInsiderSaleBoard(theme: ThemeTab): Promise<InsiderSaleBoard> {
   if (process.env.NODE_ENV === "test") {
+    if (theme.source === "dart") {
+      return createOpenDartElestockBoardService({
+        apiKey: "test",
+        fetch: openDartFixtureFetch,
+        issuers: theme.issuers.map(toDartIssuer),
+        now: () => new Date("2026-07-05T00:00:00.000Z"),
+      }).getInsiderSaleBoard();
+    }
+
     return createInsiderSaleBoardService(new FixtureInsiderTradeFilingProvider()).getInsiderSaleBoard();
   }
 
@@ -326,13 +358,20 @@ async function getInsiderSaleBoard(theme: ThemeTab): Promise<InsiderSaleBoard> {
     return cached.value;
   }
 
-  const service = createInsiderSaleBoardService(
-    new SecEdgarFilingProvider({
-      issuers: theme.issuers,
-      maxFilingsPerIssuer: 8,
-      userAgent: process.env.SEC_USER_AGENT,
-    }),
-  );
+  const service =
+    theme.source === "dart"
+      ? createOpenDartElestockBoardService({
+          apiKey: process.env.OPENDART_API_KEY,
+          issuers: theme.issuers.map(toDartIssuer),
+          maxRows: 50,
+        })
+      : createInsiderSaleBoardService(
+          new SecEdgarFilingProvider({
+            issuers: theme.issuers,
+            maxFilingsPerIssuer: 8,
+            userAgent: process.env.SEC_USER_AGENT,
+          }),
+        );
   const value = await service.getInsiderSaleBoard();
   insiderBoardCache.set(cacheKey, {
     expiresAt: now + insiderBoardCacheTtlMs,
@@ -341,53 +380,85 @@ async function getInsiderSaleBoard(theme: ThemeTab): Promise<InsiderSaleBoard> {
   return value;
 }
 
-type ThemeId = "semiconductors" | "ai-platforms" | "energy";
+type ThemeId = "k-semiconductors" | "semiconductors" | "ai-platforms" | "energy";
+
+type BoardSource = "dart" | "sec";
+
+type BoardIssuer = InsiderTradeRadarIssuer & {
+  dartCorpCode?: string;
+  market: "KR" | "US";
+};
 
 type ThemeTab = {
   id: ThemeId;
   label: string;
-  issuers: readonly InsiderTradeRadarIssuer[];
+  source: BoardSource;
+  issuers: readonly BoardIssuer[];
 };
 
 type BoardSelection = {
-  activeIssuer: InsiderTradeRadarIssuer | null;
+  activeIssuer: BoardIssuer | null;
   activeTheme: ThemeTab;
   boardTheme: ThemeTab;
 };
 
-const defaultThemeId = "semiconductors";
+const defaultThemeId = "k-semiconductors";
 
 const themeTabs: readonly ThemeTab[] = [
   {
-    id: "semiconductors",
-    label: "반도체",
+    id: "k-semiconductors",
+    label: "한국 반도체",
+    source: "dart",
     issuers: [
-      { issuerCik: "0001045810", symbol: "NVDA", displayName: "NVIDIA" },
-      { issuerCik: "0000002488", symbol: "AMD", displayName: "AMD" },
-      { issuerCik: "0001730168", symbol: "AVGO", displayName: "Broadcom" },
-      { issuerCik: "0000723125", symbol: "MU", displayName: "Micron" },
-      { issuerCik: "0000050863", symbol: "INTC", displayName: "Intel" },
+      {
+        dartCorpCode: "00126380",
+        displayName: "삼성전자",
+        issuerCik: "00126380",
+        market: "KR",
+        symbol: "005930",
+      },
+      {
+        dartCorpCode: "00164779",
+        displayName: "SK하이닉스",
+        issuerCik: "00164779",
+        market: "KR",
+        symbol: "000660",
+      },
+    ],
+  },
+  {
+    id: "semiconductors",
+    label: "미국 반도체",
+    source: "sec",
+    issuers: [
+      { issuerCik: "0001045810", market: "US", symbol: "NVDA", displayName: "NVIDIA" },
+      { issuerCik: "0000002488", market: "US", symbol: "AMD", displayName: "AMD" },
+      { issuerCik: "0001730168", market: "US", symbol: "AVGO", displayName: "Broadcom" },
+      { issuerCik: "0000723125", market: "US", symbol: "MU", displayName: "Micron" },
+      { issuerCik: "0000050863", market: "US", symbol: "INTC", displayName: "Intel" },
     ],
   },
   {
     id: "ai-platforms",
     label: "AI 플랫폼",
+    source: "sec",
     issuers: [
-      { issuerCik: "0000789019", symbol: "MSFT", displayName: "Microsoft" },
-      { issuerCik: "0001652044", symbol: "GOOGL", displayName: "Alphabet" },
-      { issuerCik: "0001326801", symbol: "META", displayName: "Meta Platforms" },
-      { issuerCik: "0001018724", symbol: "AMZN", displayName: "Amazon" },
+      { issuerCik: "0000789019", market: "US", symbol: "MSFT", displayName: "Microsoft" },
+      { issuerCik: "0001652044", market: "US", symbol: "GOOGL", displayName: "Alphabet" },
+      { issuerCik: "0001326801", market: "US", symbol: "META", displayName: "Meta Platforms" },
+      { issuerCik: "0001018724", market: "US", symbol: "AMZN", displayName: "Amazon" },
     ],
   },
   {
     id: "energy",
     label: "정유/에너지",
+    source: "sec",
     issuers: [
-      { issuerCik: "0000034088", symbol: "XOM", displayName: "Exxon Mobil" },
-      { issuerCik: "0000093410", symbol: "CVX", displayName: "Chevron" },
-      { issuerCik: "0001163165", symbol: "COP", displayName: "ConocoPhillips" },
-      { issuerCik: "0000797468", symbol: "OXY", displayName: "Occidental Petroleum" },
-      { issuerCik: "0001035002", symbol: "VLO", displayName: "Valero Energy" },
+      { issuerCik: "0000034088", market: "US", symbol: "XOM", displayName: "Exxon Mobil" },
+      { issuerCik: "0000093410", market: "US", symbol: "CVX", displayName: "Chevron" },
+      { issuerCik: "0001163165", market: "US", symbol: "COP", displayName: "ConocoPhillips" },
+      { issuerCik: "0000797468", market: "US", symbol: "OXY", displayName: "Occidental Petroleum" },
+      { issuerCik: "0001035002", market: "US", symbol: "VLO", displayName: "Valero Energy" },
     ],
   },
 ];
@@ -415,6 +486,50 @@ function firstSearchParam(value: string | string[] | undefined): string | undefi
   return Array.isArray(value) ? value[0] : value;
 }
 
+function toDartIssuer(issuer: BoardIssuer): DartElestockIssuer {
+  if (issuer.dartCorpCode === undefined) {
+    throw new Error(`Missing OpenDART corp code for ${issuer.symbol}`);
+  }
+
+  return {
+    corpCode: issuer.dartCorpCode,
+    displayName: issuer.displayName,
+    stockCode: issuer.symbol,
+  };
+}
+
+async function openDartFixtureFetch(url: string | URL | Request): Promise<Response> {
+  const corpCode = new URL(String(url)).searchParams.get("corp_code");
+  const isSamsung = corpCode === "00126380";
+
+  return new Response(
+    JSON.stringify({
+      status: "000",
+      message: "정상",
+      list: [
+        {
+          rcept_no: isSamsung ? "20260705000001" : "20260705000002",
+          rcept_dt: isSamsung ? "20260704" : "20260703",
+          corp_code: corpCode,
+          corp_name: isSamsung ? "삼성전자" : "SK하이닉스",
+          repror: isSamsung ? "홍길동" : "김하이닉",
+          isu_exctv_rgist_at: "등기임원",
+          isu_exctv_ofcps: isSamsung ? "대표이사" : "사장",
+          isu_main_shrholdr: "-",
+          sp_stock_lmp_cnt: isSamsung ? "10,000" : "5,000",
+          sp_stock_lmp_irds_cnt: isSamsung ? "-1,200" : "300",
+          sp_stock_lmp_rate: "0.01",
+          sp_stock_lmp_irds_rate: isSamsung ? "-0.01" : "0.01",
+        },
+      ],
+    }),
+    {
+      headers: { "content-type": "application/json" },
+      status: 200,
+    },
+  );
+}
+
 function boardCacheKey(theme: ThemeTab): string {
   return `${theme.id}:${theme.issuers.map((issuer) => issuer.symbol).join(",")}`;
 }
@@ -423,7 +538,7 @@ function themeHref(theme: ThemeTab): string {
   return issuerHref(theme, theme.issuers[0]);
 }
 
-function issuerHref(theme: ThemeTab, issuer: InsiderTradeRadarIssuer): string {
+function issuerHref(theme: ThemeTab, issuer: BoardIssuer): string {
   const params = new URLSearchParams();
   if (theme.id !== defaultThemeId) {
     params.set("theme", theme.id);
@@ -449,6 +564,8 @@ type BoardRowViewModel = {
 };
 
 const tickerLogoDomains: Record<string, string> = {
+  "000660": "skhynix.com",
+  "005930": "samsung.com",
   AMD: "amd.com",
   AMZN: "amazon.com",
   AVGO: "broadcom.com",
@@ -466,6 +583,8 @@ const tickerLogoDomains: Record<string, string> = {
 };
 
 const tickerKoreanNames: Record<string, string> = {
+  "000660": "SK하이닉스",
+  "005930": "삼성전자",
   AMD: "AMD",
   AMZN: "아마존",
   AVGO: "브로드컴",
@@ -483,6 +602,8 @@ const tickerKoreanNames: Record<string, string> = {
 };
 
 const tickerAvatarPalette: Record<string, { background: string; foreground: string }> = {
+  "0006": { background: "#FFF7ED", foreground: "#EA580C" },
+  "0059": { background: "#E0F2FE", foreground: "#075985" },
   AMD: { background: "#F2F4F7", foreground: "#111827" },
   AMZN: { background: "#FFF7ED", foreground: "#9A3412" },
   AVGO: { background: "#FCE7F3", foreground: "#9D174D" },
@@ -501,7 +622,7 @@ const tickerAvatarPalette: Record<string, { background: string; foreground: stri
 
 function rowsForBoard(
   board: InsiderSaleBoard,
-  activeIssuer: InsiderTradeRadarIssuer | null,
+  activeIssuer: BoardIssuer | null,
 ): BoardRowViewModel[] {
   const visibleRows =
     activeIssuer === null
@@ -525,6 +646,10 @@ function rowsForBoard(
 }
 
 function tradeAmountLabel(row: InsiderSaleBoardRow): string {
+  if (isDartOwnershipRow(row)) {
+    return row.shares === null ? "증감 수량 없음" : `${formatShareQuantity(row.shares)}주`;
+  }
+
   if (shouldShowShareQuantity(row)) {
     return row.shares === null ? "수량 없음" : `${formatShareQuantity(row.shares)}주`;
   }
@@ -549,6 +674,10 @@ function shouldShowShareQuantity(row: InsiderSaleBoardRow): boolean {
   return amount === null || !Number.isFinite(amount) || amount === 0;
 }
 
+function isDartOwnershipRow(row: InsiderSaleBoardRow): boolean {
+  return row.transactionCode.startsWith("DART_");
+}
+
 function scaleTone(row: InsiderSaleBoardRow): BoardRowViewModel["scaleTone"] {
   if (row.transactionCategory === "excluded") {
     return "excluded";
@@ -558,6 +687,18 @@ function scaleTone(row: InsiderSaleBoardRow): BoardRowViewModel["scaleTone"] {
 }
 
 function reasonLabel(row: InsiderSaleBoardRow): string {
+  if (row.transactionCode === "DART_DECREASE") {
+    return "매도";
+  }
+
+  if (row.transactionCode === "DART_INCREASE") {
+    return "매수";
+  }
+
+  if (row.transactionCode === "DART_UNCHANGED") {
+    return "변동 없음";
+  }
+
   if (row.transactionCategory === "eligible_sale") {
     return "매도";
   }
@@ -582,6 +723,18 @@ function reasonTone(row: InsiderSaleBoardRow): BoardRowViewModel["reasonTone"] {
 }
 
 function reasonDescription(row: InsiderSaleBoardRow): string {
+  if (row.transactionCode === "DART_DECREASE") {
+    return "OpenDART 임원·주요주주 소유보고에서 특정증권등 소유 수가 감소한 보고입니다. 전광판에서는 매도로 통일 표시하지만 실제 장내 매도인지까지는 원문 확인이 필요합니다.";
+  }
+
+  if (row.transactionCode === "DART_INCREASE") {
+    return "OpenDART 임원·주요주주 소유보고에서 특정증권등 소유 수가 증가한 보고입니다. 전광판에서는 매수로 통일 표시하지만 실제 장내 매수인지까지는 원문 확인이 필요합니다.";
+  }
+
+  if (row.transactionCode === "DART_UNCHANGED") {
+    return "OpenDART 임원·주요주주 소유보고에서 특정증권등 소유 수 변동이 확인되지 않은 보고입니다.";
+  }
+
   if (row.transactionCategory === "eligible_sale") {
     return "수량과 가격이 확인되는 보통주 매도입니다. 내부자의 실제 매도 신호로 읽을 수 있는 거래입니다.";
   }
@@ -606,38 +759,6 @@ function issuerDisplayName(symbol: string, fallbackName: string): string {
   return tickerKoreanNames[symbol] ?? fallbackName;
 }
 
-function summaryLabel(summary: InsiderSaleBoard["summary"]): string {
-  if (summary.filingsScanned === 0) {
-    return "최근 Form 4 확인 대상 없음";
-  }
-
-  const base = `최근 Form 4 ${summary.filingsScanned}건 · 거래 ${summary.transactionsScanned}건 확인`;
-  const exclusion = exclusionReasonSummary(summary.excludedReasons);
-
-  return exclusion === null ? base : `${base} · ${exclusion} 제외`;
-}
-
-function summaryWithEligibilityNote(summary: InsiderSaleBoard["summary"]): string {
-  if (summary.excludedReasons.length > 0) {
-    return summaryLabel(summary);
-  }
-
-  return `${summaryLabel(summary)} · 보상·세금 원천징수·옵션 행사는 제외 기준`;
-}
-
-function exclusionReasonSummary(
-  reasons: readonly InsiderSaleBoardExcludedReasonCount[],
-): string | null {
-  if (reasons.length === 0) {
-    return null;
-  }
-
-  return reasons
-    .slice(0, 3)
-    .map((entry) => `${excludedReasonLabel(entry.reason)} ${entry.count}건`)
-    .join(" · ");
-}
-
 function excludedReasonLabel(reason: SecForm4ExcludedReason): string {
   switch (reason) {
     case "award":
@@ -653,7 +774,7 @@ function excludedReasonLabel(reason: SecForm4ExcludedReason): string {
     case "option_exercise":
       return "옵션 행사";
     case "tax_withholding":
-      return "세금 원천징수";
+      return "세금";
     case "unsupported_code":
       return "기타 코드";
   }
@@ -729,7 +850,8 @@ function tickerAvatarSrc(ticker: string): string {
 }
 
 function tickerLogoUrl(ticker: string): string | null {
-  const domain = tickerLogoDomains[tickerAvatarLabel(ticker)];
+  const normalized = ticker.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const domain = tickerLogoDomains[normalized] ?? tickerLogoDomains[tickerAvatarLabel(ticker)];
   return domain === undefined
     ? null
     : `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;

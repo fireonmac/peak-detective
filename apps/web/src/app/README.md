@@ -4,7 +4,7 @@ Next.js App Router의 홈 surface와 route handler가 위치한다.
 
 ## 현재 홈 역할
 
-홈은 현재 **SEC 내부자 매수·매도 전광판 V0**다.
+홈은 현재 **OpenDART + SEC 내부자·주요주주 보유 증감 전광판 V0**다.
 
 상세 주식 분석 도구로 확장하지 않기 위해 홈에는 테마 탭과 전광판의 다음 열만 둔다.
 
@@ -16,24 +16,29 @@ Next.js App Router의 홈 surface와 route handler가 위치한다.
 
 검색, 종목 상세 페이지, 실시간 가격 차트, 재무제표, 뉴스, 목표가, 기술적 지표는 홈 V0 범위가 아니다.
 
-홈은 설명형 랜딩이나 큰 페이지 제목을 두지 않는다. 첫 화면은 테마별 전광판 surface이며, SEC 조회 실패나 표시할 내부자 거래 없음은 원장 행이 아니라 표 영역의 빈 상태로 분리한다.
+홈은 설명형 랜딩이나 큰 페이지 제목을 두지 않는다. 첫 화면은 테마별 전광판 surface이며, OpenDART/SEC 조회 실패나 표시할 거래 없음은 원장 행이 아니라 표 영역의 빈 상태로 분리한다.
 
 ## 데이터 경계
 
-V0는 [D-023](../../../../docs/decisions.md#d-023--sec-전광판-v0는-서버-캐시-live-slice로-먼저-검증한다)에 따라 Next.js 서버에서 SEC EDGAR를 읽고 15분 프로세스 캐시로 표시한다.
+V0는 [D-023](../../../../docs/decisions.md#d-023--sec-전광판-v0는-서버-캐시-live-slice로-먼저-검증한다)과 D-024에 따라 Next.js 서버에서 OpenDART와 SEC EDGAR를 읽고 15분 프로세스 캐시로 표시한다.
 
+- 한국 source: OpenDART `elestock.json`
+  - 대상 issuer: `한국 반도체` 탭의 삼성전자, SK하이닉스
+  - 표시 값: 임원·주요주주 특정증권등 소유 증감 수
+  - 사유 라벨: 화면에서는 SEC 행과 맞춰 `매수`, `매도`, `변동 없음`으로 통일한다.
+  - 주의: OpenDART 소유 증감은 실제 장내 매수·매도 체결을 직접 보장하지 않으므로 hover/focus 설명에 한계를 남긴다.
 - source: SEC `data.sec.gov/submissions/CIK##########.json`와 Ownership XML
-- 대상 issuer: `반도체`, `AI 플랫폼`, `정유/에너지` 탭의 감시 universe로 한정한다.
-  - 반도체: NVIDIA, AMD, Broadcom, Micron, Intel
+- 대상 issuer: `미국 반도체`, `AI 플랫폼`, `정유/에너지` 탭의 감시 universe로 한정한다.
+  - 미국 반도체: NVIDIA, AMD, Broadcom, Micron, Intel
   - AI 플랫폼: Microsoft, Alphabet, Meta, Amazon
   - 정유/에너지: Exxon Mobil, Chevron, ConocoPhillips, Occidental Petroleum, Valero Energy
 - 표시 거래: 조회한 non-derivative transaction을 모두 전광판 행으로 표시한다.
 - 적격 거래: 보통주 거래 코드 `S`, 처분 코드 `D`, 수량·가격이 있는 매도와 거래 코드 `P` 매수
 - 제외 거래: `F`, `A`, `G`, `M` 등 세금 원천징수, 보상, 증여, 행사 맥락. 행에는 제외 사유를 표시하고 hover/focus 설명으로 왜 적격 매수·매도에서 제외했는지 설명한다.
 - 거래일은 `오늘`, `N일 전`, `N년 전`처럼 상대 시간으로 표시하고 hover/focus에서 정확한 날짜를 표시한다.
-- 빈 상태는 짧은 상태명만 표시하고, 거래 행이 있을 때만 source meta에 최근 Form 4 확인 건수, 거래 건수, 제외 사유 요약을 표시한다.
+- 빈 상태는 짧은 상태명만 표시한다.
 - 개별 Ownership XML 조회가 실패한 filing은 제외하고, submissions 조회 자체가 실패한 경우에만 전광판 실패 상태를 표시한다.
-- attribution: 전광판 하단에 `SEC Form 4 · 내부자 매수·매도 표시 · 매매 신호 아님`을 표시한다.
+- source attribution과 조회 건수 meta는 홈 V0 화면에 노출하지 않는다.
 - production 전환 조건: 공개 배포와 반복 트래픽 전에는 `ingest-insider-trades` Job이 PostgreSQL에 저장한 값을 RSC가 조회하도록 되돌린다.
 
 가격 source를 아직 붙이지 않았으므로 `고점 근접도`는 이번 화면에 표시하지 않는다.
@@ -53,10 +58,10 @@ V0는 [D-023](../../../../docs/decisions.md#d-023--sec-전광판-v0는-서버-�
 - 실제 데이터와 placeholder 데이터를 같은 행에서 섞지 않는다.
 - 내부자 매수·매도는 매매 신호나 가격 예측으로 표현하지 않는다.
 - 전광판은 “걸린 장면”을 보여주는 표면이며 종목 분석 페이지로 확장하지 않는다.
-- 테마 탭은 SEC 전체 탐색이 아니라 의도적으로 감시하는 universe 선택이다.
+- 테마 탭은 전체 시장 탐색이 아니라 의도적으로 감시하는 universe 선택이다.
 - 각 테마 아래에는 현재 감시 대상 issuer를 로고와 라벨로 표시해 사용자가 어떤 기업 묶음을 보고 있는지 즉시 알 수 있게 한다.
-- 테마 탭과 감시 대상 issuer 칩은 모두 단일 issuer 조회로 동작한다. live SEC direct 조회 단계에서는 테마 전체 조회를 제공하지 않는다.
-- 새 데이터 연결은 SEC EDGAR adapter와 화면 DTO를 분리해 붙인다.
+- 테마 탭과 감시 대상 issuer 칩은 모두 단일 issuer 조회로 동작한다. live direct 조회 단계에서는 테마 전체 조회를 제공하지 않는다.
+- 새 데이터 연결은 OpenDART/SEC adapter와 화면 DTO를 분리해 붙인다.
 - visible page shell, hero, 설명 카드 없이 전광판 자체가 홈의 첫 화면이 된다.
 
 ## 주요 파일

@@ -212,6 +212,19 @@
 - 검증 방법: SEC fetch는 `User-Agent`를 보내고, 테스트는 network stub으로 고정한다. 홈은 실패 시 실패 행을 보여주고 전체 페이지를 깨뜨리지 않는다.
 - 영향받는 문서와 코드: `@architecture`, 홈 README, Phase 5 활성 계획, `packages/insider-trades`, `apps/web/src/app/page.tsx`.
 
+### D-024 — 한국 반도체 전광판은 OpenDART 임원·주요주주 소유보고로 시작한다
+
+- 날짜: 2026-07-05
+- 상태: 채택
+- 맥락: SEC 전광판만으로는 한국 사용자가 삼성전자·SK하이닉스 같은 국내 대표 종목을 볼 수 없어 제품 감각이 반쪽으로 보인다. 한국 내부자 거래에 대응하는 무료 공개 source로 OpenDART 지분공시 종합정보의 `임원ㆍ주요주주 소유보고` API가 있으며, 특정증권등 소유 수와 증감 수를 제공한다.
+- 선택지: 한국 종목을 계속 보류 / OpenDART 공시 목록만 표시 / OpenDART `elestock.json`으로 보유 증감 행을 표시
+- 결정: 홈의 기본 테마를 `한국 반도체`로 두고 삼성전자·SK하이닉스를 OpenDART `elestock.json`으로 조회한다. 행 라벨은 SEC 행과 맞춰 `매수/매도`로 표시하되, hover/focus 설명과 source meta에 `보유 증감 기준`, `매매 신호 아님`을 남긴다.
+- 선택 이유: 전광판의 1차 스캔 언어는 미국·한국 행 모두 `매수/매도`로 맞춰 직관성을 높이고, 실제 장내 거래 체결 여부는 보조 설명에서 과장하지 않는다.
+- 포기한 것: 한국 데이터를 SEC Form 4와 완전히 같은 의미의 내부자 매수·매도 원장으로 취급하는 방식.
+- 재검토 트리거: OpenDART rate limit 또는 상업 재표시 조건이 공개 배포에 부적합하다고 확인될 때, KRX/FnGuide/Koscom 등 더 정확한 거래 주체 source 계약이 생길 때, 원문 보고서 파싱으로 실제 취득·처분 사유를 더 세분화할 때.
+- 검증 방법: OpenDART live 응답은 로컬 API key로 삼성전자·SK하이닉스 정상 응답을 확인하고, 테스트는 network stub으로 고정한다.
+- 영향받는 문서와 코드: `@architecture`, 홈 README, `packages/insider-trades`, `apps/web/src/app/page.tsx`.
+
 ## 새 결정 템플릿
 
 ```md

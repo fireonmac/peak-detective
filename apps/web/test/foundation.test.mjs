@@ -36,6 +36,7 @@ test("home page keeps the public-source reset surface without domestic fixture l
   expect(homePage).toMatch(/내부자 매수·매도 전광판/);
   expect(homePage).toMatch(/boardColumns/);
   expect(homePage).toMatch(/SecEdgarFilingProvider/);
+  expect(homePage).toMatch(/createOpenDartElestockBoardService/);
   expect(homePage).toMatch(/createInsiderSaleBoardService/);
   expect(homePage).not.toMatch(/PageShell/);
   expect(homePage).not.toMatch(/publicSignalCandidates/);

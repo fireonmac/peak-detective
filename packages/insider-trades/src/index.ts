@@ -1,4 +1,5 @@
 export * from "./filing-provider.ts";
+export * from "./dart-elestock-board-service.ts";
 export * from "./radar-service.ts";
 export * from "./sale-board-service.ts";
 export * from "./sec-edgar-provider.ts";
