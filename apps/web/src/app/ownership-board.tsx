@@ -83,10 +83,10 @@ function BoardControls({
                 <a
                   aria-current={isActive ? "page" : undefined}
                   className={[
-                    "inline-flex min-h-7 items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-medium leading-none transition-colors",
+                    "inline-flex min-h-7 items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-[11px] font-medium leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                     isActive
-                      ? "border-foreground bg-background text-foreground"
-                      : "border-transparent bg-transparent text-muted-foreground hover:bg-background hover:text-foreground",
+                      ? "bg-muted text-foreground"
+                      : "bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                   ].join(" ")}
                   href={issuerHref(activeTheme, issuer)}
                 >

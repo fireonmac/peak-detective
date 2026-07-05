@@ -28,7 +28,7 @@ const tickerLogoDomains: Record<string, string> = {
   AVGO: "broadcom.com",
   COP: "conocophillips.com",
   CVX: "chevron.com",
-  GOOGL: "abc.xyz",
+  GOOGL: "google.com",
   INTC: "intel.com",
   META: "meta.com",
   MSFT: "microsoft.com",
