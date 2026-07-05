@@ -7,12 +7,12 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 5 |
-| 현재 목표 | SEC 내부자 매도 전광판 placeholder로 홈 surface 정리 |
-| 활성 계획 | [Phase 5 무료 공개 지표 전환 V0](plans/active/phase-5-free-public-signals-v0.md) |
+| 현재 목표 | 다음 무료 공개 source 세로 슬라이스 선정 |
+| 활성 계획 | 없음 |
 | 대기 계획 | [Phase 5 수급 손바뀜 V0](plans/pending/phase-5-investor-flow-v0.md) |
-| 마지막 완료 작업 | [Phase 5 빚투 지표 V0](plans/completed/phase-5-margin-supply-v0.md) |
+| 마지막 완료 작업 | [Phase 5 무료 공개 지표 전환 V0](plans/completed/phase-5-free-public-signals-v0.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | SEC EDGAR 내부자 매도 adapter와 전광판 DTO 계약 설계 |
+| 다음 작업 | 한국/미국 통합 전광판 source spike |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,11 +20,11 @@
 
 ### Now
 
-- Phase 5: 국내 fixture/회색지대 홈 surface 제거와 SEC 내부자 매도 전광판 placeholder 정리
+- Phase 5: 한국/미국 통합 전광판 source spike 범위 확정
 
 ### Next
 
-- Phase 5: SEC EDGAR 내부자 매도 source 이용 조건과 첫 세로 슬라이스 확정
+- Phase 5: OpenDART 또는 한국거래소 승인형 source로 한국 종목 disclosure/거래 주체 layer를 붙일 수 있는지 검증
 
 ### Later
 

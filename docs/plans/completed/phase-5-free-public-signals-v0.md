@@ -1,8 +1,9 @@
 ---
 id: phase-5-free-public-signals-v0
 phase: 5
-status: active
+status: completed
 updated: 2026-07-05
+completed: 2026-07-05
 ---
 
 # Phase 5 — 무료 공개 지표 전환 V0
