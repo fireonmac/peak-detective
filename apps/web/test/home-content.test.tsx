@@ -1,9 +1,14 @@
 import { renderToReadableStream } from "react-dom/server";
 import { expect, test } from "vitest";
+import RootLayout from "../src/app/layout.tsx";
 import Home from "../src/app/page.tsx";
 
 async function renderHomeToHtml(props?: Parameters<typeof Home>[0]): Promise<string> {
-  const stream = await renderToReadableStream(await Home(props));
+  const stream = await renderToReadableStream(
+    RootLayout({
+      children: await Home(props),
+    }),
+  );
   await stream.allReady;
 
   return new Response(stream).text();

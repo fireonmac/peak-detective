@@ -66,6 +66,11 @@ V0는 [D-023](../../../../docs/decisions.md#d-023--sec-전광판-v0는-서버-�
 
 ## 주요 파일
 
-- `page.tsx`: 내부자 매수·매도 전광판 V0
-- `page.tsx` 내부 Suspense fallback: 전환 중 표 영역 skeleton
+- `layout.tsx`: 사이트 shell 적용
+- `page.tsx`: 홈 route 본문 조립과 search param 선택
+- `site-shell.tsx`: 사이트 헤더, 푸터, 공통 광고 placeholder
+- `ownership-board.tsx`: 내부자·주요주주 전광판 UI와 Suspense fallback
+- `ownership-board-config.ts`: 테마, issuer, URL 선택 계약
+- `ownership-board-data.ts`: OpenDART/SEC 조회와 프로세스 캐시
+- `ownership-board-view-model.ts`: 행 표시 라벨, 로고, 날짜·금액 포맷
 - `README.md`: 홈 surface 계약과 범위 기록
