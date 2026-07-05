@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteNavigation } from "./site-navigation.tsx";
 
 export function AdSensePlaceholder() {
   return (
@@ -43,15 +43,7 @@ export function ProductHeader() {
 
       <div className="mx-auto flex min-h-12 w-full max-w-6xl items-center gap-7 px-4 sm:px-6 lg:px-8">
         <p className="shrink-0 text-xl font-black leading-none tracking-tight text-foreground">고점탐정</p>
-        <nav aria-label="사이트 내비게이션" className="flex min-w-0 items-center gap-5 text-sm font-semibold">
-          <Link
-            aria-current="page"
-            className="relative flex h-12 items-center text-foreground after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-foreground"
-            href="/"
-          >
-            내부자 매수·매도
-          </Link>
-        </nav>
+        <SiteNavigation />
       </div>
     </header>
   );
