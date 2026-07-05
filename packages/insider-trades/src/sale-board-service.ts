@@ -38,7 +38,7 @@ export interface InsiderSaleBoardExcludedReasonCount {
 
 export interface InsiderSaleBoardRow {
   id: string;
-  direction: "purchase" | "sale";
+  direction: "neutral" | "purchase" | "sale";
   issuerSymbol: string;
   issuerName: string;
   ownerName: string | null;

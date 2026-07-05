@@ -32,6 +32,24 @@ test("OpenDART elestock board service maps ownership changes into board rows", a
             sp_stock_lmp_rate: "0.01",
             sp_stock_lmp_irds_rate: "-0.01",
           },
+          ...(corpCode === "00164779"
+            ? [
+                {
+                  rcept_no: "20260705000003",
+                  rcept_dt: "20260702",
+                  corp_code: corpCode,
+                  corp_name: "SK하이닉스",
+                  repror: "변동안",
+                  isu_exctv_rgist_at: "비등기임원",
+                  isu_exctv_ofcps: "담당",
+                  isu_main_shrholdr: "-",
+                  sp_stock_lmp_cnt: "5,000",
+                  sp_stock_lmp_irds_cnt: "0",
+                  sp_stock_lmp_rate: "0.01",
+                  sp_stock_lmp_irds_rate: "0.00",
+                },
+              ]
+            : []),
         ],
       });
     },
@@ -44,7 +62,7 @@ test("OpenDART elestock board service maps ownership changes into board rows", a
     statusLabel: "OpenDART 연결됨",
     sourceLabel: "OpenDART 임원·주요주주 소유보고 · 보유 증감 기준 · 매매 신호 아님",
   });
-  expect(board.rows).toHaveLength(2);
+  expect(board.rows).toHaveLength(3);
   expect(board.rows[0]).toMatchObject({
     issuerSymbol: "005930",
     issuerName: "삼성전자",
@@ -64,12 +82,22 @@ test("OpenDART elestock board service maps ownership changes into board rows", a
     transactionCode: "DART_INCREASE",
     shares: "300",
   });
+  expect(board.rows[2]).toMatchObject({
+    issuerSymbol: "000660",
+    issuerName: "SK하이닉스",
+    ownerName: "변동안",
+    direction: "neutral",
+    transactionCategory: "excluded",
+    excludedReason: "unsupported_code",
+    transactionCode: "DART_UNCHANGED",
+    shares: "0",
+  });
   expect(board.summary).toEqual({
-    displayedTransactions: 2,
-    excludedReasons: [],
-    excludedTransactions: 0,
+    displayedTransactions: 3,
+    excludedReasons: [{ reason: "unsupported_code", count: 1 }],
+    excludedTransactions: 1,
     filingsScanned: 2,
-    transactionsScanned: 2,
+    transactionsScanned: 3,
   });
 });
 

@@ -1,9 +1,11 @@
 import type {
   InsiderSaleBoard,
+  InsiderSaleBoardExcludedReasonCount,
   InsiderSaleBoardRow,
   InsiderSaleBoardService,
   InsiderSaleBoardSummary,
 } from "./sale-board-service.ts";
+import type { SecForm4ExcludedReason } from "./sec-form-4-ownership-xml.ts";
 
 export interface DartElestockIssuer {
   corpCode: string;
@@ -72,6 +74,9 @@ export function createOpenDartElestockBoardService(
               right.transactionDate.getTime() - left.transactionDate.getTime(),
           )
           .slice(0, maxRows);
+        const excludedReasons = rows
+          .map((row) => row.excludedReason)
+          .filter((reason): reason is SecForm4ExcludedReason => reason !== null);
 
         return {
           id: "dart-elestock-board",
@@ -84,8 +89,8 @@ export function createOpenDartElestockBoardService(
             filingsScanned: options.issuers.length,
             transactionsScanned: items.length,
             displayedTransactions: rows.length,
-            excludedTransactions: 0,
-            excludedReasons: [],
+            excludedTransactions: excludedReasons.length,
+            excludedReasons: countExcludedReasons(excludedReasons),
           },
           rows,
         };
@@ -144,7 +149,7 @@ function toBoardRow(
     return null;
   }
 
-  const direction = changeCount < 0 ? "sale" : "purchase";
+  const direction = changeCount < 0 ? "sale" : changeCount > 0 ? "purchase" : "neutral";
   const transactionCode =
     changeCount < 0 ? "DART_DECREASE" : changeCount > 0 ? "DART_INCREASE" : "DART_UNCHANGED";
   const absoluteChange = Math.abs(changeCount);
@@ -208,6 +213,19 @@ function emptySummary(): InsiderSaleBoardSummary {
     excludedTransactions: 0,
     excludedReasons: [],
   };
+}
+
+function countExcludedReasons(
+  reasons: readonly SecForm4ExcludedReason[],
+): InsiderSaleBoardExcludedReasonCount[] {
+  const reasonCounts = new Map<SecForm4ExcludedReason, number>();
+  for (const reason of reasons) {
+    reasonCounts.set(reason, (reasonCounts.get(reason) ?? 0) + 1);
+  }
+
+  return Array.from(reasonCounts.entries())
+    .map(([reason, count]) => ({ reason, count }))
+    .sort((left, right) => right.count - left.count || left.reason.localeCompare(right.reason));
 }
 
 function isRecord(value: unknown): value is OpenDartElestockItem {

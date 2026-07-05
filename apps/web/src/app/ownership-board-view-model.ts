@@ -159,7 +159,7 @@ function isDartOwnershipRow(row: InsiderSaleBoardRow): boolean {
 }
 
 function scaleTone(row: InsiderSaleBoardRow): BoardRowViewModel["scaleTone"] {
-  if (row.transactionCategory === "excluded") {
+  if (row.direction === "neutral" || row.transactionCategory === "excluded") {
     return "excluded";
   }
 
