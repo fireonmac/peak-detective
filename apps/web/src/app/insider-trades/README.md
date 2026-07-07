@@ -22,7 +22,7 @@ OpenDART + SEC 내부자·주요주주 보유 증감 전광판 route다.
 
 ## 데이터 경계
 
-V0는 [D-023](../../../../../docs/development/decisions.md#d-023-sec-전광판-v0는-서버-캐시-live-slice로-먼저-검증한다)과 [D-024](../../../../../docs/product/decisions.md#d-024-한국-반도체-전광판은-opendart-임원주요주주-소유보고로-시작한다)에 따라 Next.js 서버에서 OpenDART와 SEC EDGAR를 읽고 15분 프로세스 캐시로 표시한다.
+V0는 [D-023]과 [D-024]에 따라 Next.js 서버에서 OpenDART와 SEC EDGAR를 읽고 15분 프로세스 캐시로 표시한다.
 
 - 한국 source: OpenDART `elestock.json`
   - 대상 issuer: `한국 반도체` 탭의 삼성전자, SK하이닉스
@@ -79,3 +79,6 @@ V0는 [D-023](../../../../../docs/development/decisions.md#d-023-sec-전광판-v
 - `_lib/view-model.ts`: 행 표시 라벨, 상장 시장, 날짜·금액 포맷
 - `_lib/test-fixtures.ts`: route 테스트용 외부 source fixture
 - `*.test.tsx`: route/component 옆에 둔 colocated test
+
+[D-023]: ../../../../../docs/development/decisions.md#d-023-sec-전광판-v0는-서버-캐시-live-slice로-먼저-검증한다
+[D-024]: ../../../../../docs/product/decisions.md#d-024-한국-반도체-전광판은-opendart-임원주요주주-소유보고로-시작한다
