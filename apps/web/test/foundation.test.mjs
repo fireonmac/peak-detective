@@ -22,15 +22,19 @@ const insiderTradesPage = await readFile(
   new URL("../src/app/insider-trades/page.tsx", import.meta.url),
   "utf8",
 );
-const ownershipBoard = await readFile(
-  new URL("../src/app/ownership-board.tsx", import.meta.url),
+const insiderTradesBoard = await readFile(
+  new URL("../src/app/insider-trades/_components/insider-trades-board.tsx", import.meta.url),
   "utf8",
 );
-const ownershipBoardData = await readFile(
-  new URL("../src/app/ownership-board-data.ts", import.meta.url),
+const insiderTradesBoardTable = await readFile(
+  new URL("../src/app/insider-trades/_components/insider-trades-board-table.tsx", import.meta.url),
   "utf8",
 );
-const homeSurface = `${homePage}\n${insiderTradesPage}\n${ownershipBoard}\n${ownershipBoardData}`;
+const insiderTradesBoardData = await readFile(
+  new URL("../src/app/insider-trades/_lib/data.ts", import.meta.url),
+  "utf8",
+);
+const homeSurface = `${homePage}\n${insiderTradesPage}\n${insiderTradesBoard}\n${insiderTradesBoardTable}\n${insiderTradesBoardData}`;
 
 test("web foundation keeps strict TypeScript and required project commands", () => {
   expect(tsconfigError).toBeUndefined();
@@ -49,11 +53,11 @@ test("home page keeps the public-source reset surface without domestic fixture l
   expect(homePage).toMatch(/redirect/);
   expect(homePage).toMatch(/homeRedirectHref/);
   expect(insiderTradesPage).toMatch(/내부자 매수·매도 전광판/);
-  expect(insiderTradesPage).toMatch(/InsiderOwnershipBoard/);
-  expect(ownershipBoard).toMatch(/boardColumns/);
-  expect(ownershipBoardData).toMatch(/SecEdgarFilingProvider/);
-  expect(ownershipBoardData).toMatch(/createOpenDartElestockBoardService/);
-  expect(ownershipBoardData).toMatch(/createInsiderSaleBoardService/);
+  expect(insiderTradesPage).toMatch(/InsiderTradesBoard/);
+  expect(insiderTradesBoardTable).toMatch(/boardColumns/);
+  expect(insiderTradesBoardData).toMatch(/SecEdgarFilingProvider/);
+  expect(insiderTradesBoardData).toMatch(/createOpenDartElestockBoardService/);
+  expect(insiderTradesBoardData).toMatch(/createInsiderSaleBoardService/);
   expect(homeSurface).not.toMatch(/PageShell/);
   expect(homeSurface).not.toMatch(/publicSignalCandidates/);
   expect(homeSurface).not.toMatch(/MarginCallPressureBoard/);

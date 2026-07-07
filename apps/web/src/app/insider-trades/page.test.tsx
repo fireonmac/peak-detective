@@ -1,9 +1,9 @@
 import { renderToReadableStream } from "react-dom/server";
 import { expect, test } from "vitest";
-import RootLayout from "../src/app/layout.tsx";
-import Home from "../src/app/page.tsx";
-import InsiderTradesPage from "../src/app/insider-trades/page.tsx";
-import { homeRedirectHref } from "../src/app/ownership-board-config.ts";
+import RootLayout from "../layout.tsx";
+import Home from "../page.tsx";
+import InsiderTradesPage from "./page.tsx";
+import { homeRedirectHref } from "./_lib/config.ts";
 
 async function renderInsiderTradesToHtml(props?: Parameters<typeof InsiderTradesPage>[0]): Promise<string> {
   const stream = await renderToReadableStream(
@@ -28,7 +28,7 @@ test("home redirects to the insider trades board route", async () => {
   ).rejects.toThrow("NEXT_REDIRECT");
 });
 
-test("insider trades content renders Korean semiconductor ownership rows by default", async () => {
+test("insider trades content renders Korean semiconductor rows by default", async () => {
   const html = await renderInsiderTradesToHtml();
   const headerHtml = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
   const footerHtml = html.slice(html.indexOf("<footer"), html.indexOf("</footer>"));
@@ -104,7 +104,7 @@ test("insider trades content renders Korean semiconductor ownership rows by defa
   expect(html).toContain("2026년 7월 04일");
   expect(html).not.toContain('title="2026년 6월 22일"');
   expect(html).toMatch(/오늘|[0-9,]+일 전|[0-9,]+년 전/);
-  expect(html).not.toContain("OpenDART 임원·주요주주 소유보고 · 보유 증감 기준 · 매매 신호 아님");
+  expect(html).not.toContain("OpenDART 임원·주요주주 소유보고 · 보유 증감 기준 · 투자 판단 아님");
   expect(html).not.toContain("OpenDART 1개사 · 보고 1건 확인");
   expect(html).not.toContain("최근 Form 4 1건 · 거래 1건 확인");
   expect(html).not.toContain("보상·세금 원천징수·옵션 행사는 제외 기준");
@@ -148,7 +148,7 @@ test("insider trades content still renders SEC rows for the US semiconductor the
   expect(html).toContain("1.1만 달러");
   expect(html).toContain("500주");
   expect(html).toContain("2026년 6월 22일");
-  expect(html).not.toContain("SEC Form 4 · 내부자 매수·매도 표시 · 매매 신호 아님");
+  expect(html).not.toContain("SEC Form 4 · 내부자 매수·매도 표시 · 투자 판단 아님");
   expect(html).not.toContain("최근 Form 4 1건 · 거래 4건 확인");
   expect(html).not.toContain("옵션 행사 1건");
   expect(html).not.toContain("세금 원천징수 1건");
@@ -172,7 +172,7 @@ test("insider trades content can filter the board by ticker inside a theme", asy
   expect(html).toContain("표시할 거래 없음");
   expect(html).not.toContain("최근 조회한 Form 4 범위 안에서 원장에 표시할 매수·매도 거래가 없습니다.");
   expect(html).not.toContain("최근 Form 4 확인 대상 없음 · 보상·세금 원천징수·옵션 행사는 제외 기준");
-  expect(html).not.toContain("SEC Form 4 · 내부자 매수·매도 표시 · 매매 신호 아님 · 최근 Form 4 확인 대상 없음");
+  expect(html).not.toContain("SEC Form 4 · 내부자 매수·매도 표시 · 투자 판단 아님 · 최근 Form 4 확인 대상 없음");
   expect(html).not.toContain("empty-insider-sale-board-row");
   expect(html).not.toContain('aria-label="거래일 --"');
   expect(html).not.toContain("Example Officer");

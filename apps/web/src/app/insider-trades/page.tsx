@@ -1,6 +1,6 @@
-import { getInsiderSaleBoard } from "../ownership-board-data.ts";
-import { selectedBoard, type SearchParams } from "../ownership-board-config.ts";
-import { InsiderOwnershipBoard } from "../ownership-board.tsx";
+import { InsiderTradesBoard } from "./_components/insider-trades-board.tsx";
+import { selectedBoard, type SearchParams } from "./_lib/config.ts";
+import { getInsiderSaleBoard } from "./_lib/data.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ export default async function InsiderTradesPage({ searchParams }: InsiderTradesP
 
       <p className="px-1 text-sm font-semibold text-foreground">내부자 매수·매도</p>
 
-      <InsiderOwnershipBoard
+      <InsiderTradesBoard
         activeIssuer={activeIssuer}
         activeTheme={activeTheme}
         boardPromise={boardPromise}

@@ -3,7 +3,13 @@ import type {
   InsiderSaleBoardRow,
   SecForm4ExcludedReason,
 } from "@peak-detective/insider-trades";
-import { issuerListingMarket, type BoardIssuer } from "./ownership-board-config.ts";
+import { formatKstDate, relativeKstDate } from "../../../lib/format/date.ts";
+import {
+  koCompactNumberFormatter,
+  koIntegerFormatter,
+  koShareQuantityFormatter,
+} from "../../../lib/format/number.ts";
+import { issuerListingMarket, type BoardIssuer } from "./config.ts";
 
 export type BoardRowViewModel = {
   id: string;
@@ -11,7 +17,6 @@ export type BoardRowViewModel = {
   companyName: string;
   listingMarket: string;
   owner: string;
-  reasonDescription: string;
   reasonLabel: string;
   reasonTone: "excluded" | "purchase" | "sale";
   ticker: string;
@@ -55,7 +60,6 @@ export function rowsForBoard(
     listingMarket: issuerListingMarket(row.issuerSymbol) ?? activeIssuer?.listingMarket ?? "시장 미상",
     scaleTone: scaleTone(row),
     reasonLabel: reasonLabel(row),
-    reasonDescription: reasonDescription(row),
     reasonTone: reasonTone(row),
     owner: ownerLabel(row),
     amount: tradeAmountLabel(row),
@@ -145,34 +149,6 @@ function reasonTone(row: InsiderSaleBoardRow): BoardRowViewModel["reasonTone"] {
   return "excluded";
 }
 
-function reasonDescription(row: InsiderSaleBoardRow): string {
-  if (row.transactionCode === "DART_DECREASE") {
-    return "OpenDART 임원·주요주주 소유보고에서 특정증권등 소유 수가 감소한 보고입니다. 전광판에서는 매도로 통일 표시하지만 실제 장내 매도인지까지는 원문 확인이 필요합니다.";
-  }
-
-  if (row.transactionCode === "DART_INCREASE") {
-    return "OpenDART 임원·주요주주 소유보고에서 특정증권등 소유 수가 증가한 보고입니다. 전광판에서는 매수로 통일 표시하지만 실제 장내 매수인지까지는 원문 확인이 필요합니다.";
-  }
-
-  if (row.transactionCode === "DART_UNCHANGED") {
-    return "OpenDART 임원·주요주주 소유보고에서 특정증권등 소유 수 변동이 확인되지 않은 보고입니다.";
-  }
-
-  if (row.transactionCategory === "eligible_sale") {
-    return "수량과 가격이 확인되는 보통주 매도입니다. 내부자의 실제 매도 신호로 읽을 수 있는 거래입니다.";
-  }
-
-  if (row.transactionCategory === "purchase_evidence") {
-    return "내부자가 주식을 매수한 거래입니다. 매도 전광판에서도 반대 신호로 함께 표시합니다.";
-  }
-
-  if (row.excludedReason === null) {
-    return "현재 전광판의 적격 매수·매도 기준에 들어가지 않는 Form 4 거래입니다.";
-  }
-
-  return excludedReasonDescription(row.excludedReason);
-}
-
 function ownerLabel(row: InsiderSaleBoardRow): string {
   const ownerName = row.ownerName ?? "보고자 미상";
   return row.ownerRole === null ? ownerName : `${ownerName} · ${localizedRole(row.ownerRole)}`;
@@ -196,27 +172,6 @@ function excludedReasonLabel(reason: SecForm4ExcludedReason): string {
       return "세금";
     case "unsupported_code":
       return "기타 코드";
-  }
-}
-
-function excludedReasonDescription(reason: SecForm4ExcludedReason): string {
-  switch (reason) {
-    case "award":
-      return "주식 보상이나 부여 성격입니다. 임원이 시장에서 자발적으로 판 거래가 아니므로 매도 신호에서 제외합니다.";
-    case "gift":
-      return "증여로 보고된 거래입니다. 시장 매수·매도 판단과 다르므로 제외합니다.";
-    case "missing_price":
-      return "가격 정보가 없어 거래 금액을 안정적으로 계산할 수 없습니다.";
-    case "missing_shares":
-      return "수량 정보가 없어 거래 규모를 판단하기 어렵습니다.";
-    case "not_disposition":
-      return "보통주 매도로 보기 어려운 거래라 적격 매도에서 제외합니다.";
-    case "option_exercise":
-      return "옵션 행사입니다. 주식을 시장에서 매수·매도한 거래와 성격이 달라 제외합니다.";
-    case "tax_withholding":
-      return "세금 원천징수를 위한 처분입니다. 보상 과정의 자동 매도 성격이라 내부자의 자발적 매도로 보지 않습니다.";
-    case "unsupported_code":
-      return "현재 전광판에서 해석하지 않는 Form 4 거래 유형입니다.";
   }
 }
 
@@ -275,7 +230,7 @@ function formatUsdForKorean(value: string | null): string {
     return `${formatKoreanCompactNumber(parsed / 10_000)}만 달러`;
   }
 
-  return `${new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 0 }).format(parsed)}달러`;
+  return `${koIntegerFormatter.format(parsed)}달러`;
 }
 
 function formatShareQuantity(value: string): string {
@@ -284,56 +239,11 @@ function formatShareQuantity(value: string): string {
     return value;
   }
 
-  return new Intl.NumberFormat("ko-KR", {
-    maximumFractionDigits: 4,
-  }).format(parsed);
+  return koShareQuantityFormatter.format(parsed);
 }
 
 function formatKoreanCompactNumber(value: number): string {
-  return new Intl.NumberFormat("ko-KR", {
-    maximumFractionDigits: value >= 100 ? 0 : 1,
-  }).format(value);
-}
-
-function relativeKstDate(value: Date, base: Date): string {
-  const days = daysBetweenKstDates(value, base);
-
-  if (days <= 0) {
-    return "오늘";
-  }
-
-  if (days >= 365) {
-    return `${Math.floor(days / 365)}년 전`;
-  }
-
-  return `${new Intl.NumberFormat("ko-KR").format(days)}일 전`;
-}
-
-function daysBetweenKstDates(value: Date, base: Date): number {
-  const start = kstDayNumber(value);
-  const end = kstDayNumber(base);
-  return Math.max(0, end - start);
-}
-
-function kstDayNumber(value: Date): number {
-  const formatter = new Intl.DateTimeFormat("en-CA", {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-  });
-  const parts = formatter.formatToParts(value);
-  const year = Number(parts.find((part) => part.type === "year")?.value);
-  const month = Number(parts.find((part) => part.type === "month")?.value);
-  const day = Number(parts.find((part) => part.type === "day")?.value);
-  return Math.floor(Date.UTC(year, month - 1, day) / 86_400_000);
-}
-
-function formatKstDate(value: Date): string {
-  return new Intl.DateTimeFormat("ko-KR", {
-    day: "2-digit",
-    month: "long",
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-  }).format(value);
+  return value >= 100
+    ? koIntegerFormatter.format(value)
+    : koCompactNumberFormatter.format(value);
 }

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { homeRedirectHref, type SearchParams } from "./ownership-board-config.ts";
+import { homeRedirectHref, type SearchParams } from "./insider-trades/_lib/config.ts";
 
 export const dynamic = "force-dynamic";
 

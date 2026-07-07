@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils.ts";
 import { SiteNavigation } from "./site-navigation.tsx";
 
 export function AdSensePlaceholder() {
@@ -18,12 +19,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <ProductHeader />
 
-      <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 lg:px-8">
+      <SiteContainer className="flex-1 py-5">
         <div className="space-y-3">
           <AdSensePlaceholder />
           {children}
         </div>
-      </div>
+      </SiteContainer>
 
       <ProductFooter />
     </div>
@@ -34,17 +35,17 @@ export function ProductHeader() {
   return (
     <header className="border-b border-border bg-background text-foreground">
       <div className="border-b border-border bg-muted/30">
-        <div className="mx-auto flex min-h-8 w-full max-w-6xl items-center overflow-hidden px-4 text-[11px] font-medium sm:px-6 lg:px-8">
+        <SiteContainer className="flex min-h-8 items-center overflow-hidden text-[11px] font-medium">
           <span className="shrink-0 text-muted-foreground">환율</span>
           <span className="ml-1.5 shrink-0 tabular-nums text-foreground">USD/KRW --</span>
           <span className="ml-1 shrink-0 tabular-nums text-muted-foreground">0.00%</span>
-        </div>
+        </SiteContainer>
       </div>
 
-      <div className="mx-auto flex min-h-12 w-full max-w-6xl items-center gap-7 px-4 sm:px-6 lg:px-8">
+      <SiteContainer className="flex min-h-12 items-center gap-7">
         <p className="shrink-0 text-xl font-black leading-none tracking-tight text-foreground">고점탐정</p>
         <SiteNavigation />
-      </div>
+      </SiteContainer>
     </header>
   );
 }
@@ -52,13 +53,27 @@ export function ProductHeader() {
 export function ProductFooter() {
   return (
     <footer aria-label="사이트 푸터" className="border-t border-border bg-background text-muted-foreground">
-      <div className="mx-auto flex min-h-12 w-full max-w-6xl items-center justify-between gap-4 px-4 text-[11px] font-medium sm:px-6 lg:px-8">
+      <SiteContainer className="flex min-h-12 items-center justify-between gap-4 text-[11px] font-medium">
         <span className="shrink-0 text-foreground">고점탐정</span>
         <div className="flex min-w-0 items-center gap-4 overflow-hidden">
           <span className="shrink-0">서비스 정보 --</span>
           <span className="shrink-0">문의 --</span>
         </div>
-      </div>
+      </SiteContainer>
     </footer>
+  );
+}
+
+function SiteContainer({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8", className)}>
+      {children}
+    </div>
   );
 }

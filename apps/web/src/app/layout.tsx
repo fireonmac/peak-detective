@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SiteShell } from "./site-shell.tsx";
+import { SiteShell } from "./_components/site-shell.tsx";
 import "./globals.css";
 
 export const metadata: Metadata = {
