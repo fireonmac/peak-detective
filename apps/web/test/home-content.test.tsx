@@ -2,11 +2,13 @@ import { renderToReadableStream } from "react-dom/server";
 import { expect, test } from "vitest";
 import RootLayout from "../src/app/layout.tsx";
 import Home from "../src/app/page.tsx";
+import InsiderTradesPage from "../src/app/insider-trades/page.tsx";
+import { homeRedirectHref } from "../src/app/ownership-board-config.ts";
 
-async function renderHomeToHtml(props?: Parameters<typeof Home>[0]): Promise<string> {
+async function renderInsiderTradesToHtml(props?: Parameters<typeof InsiderTradesPage>[0]): Promise<string> {
   const stream = await renderToReadableStream(
     RootLayout({
-      children: await Home(props),
+      children: await InsiderTradesPage(props),
     }),
   );
   await stream.allReady;
@@ -14,8 +16,20 @@ async function renderHomeToHtml(props?: Parameters<typeof Home>[0]): Promise<str
   return new Response(stream).text();
 }
 
-test("home content renders Korean semiconductor ownership rows by default", async () => {
-  const html = await renderHomeToHtml();
+test("home redirects to the insider trades board route", async () => {
+  expect(homeRedirectHref({ theme: "energy", ticker: "XOM" })).toBe(
+    "/insider-trades?theme=energy&ticker=XOM",
+  );
+
+  await expect(
+    Home({
+      searchParams: Promise.resolve({ theme: "energy", ticker: "XOM" }),
+    }),
+  ).rejects.toThrow("NEXT_REDIRECT");
+});
+
+test("insider trades content renders Korean semiconductor ownership rows by default", async () => {
+  const html = await renderInsiderTradesToHtml();
   const headerHtml = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
   const footerHtml = html.slice(html.indexOf("<footer"), html.indexOf("</footer>"));
 
@@ -53,18 +67,20 @@ test("home content renders Korean semiconductor ownership rows by default", asyn
   expect(html).toContain('aria-label="한국 반도체 감시 대상 기업"');
   expect(html).toContain("내부자 매수·매도");
   expect(html.indexOf("내부자 매수·매도")).toBeLessThan(html.indexOf('aria-label="한국 반도체 감시 대상 기업"'));
-  expect(html).toContain('href="/?ticker=005930"');
-  expect(html).toContain('href="/?ticker=000660"');
-  expect(html).toContain('href="/?theme=semiconductors&amp;ticker=NVDA"');
-  expect(html).toContain('href="/?theme=ai-platforms&amp;ticker=MSFT"');
-  expect(html).toContain('href="/?theme=energy&amp;ticker=XOM"');
+  expect(html).toContain('href="/insider-trades?ticker=005930"');
+  expect(html).toContain('href="/insider-trades?ticker=000660"');
+  expect(html).toContain('href="/insider-trades?theme=semiconductors&amp;ticker=NVDA"');
+  expect(html).toContain('href="/insider-trades?theme=ai-platforms&amp;ticker=MSFT"');
+  expect(html).toContain('href="/insider-trades?theme=energy&amp;ticker=XOM"');
   expect(html).not.toContain(">전체<");
   expect(html).toContain("삼성전자");
   expect(html).toContain("SK하이닉스");
   expect(html).toContain("005930");
   expect(html).toContain("000660");
+  expect(html).toContain("KOSPI");
   expect(html).toContain('aria-current="page"');
-  expect(html).toContain("https://www.google.com/s2/favicons?domain=samsung.com&amp;sz=64");
+  expect(html).not.toContain("https://www.google.com/s2/favicons");
+  expect(html).not.toContain("/company-logos/");
   expect(html).toContain("max-h-[min(560px,calc(100vh-260px))] overflow-auto");
   expect(html).toContain("grid-cols-[minmax(150px,1.15fr)_minmax(260px,2fr)_minmax(120px,0.85fr)_minmax(110px,0.65fr)_minmax(86px,0.45fr)]");
   expect(html).toContain("sticky top-0");
@@ -99,8 +115,8 @@ test("home content renders Korean semiconductor ownership rows by default", asyn
   expect(html).not.toContain("KOSPI 시장 압력 지도");
 });
 
-test("home content can filter Korean semiconductor rows by ticker", async () => {
-  const html = await renderHomeToHtml({
+test("insider trades content can filter Korean semiconductor rows by ticker", async () => {
+  const html = await renderInsiderTradesToHtml({
     searchParams: Promise.resolve({ ticker: "000660" }),
   });
 
@@ -113,8 +129,8 @@ test("home content can filter Korean semiconductor rows by ticker", async () => 
   expect(html).not.toContain("홍길동");
 });
 
-test("home content still renders SEC rows for the US semiconductor theme", async () => {
-  const html = await renderHomeToHtml({
+test("insider trades content still renders SEC rows for the US semiconductor theme", async () => {
+  const html = await renderInsiderTradesToHtml({
     searchParams: Promise.resolve({ theme: "semiconductors", ticker: "NVDA" }),
   });
 
@@ -122,6 +138,7 @@ test("home content still renders SEC rows for the US semiconductor theme", async
   expect(html).not.toContain("SEC 연결됨");
   expect(html).toContain("엔비디아");
   expect(html).toContain("NVDA");
+  expect(html).toContain("NASDAQ");
   expect(html).toContain("Example Officer");
   expect(html).toContain("매도");
   expect(html).toContain("매수");
@@ -142,13 +159,13 @@ test("home content still renders SEC rows for the US semiconductor theme", async
   expect(html).not.toContain("KOSPI 시장 압력 지도");
 });
 
-test("home content can filter the board by ticker inside a theme", async () => {
-  const html = await renderHomeToHtml({
+test("insider trades content can filter the board by ticker inside a theme", async () => {
+  const html = await renderInsiderTradesToHtml({
     searchParams: Promise.resolve({ theme: "energy", ticker: "XOM" }),
   });
 
   expect(html).toContain('aria-label="정유/에너지 감시 대상 기업"');
-  expect(html).toContain('href="/?theme=energy&amp;ticker=XOM"');
+  expect(html).toContain('href="/insider-trades?theme=energy&amp;ticker=XOM"');
   expect(html).not.toContain(">전체<");
   expect(html).toContain("엑슨모빌");
   expect(html).toContain("XOM");

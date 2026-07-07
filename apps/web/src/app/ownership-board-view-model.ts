@@ -3,13 +3,13 @@ import type {
   InsiderSaleBoardRow,
   SecForm4ExcludedReason,
 } from "@peak-detective/insider-trades";
-import type { BoardIssuer } from "./ownership-board-config.ts";
+import { issuerListingMarket, type BoardIssuer } from "./ownership-board-config.ts";
 
 export type BoardRowViewModel = {
   id: string;
   amount: string;
   companyName: string;
-  logoUrl: string | null;
+  listingMarket: string;
   owner: string;
   reasonDescription: string;
   reasonLabel: string;
@@ -18,25 +18,6 @@ export type BoardRowViewModel = {
   scaleTone: "excluded" | "purchase" | "sale";
   transactionDateLabel: string;
   transactionDateTitle: string;
-};
-
-const tickerLogoDomains: Record<string, string> = {
-  "000660": "skhynix.com",
-  "005930": "samsung.com",
-  AMD: "amd.com",
-  AMZN: "amazon.com",
-  AVGO: "broadcom.com",
-  COP: "www.conocophillips.com",
-  CVX: "chevron.com",
-  GOOGL: "google.com",
-  INTC: "intel.com",
-  META: "meta.com",
-  MSFT: "microsoft.com",
-  MU: "micron.com",
-  NVDA: "nvidia.com",
-  OXY: "oxy.com",
-  VLO: "valero.com",
-  XOM: "exxonmobil.com",
 };
 
 const tickerKoreanNames: Record<string, string> = {
@@ -58,25 +39,6 @@ const tickerKoreanNames: Record<string, string> = {
   XOM: "엑슨모빌",
 };
 
-const tickerAvatarPalette: Record<string, { background: string; foreground: string }> = {
-  "0006": { background: "#FFF7ED", foreground: "#EA580C" },
-  "0059": { background: "#E0F2FE", foreground: "#075985" },
-  AMD: { background: "#F2F4F7", foreground: "#111827" },
-  AMZN: { background: "#FFF7ED", foreground: "#9A3412" },
-  AVGO: { background: "#FCE7F3", foreground: "#9D174D" },
-  COP: { background: "#EEF2FF", foreground: "#3730A3" },
-  CVX: { background: "#ECFDF5", foreground: "#047857" },
-  GOOGL: { background: "#EEF2FF", foreground: "#4338CA" },
-  INTC: { background: "#E0F2FE", foreground: "#075985" },
-  META: { background: "#DBEAFE", foreground: "#1D4ED8" },
-  MSFT: { background: "#F3F4F6", foreground: "#111827" },
-  MU: { background: "#EEF2FF", foreground: "#3730A3" },
-  NVDA: { background: "#ECFCCB", foreground: "#365314" },
-  OXY: { background: "#FFF7ED", foreground: "#9A3412" },
-  VLO: { background: "#FEF3C7", foreground: "#92400E" },
-  XOM: { background: "#FEE2E2", foreground: "#991B1B" },
-};
-
 export function rowsForBoard(
   board: InsiderSaleBoard,
   activeIssuer: BoardIssuer | null,
@@ -90,11 +52,11 @@ export function rowsForBoard(
     id: row.id,
     ticker: row.issuerSymbol,
     companyName: issuerDisplayName(row.issuerSymbol, row.issuerName),
+    listingMarket: issuerListingMarket(row.issuerSymbol) ?? activeIssuer?.listingMarket ?? "시장 미상",
     scaleTone: scaleTone(row),
     reasonLabel: reasonLabel(row),
     reasonDescription: reasonDescription(row),
     reasonTone: reasonTone(row),
-    logoUrl: tickerLogoUrl(row.issuerSymbol),
     owner: ownerLabel(row),
     amount: tradeAmountLabel(row),
     transactionDateLabel: relativeKstDate(row.transactionDate, board.observedAt),
@@ -104,25 +66,6 @@ export function rowsForBoard(
 
 export function issuerDisplayName(symbol: string, fallbackName: string): string {
   return tickerKoreanNames[symbol] ?? fallbackName;
-}
-
-export function tickerAvatarSrc(ticker: string): string {
-  const label = tickerAvatarLabel(ticker);
-  const palette = tickerAvatarPalette[label] ?? {
-    background: "#F3F4F6",
-    foreground: "#374151",
-  };
-  const fontSize = label.length > 3 ? 8 : label.length > 2 ? 9 : 10;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="16" fill="${palette.background}"/><text x="16" y="20.5" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="${fontSize}" font-weight="700" fill="${palette.foreground}">${escapeSvg(label)}</text></svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-}
-
-export function tickerLogoUrl(ticker: string): string | null {
-  const normalized = ticker.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const domain = tickerLogoDomains[normalized] ?? tickerLogoDomains[tickerAvatarLabel(ticker)];
-  return domain === undefined
-    ? null
-    : `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
 }
 
 function tradeAmountLabel(row: InsiderSaleBoardRow): string {
@@ -312,18 +255,6 @@ function localizedRole(value: string): string {
   }
 
   return value;
-}
-
-function tickerAvatarLabel(ticker: string): string {
-  const normalized = ticker.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  return normalized.length === 0 ? "SEC" : normalized.slice(0, 4);
-}
-
-function escapeSvg(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
 }
 
 function formatUsdForKorean(value: string | null): string {

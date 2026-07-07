@@ -1,12 +1,14 @@
 # `apps/web/src/app`
 
-Next.js App Router의 홈 surface와 route handler가 위치한다.
+Next.js App Router의 사이트 shell, 홈 redirect, 전광판 route와 route handler가 위치한다.
 
-## 현재 홈 역할
+## 현재 route 역할
 
-홈은 현재 **OpenDART + SEC 내부자·주요주주 보유 증감 전광판 V0**다.
+`/`는 기본 진입점이며 `/insider-trades`로 redirect한다. `theme`, `ticker` query가 있으면 redirect 대상에도 유지한다.
 
-상세 주식 분석 도구로 확장하지 않기 위해 홈에는 테마 탭과 전광판의 다음 열만 둔다.
+`/insider-trades`는 현재 **OpenDART + SEC 내부자·주요주주 보유 증감 전광판 V0**다.
+
+상세 주식 분석 도구로 확장하지 않기 위해 전광판에는 테마 탭과 다음 열만 둔다.
 
 - 종목
 - 관계자
@@ -16,7 +18,7 @@ Next.js App Router의 홈 surface와 route handler가 위치한다.
 
 검색, 종목 상세 페이지, 실시간 가격 차트, 재무제표, 뉴스, 목표가, 기술적 지표는 홈 V0 범위가 아니다.
 
-홈은 설명형 랜딩이나 큰 페이지 제목을 두지 않는다. 첫 화면은 테마별 전광판 surface이며, OpenDART/SEC 조회 실패나 표시할 거래 없음은 원장 행이 아니라 표 영역의 빈 상태로 분리한다.
+`/insider-trades`는 설명형 랜딩이나 큰 페이지 제목을 두지 않는다. 첫 화면은 테마별 전광판 surface이며, OpenDART/SEC 조회 실패나 표시할 거래 없음은 원장 행이 아니라 표 영역의 빈 상태로 분리한다.
 
 ## 데이터 경계
 
@@ -38,14 +40,14 @@ V0는 [D-023](../../../../docs/decisions.md#d-023--sec-전광판-v0는-서버-�
 - 거래일은 `오늘`, `N일 전`, `N년 전`처럼 상대 시간으로 표시하고 hover/focus에서 정확한 날짜를 표시한다.
 - 빈 상태는 짧은 상태명만 표시한다.
 - 개별 Ownership XML 조회가 실패한 filing은 제외하고, submissions 조회 자체가 실패한 경우에만 전광판 실패 상태를 표시한다.
-- source attribution과 조회 건수 meta는 홈 V0 화면에 노출하지 않는다.
+- source attribution과 조회 건수 meta는 전광판 V0 화면에 노출하지 않는다.
 - production 전환 조건: 공개 배포와 반복 트래픽 전에는 `ingest-insider-trades` Job이 PostgreSQL에 저장한 값을 RSC가 조회하도록 되돌린다.
 
 가격 source를 아직 붙이지 않았으므로 `고점 근접도`는 이번 화면에 표시하지 않는다.
 
 ## 내린 것
 
-2026-07-05 기준으로 다음 국내 fixture/회색지대 화면은 홈에서 내렸다.
+2026-07-05 기준으로 다음 국내 fixture/회색지대 화면은 사이트 첫 화면에서 내렸다.
 
 - `KOSPI 빚투 매물 지도`
 - `KOSPI 수급 손바뀜 지도`
@@ -59,19 +61,21 @@ V0는 [D-023](../../../../docs/decisions.md#d-023--sec-전광판-v0는-서버-�
 - 내부자 매수·매도는 매매 신호나 가격 예측으로 표현하지 않는다.
 - 전광판은 “걸린 장면”을 보여주는 표면이며 종목 분석 페이지로 확장하지 않는다.
 - 테마 탭은 전체 시장 탐색이 아니라 의도적으로 감시하는 universe 선택이다.
-- 각 테마 아래에는 현재 감시 대상 issuer를 로고와 라벨로 표시해 사용자가 어떤 기업 묶음을 보고 있는지 즉시 알 수 있게 한다.
+- 각 테마 아래에는 현재 감시 대상 issuer를 짧은 회사명으로 표시한다. 상장 시장 라벨은 표의 종목 보조 정보에서만 표시한다.
+- 회사 로고와 외부 favicon은 표시하지 않는다. 로고가 필요한 경우 별도 provider의 표시·재배포·캐싱 조건을 확인한 뒤 다시 결정한다.
 - 테마 탭과 감시 대상 issuer 칩은 모두 단일 issuer 조회로 동작한다. live direct 조회 단계에서는 테마 전체 조회를 제공하지 않는다.
 - 새 데이터 연결은 OpenDART/SEC adapter와 화면 DTO를 분리해 붙인다.
-- visible page shell, hero, 설명 카드 없이 전광판 자체가 홈의 첫 화면이 된다.
+- visible page shell, hero, 설명 카드 없이 전광판 자체가 `/insider-trades`의 첫 화면이 된다.
 
 ## 주요 파일
 
 - `layout.tsx`: 사이트 shell 적용
-- `page.tsx`: 홈 route 본문 조립과 search param 선택
+- `page.tsx`: 홈 route redirect
+- `insider-trades/page.tsx`: 전광판 route 본문 조립과 search param 선택
 - `site-shell.tsx`: 사이트 헤더, 푸터, 공통 광고 placeholder
 - `site-navigation.tsx`: 사이트 nav route 목록과 active 상태 처리
 - `ownership-board.tsx`: 내부자·주요주주 전광판 UI와 Suspense fallback
 - `ownership-board-config.ts`: 테마, issuer, URL 선택 계약
 - `ownership-board-data.ts`: OpenDART/SEC 조회와 프로세스 캐시
-- `ownership-board-view-model.ts`: 행 표시 라벨, 로고, 날짜·금액 포맷
-- `README.md`: 홈 surface 계약과 범위 기록
+- `ownership-board-view-model.ts`: 행 표시 라벨, 상장 시장, 날짜·금액 포맷
+- `README.md`: route surface 계약과 범위 기록

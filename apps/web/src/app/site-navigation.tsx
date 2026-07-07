@@ -10,7 +10,7 @@ export type SiteNavItem = {
 };
 
 export const siteNavItems: readonly SiteNavItem[] = [
-  { href: "/", label: "내부자 매수·매도" },
+  { href: "/insider-trades", label: "내부자 매수·매도" },
 ];
 
 export function SiteNavigation() {
@@ -45,5 +45,5 @@ function isActiveNavItem(pathname: string, href: SiteNavItem["href"]): boolean {
     return pathname === "/";
   }
 
-  return pathname === href || pathname.startsWith(`${href}/`);
+  return pathname === href || pathname.startsWith(`${href}/`) || (pathname === "/" && href === "/insider-trades");
 }

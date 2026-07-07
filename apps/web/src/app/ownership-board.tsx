@@ -13,8 +13,6 @@ import {
 import {
   issuerDisplayName,
   rowsForBoard,
-  tickerAvatarSrc,
-  tickerLogoUrl,
 } from "./ownership-board-view-model.ts";
 
 const boardColumns = ["종목", "관계자", "규모", "사유", "거래일"];
@@ -83,24 +81,13 @@ function BoardControls({
                 <a
                   aria-current={isActive ? "page" : undefined}
                   className={[
-                    "inline-flex min-h-7 items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-[11px] font-medium leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                    "inline-flex min-h-7 items-center rounded-md border border-transparent px-2 py-1 text-[11px] font-medium leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                     isActive
                       ? "bg-muted text-foreground"
                       : "bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                   ].join(" ")}
                   href={issuerHref(activeTheme, issuer)}
                 >
-                  <span className="grid h-4 w-4 shrink-0 place-items-center overflow-hidden rounded-full bg-background">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- Small external logo/avatar image inside a compact issuer chip. */}
-                    <img
-                      alt=""
-                      aria-hidden="true"
-                      className="h-full w-full rounded-full object-contain"
-                      height="16"
-                      src={tickerLogoUrl(issuer.symbol) ?? tickerAvatarSrc(issuer.symbol)}
-                      width="16"
-                    />
-                  </span>
                   <span className="whitespace-nowrap">{issuerDisplayName(issuer.symbol, issuer.displayName)}</span>
                 </a>
               </li>
@@ -137,22 +124,11 @@ async function BoardTable({
                   key={row.id}
                   className={`grid min-h-14 ${boardGridColumns} items-center gap-3 px-4 py-2 text-sm sm:px-5`}
                 >
-                  <span className="flex min-w-0 items-center gap-2.5 font-medium text-foreground">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-background">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- Small external logo/avatar image inside a dense table. */}
-                      <img
-                        alt=""
-                        aria-hidden="true"
-                        className="h-full w-full rounded-full object-contain"
-                        height="32"
-                        src={row.logoUrl ?? tickerAvatarSrc(row.ticker)}
-                        width="32"
-                      />
-                    </span>
+                  <span className="flex min-w-0 items-center font-medium text-foreground">
                     <span className="flex min-w-0 flex-col leading-tight">
                       <span className="truncate">{row.companyName}</span>
                       <span className="truncate text-xs font-normal text-muted-foreground">
-                        {row.ticker}
+                        {row.ticker} · {row.listingMarket}
                       </span>
                     </span>
                   </span>
@@ -240,12 +216,9 @@ function BoardTableSkeleton() {
               key={row}
               className={`grid min-h-14 ${boardGridColumns} items-center gap-3 px-4 py-2 sm:px-5`}
             >
-              <div className="flex items-center gap-2.5">
-                <Skeleton className="h-8 w-8 rounded-full" />
-                <div className="space-y-1.5">
-                  <Skeleton className="h-3 w-24 rounded-sm" />
-                  <Skeleton className="h-2.5 w-10 rounded-sm" />
-                </div>
+              <div className="space-y-1.5">
+                <Skeleton className="h-3 w-24 rounded-sm" />
+                <Skeleton className="h-2.5 w-20 rounded-sm" />
               </div>
               <Skeleton className="h-3 w-20 rounded-sm" />
               <Skeleton className="h-3 w-16 rounded-sm" />

@@ -11,6 +11,7 @@ export type BoardSource = "dart" | "sec";
 
 export type BoardIssuer = InsiderTradeRadarIssuer & {
   dartCorpCode?: string;
+  listingMarket: "KOSPI" | "KOSDAQ" | "NASDAQ" | "NYSE";
   market: "KR" | "US";
 };
 
@@ -39,6 +40,7 @@ export const themeTabs: readonly ThemeTab[] = [
         dartCorpCode: "00126380",
         displayName: "삼성전자",
         issuerCik: "00126380",
+        listingMarket: "KOSPI",
         market: "KR",
         symbol: "005930",
       },
@@ -46,6 +48,7 @@ export const themeTabs: readonly ThemeTab[] = [
         dartCorpCode: "00164779",
         displayName: "SK하이닉스",
         issuerCik: "00164779",
+        listingMarket: "KOSPI",
         market: "KR",
         symbol: "000660",
       },
@@ -56,11 +59,41 @@ export const themeTabs: readonly ThemeTab[] = [
     label: "미국 반도체",
     source: "sec",
     issuers: [
-      { issuerCik: "0001045810", market: "US", symbol: "NVDA", displayName: "NVIDIA" },
-      { issuerCik: "0000002488", market: "US", symbol: "AMD", displayName: "AMD" },
-      { issuerCik: "0001730168", market: "US", symbol: "AVGO", displayName: "Broadcom" },
-      { issuerCik: "0000723125", market: "US", symbol: "MU", displayName: "Micron" },
-      { issuerCik: "0000050863", market: "US", symbol: "INTC", displayName: "Intel" },
+      {
+        issuerCik: "0001045810",
+        listingMarket: "NASDAQ",
+        market: "US",
+        symbol: "NVDA",
+        displayName: "NVIDIA",
+      },
+      {
+        issuerCik: "0000002488",
+        listingMarket: "NASDAQ",
+        market: "US",
+        symbol: "AMD",
+        displayName: "AMD",
+      },
+      {
+        issuerCik: "0001730168",
+        listingMarket: "NASDAQ",
+        market: "US",
+        symbol: "AVGO",
+        displayName: "Broadcom",
+      },
+      {
+        issuerCik: "0000723125",
+        listingMarket: "NASDAQ",
+        market: "US",
+        symbol: "MU",
+        displayName: "Micron",
+      },
+      {
+        issuerCik: "0000050863",
+        listingMarket: "NASDAQ",
+        market: "US",
+        symbol: "INTC",
+        displayName: "Intel",
+      },
     ],
   },
   {
@@ -68,10 +101,34 @@ export const themeTabs: readonly ThemeTab[] = [
     label: "AI 플랫폼",
     source: "sec",
     issuers: [
-      { issuerCik: "0000789019", market: "US", symbol: "MSFT", displayName: "Microsoft" },
-      { issuerCik: "0001652044", market: "US", symbol: "GOOGL", displayName: "Alphabet" },
-      { issuerCik: "0001326801", market: "US", symbol: "META", displayName: "Meta Platforms" },
-      { issuerCik: "0001018724", market: "US", symbol: "AMZN", displayName: "Amazon" },
+      {
+        issuerCik: "0000789019",
+        listingMarket: "NASDAQ",
+        market: "US",
+        symbol: "MSFT",
+        displayName: "Microsoft",
+      },
+      {
+        issuerCik: "0001652044",
+        listingMarket: "NASDAQ",
+        market: "US",
+        symbol: "GOOGL",
+        displayName: "Alphabet",
+      },
+      {
+        issuerCik: "0001326801",
+        listingMarket: "NASDAQ",
+        market: "US",
+        symbol: "META",
+        displayName: "Meta Platforms",
+      },
+      {
+        issuerCik: "0001018724",
+        listingMarket: "NASDAQ",
+        market: "US",
+        symbol: "AMZN",
+        displayName: "Amazon",
+      },
     ],
   },
   {
@@ -79,11 +136,41 @@ export const themeTabs: readonly ThemeTab[] = [
     label: "정유/에너지",
     source: "sec",
     issuers: [
-      { issuerCik: "0000034088", market: "US", symbol: "XOM", displayName: "Exxon Mobil" },
-      { issuerCik: "0000093410", market: "US", symbol: "CVX", displayName: "Chevron" },
-      { issuerCik: "0001163165", market: "US", symbol: "COP", displayName: "ConocoPhillips" },
-      { issuerCik: "0000797468", market: "US", symbol: "OXY", displayName: "Occidental Petroleum" },
-      { issuerCik: "0001035002", market: "US", symbol: "VLO", displayName: "Valero Energy" },
+      {
+        issuerCik: "0000034088",
+        listingMarket: "NYSE",
+        market: "US",
+        symbol: "XOM",
+        displayName: "Exxon Mobil",
+      },
+      {
+        issuerCik: "0000093410",
+        listingMarket: "NYSE",
+        market: "US",
+        symbol: "CVX",
+        displayName: "Chevron",
+      },
+      {
+        issuerCik: "0001163165",
+        listingMarket: "NYSE",
+        market: "US",
+        symbol: "COP",
+        displayName: "ConocoPhillips",
+      },
+      {
+        issuerCik: "0000797468",
+        listingMarket: "NYSE",
+        market: "US",
+        symbol: "OXY",
+        displayName: "Occidental Petroleum",
+      },
+      {
+        issuerCik: "0001035002",
+        listingMarket: "NYSE",
+        market: "US",
+        symbol: "VLO",
+        displayName: "Valero Energy",
+      },
     ],
   },
 ];
@@ -118,7 +205,42 @@ export function issuerHref(theme: ThemeTab, issuer: BoardIssuer): string {
   }
   params.set("ticker", issuer.symbol);
 
-  return `/?${params.toString()}`;
+  return `/insider-trades?${params.toString()}`;
+}
+
+export function issuerListingMarket(symbol: string): BoardIssuer["listingMarket"] | null {
+  const normalizedSymbol = symbol.toUpperCase();
+
+  for (const theme of themeTabs) {
+    const issuer = theme.issuers.find(
+      (candidate) => candidate.symbol.toUpperCase() === normalizedSymbol,
+    );
+
+    if (issuer !== undefined) {
+      return issuer.listingMarket;
+    }
+  }
+
+  return null;
+}
+
+export function homeRedirectHref(
+  params: Record<string, string | string[] | undefined> | undefined,
+): string {
+  const targetParams = new URLSearchParams();
+  const themeParam = firstSearchParam(params?.theme);
+  const tickerParam = firstSearchParam(params?.ticker);
+
+  if (themeParam !== undefined) {
+    targetParams.set("theme", themeParam);
+  }
+
+  if (tickerParam !== undefined) {
+    targetParams.set("ticker", tickerParam);
+  }
+
+  const query = targetParams.toString();
+  return query === "" ? "/insider-trades" : `/insider-trades?${query}`;
 }
 
 export function toDartIssuer(issuer: BoardIssuer): DartElestockIssuer {

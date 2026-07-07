@@ -18,6 +18,10 @@ const rootLayout = await readFile(
   "utf8",
 );
 const homePage = await readFile(new URL("../src/app/page.tsx", import.meta.url), "utf8");
+const insiderTradesPage = await readFile(
+  new URL("../src/app/insider-trades/page.tsx", import.meta.url),
+  "utf8",
+);
 const ownershipBoard = await readFile(
   new URL("../src/app/ownership-board.tsx", import.meta.url),
   "utf8",
@@ -26,7 +30,7 @@ const ownershipBoardData = await readFile(
   new URL("../src/app/ownership-board-data.ts", import.meta.url),
   "utf8",
 );
-const homeSurface = `${homePage}\n${ownershipBoard}\n${ownershipBoardData}`;
+const homeSurface = `${homePage}\n${insiderTradesPage}\n${ownershipBoard}\n${ownershipBoardData}`;
 
 test("web foundation keeps strict TypeScript and required project commands", () => {
   expect(tsconfigError).toBeUndefined();
@@ -42,8 +46,10 @@ test("root layout remains a Korean Server Component", () => {
 });
 
 test("home page keeps the public-source reset surface without domestic fixture loading", () => {
-  expect(homePage).toMatch(/내부자 매수·매도 전광판/);
-  expect(homePage).toMatch(/InsiderOwnershipBoard/);
+  expect(homePage).toMatch(/redirect/);
+  expect(homePage).toMatch(/homeRedirectHref/);
+  expect(insiderTradesPage).toMatch(/내부자 매수·매도 전광판/);
+  expect(insiderTradesPage).toMatch(/InsiderOwnershipBoard/);
   expect(ownershipBoard).toMatch(/boardColumns/);
   expect(ownershipBoardData).toMatch(/SecEdgarFilingProvider/);
   expect(ownershipBoardData).toMatch(/createOpenDartElestockBoardService/);
