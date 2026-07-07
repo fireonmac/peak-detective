@@ -115,7 +115,7 @@ export function createMissingInsiderTradeRadarCard(
     totalTransactionCount: 0,
     summary: message,
     counterEvidence: "원천 DB 조회가 회복되면 SEC Form 4 기준으로 다시 표시합니다.",
-    sourceLabel: "SEC Form 4 · DB 조회 실패 · 매매 신호 아님",
+    sourceLabel: "SEC Form 4 · DB 조회 실패 · 투자 판단 아님",
     transactions: [],
   };
 }
@@ -166,7 +166,7 @@ function toRadarCard(input: {
       purchaseEvidenceCount: purchases.length,
       excludedTransactionCount: excluded.length,
     }),
-    sourceLabel: "SEC Form 4 · 저장 DB 조회 · 매매 신호 아님",
+    sourceLabel: "SEC Form 4 · 저장 DB 조회 · 투자 판단 아님",
     transactions: eligibleSales.slice(0, 3).map(toRadarTransaction),
   };
 }

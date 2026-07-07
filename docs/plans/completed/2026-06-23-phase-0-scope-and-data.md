@@ -354,7 +354,7 @@ sourceLabel: SEC Form 4
 disclaimer: 공개된 행동 단서이며 매매 신호가 아닙니다.
 ```
 
-숫자는 DTO 구조 설명용이며 실제 현재 집계가 아니다. UI 예시는 [홈 README의 내부자 매도 레이더](../../../apps/web/src/app/README.md#내부자-매도-레이더)를 따른다.
+숫자는 DTO 구조 설명용이며 실제 현재 집계가 아니다. 당시 UI 예시는 이후 Phase 5 무료 공개 source 전환 과정에서 홈 README의 현재 계약으로 대체됐다.
 
 ### 상태와 제외 판정
 

@@ -1,72 +1,81 @@
-# `/` — 시장 단서 관찰
+# `apps/web/src/app`
 
-이 문서는 홈 페이지의 화면 정보 구조와 상태 표현의 근접 정본입니다. 전역 디자인 원칙은 [@design](../../../../docs/design.md)을 따릅니다.
+Next.js App Router의 사이트 shell, 홈 redirect, 전광판 route와 route handler가 위치한다.
 
-## 역할
+## 현재 route 역할
 
-홈은 현재 최종 IA가 아니라 시장 단서 후보를 관찰하는 surface다. Phase 5 V0에서는 사용자가 가장 직관적인 첫 지표로 고른 `KOSPI 빚투 매물 지도`를 먼저 올린다.
+`/`는 기본 진입점이며 `/insider-trades`로 redirect한다. `theme`, `ticker` query가 있으면 redirect 대상에도 유지한다.
 
-홈은 종합 트레이딩 터미널이 아니다. 캔들, 호가창, 다수의 기술적 보조지표, 종목별 깊은 탐색은 홈 첫 화면에 넣지 않는다.
+`/insider-trades`는 현재 **OpenDART + SEC 내부자·주요주주 보유 증감 전광판 V0**다.
 
-## 현재 첫 화면 정보 순서
+상세 주식 분석 도구로 확장하지 않기 위해 전광판에는 테마 탭과 다음 열만 둔다.
 
-1. KOSPI 가격 차트
-2. 같은 날짜축의 `신용잔고 누적`, `미수금 누적`, `반대매매 당일 발생` 분리 트랙
-3. 최소 수치 요약
+- 종목
+- 관계자
+- 규모
+- 사유
+- 거래일
 
-점수, 사건 요약, 대결판, 내부자 매도 레이더는 이 V0 화면의 범위가 아니다. KOSPI 가격 차트는 Yahoo Finance chart endpoint를 provider로 사용하고, 빚투·미수·반대매매 layer는 아직 FreeSIS 공개 API가 확정되지 않았으므로 provider fixture로 분리한다.
+검색, 종목 상세 페이지, 실시간 가격 차트, 재무제표, 뉴스, 목표가, 기술적 지표는 홈 V0 범위가 아니다.
 
-공공데이터포털 `금융위원회_지수시세정보`는 일 1회 갱신이라 화면 차트의 1차 source로 쓰지 않는다. 공식 검산·백필 fallback 후보로만 둔다.
+`/insider-trades`는 설명형 랜딩이나 큰 페이지 제목을 두지 않는다. 첫 화면은 테마별 전광판 surface이며, OpenDART/SEC 조회 실패나 표시할 거래 없음은 원장 행이 아니라 표 영역의 빈 상태로 분리한다.
 
-## 시장 기준선 후보
+## 데이터 경계
 
-기준선은 홈의 목적지가 아니라 나머지 정보를 읽기 위한 작은 계기판 후보이다. 다만 이벤트가 없는 날에도 앱으로서 반복 방문 가치를 만드는 상시 surface 역할은 유지한다.
+V0는 [D-023](../../../../docs/decisions.md#d-023--sec-전광판-v0는-서버-캐시-live-slice로-먼저-검증한다)과 D-024에 따라 Next.js 서버에서 OpenDART와 SEC EDGAR를 읽고 15분 프로세스 캐시로 표시한다.
 
-- 모바일 2열, 넓은 화면에서는 조밀한 grid로 보여주되 개수는 지표 탐색 결과에 따라 줄일 수 있다.
-- 각 항목은 이름, 현재 값, 전일 대비 변화율, 기본 30일 sparkline, 마지막 관측 시각을 포함한다.
-- 상세 기간 탐색은 필요성이 확인된 뒤 설계한다.
-- 캔들, 호가창과 다수의 기술적 보조지표는 홈에 넣지 않는다.
-- `USD/KRW 상승 = 원화 약세`처럼 숫자의 방향을 짧게 설명한다.
-- 휴장한 시장과 24시간 거래 자산을 같은 시점의 값처럼 표현하지 않는다.
+- 한국 source: OpenDART `elestock.json`
+  - 대상 issuer: `한국 반도체` 탭의 삼성전자, SK하이닉스
+  - 표시 값: 임원·주요주주 특정증권등 소유 증감 수
+  - 사유 라벨: 화면에서는 SEC 행과 맞춰 `매수`, `매도`, `변동 없음`으로 통일한다.
+  - 주의: OpenDART 소유 증감은 실제 장내 매수·매도 체결을 직접 보장하지 않으므로 hover/focus 설명에 한계를 남긴다.
+- source: SEC `data.sec.gov/submissions/CIK##########.json`와 Ownership XML
+- 대상 issuer: `미국 반도체`, `AI 플랫폼`, `정유/에너지` 탭의 감시 universe로 한정한다.
+  - 미국 반도체: NVIDIA, AMD, Broadcom, Micron, Intel
+  - AI 플랫폼: Microsoft, Alphabet, Meta, Amazon
+  - 정유/에너지: Exxon Mobil, Chevron, ConocoPhillips, Occidental Petroleum, Valero Energy
+- 표시 거래: 조회한 non-derivative transaction을 모두 전광판 행으로 표시한다.
+- 적격 거래: 보통주 거래 코드 `S`, 처분 코드 `D`, 수량·가격이 있는 매도와 거래 코드 `P` 매수
+- 제외 거래: `F`, `A`, `G`, `M` 등 세금 원천징수, 보상, 증여, 행사 맥락. 행에는 제외 사유를 표시하고 hover/focus 설명으로 왜 적격 매수·매도에서 제외했는지 설명한다.
+- 거래일은 `오늘`, `N일 전`, `N년 전`처럼 상대 시간으로 표시하고 hover/focus에서 정확한 날짜를 표시한다.
+- 빈 상태는 짧은 상태명만 표시한다.
+- 개별 Ownership XML 조회가 실패한 filing은 제외하고, submissions 조회 자체가 실패한 경우에만 전광판 실패 상태를 표시한다.
+- source attribution과 조회 건수 meta는 전광판 V0 화면에 노출하지 않는다.
+- production 전환 조건: 공개 배포와 반복 트래픽 전에는 `ingest-insider-trades` Job이 PostgreSQL에 저장한 값을 RSC가 조회하도록 되돌린다.
 
-현재 V0 구현 구성은 임시 시작점이다. Phase 5에서는 환율, 국내 지수, 수급, 반도체 상대 강도, 신용·레버리지 후보를 계속 비교하되, 화면에는 사용자가 이번에 선택한 반대매매 압력 지표만 올린다.
+가격 source를 아직 붙이지 않았으므로 `고점 근접도`는 이번 화면에 표시하지 않는다.
 
-## 내부자 매도 레이더
+## 내린 것
 
-내부자 매도 레이더는 Phase 4 검증 단서였지만, 이 V0 화면에서는 제외한다. 다시 필요해지면 별도 섹션으로 복원하되 반대매매 압력 지표의 source·계산 계약 검증과 섞지 않는다.
+2026-07-05 기준으로 다음 국내 fixture/회색지대 화면은 사이트 첫 화면에서 내렸다.
 
-## 상태 표현
+- `KOSPI 빚투 매물 지도`
+- `KOSPI 수급 손바뀜 지도`
+- 무료 공개 후보 설명판
 
-홈은 [@design의 데이터 신뢰도 표현](../../../../docs/design.md#데이터-신뢰도-표현)을 섹션 단위로 적용한다. 섹션 하나의 지연, 누락, 실패가 페이지 전체 실패로 번지지 않아야 한다.
+국내 빚투·수급 아이디어는 문서와 pending plan에 보존하되, 상업 재표시 조건이 확정되기 전까지 홈에 올리지 않는다.
 
-- `loading.tsx`는 첫 화면의 반대매매 압력 board 자리를 skeleton으로 보존한다. 실제 수치나 상태 문구를 흉내내지 않는다.
-- FreeSIS 직접 연동 전까지 빚투 layer는 fixture provider 상태를 source metadata로 표시한다.
-- 실제 provider가 붙으면 `missing`은 데이터 없음, `failed`는 source 조회 실패로 분리한다.
-- FreeSIS 수집 job이 `indicator_observations`에 신용잔고, 미수금, 반대매매 금액을 저장하면 `/api/margin-supply-map`은 저장값을 우선 사용하고, 아직 저장값이 없거나 DB 조회가 실패하면 fixture fallback을 사용한다.
+## 구현 원칙
 
-V0 fixture 화면에서는 실패 상태를 만들지 않는다. provider 연결 뒤에는 한 시장의 실패가 다른 시장 렌더링을 막지 않게 한다.
+- 실제 데이터와 placeholder 데이터를 같은 행에서 섞지 않는다.
+- 내부자 매수·매도는 매매 신호나 가격 예측으로 표현하지 않는다.
+- 전광판은 “걸린 장면”을 보여주는 표면이며 종목 분석 페이지로 확장하지 않는다.
+- 테마 탭은 전체 시장 탐색이 아니라 의도적으로 감시하는 universe 선택이다.
+- 각 테마 아래에는 현재 감시 대상 issuer를 짧은 회사명으로 표시한다. 상장 시장 라벨은 표의 종목 보조 정보에서만 표시한다.
+- 회사 로고와 외부 favicon은 표시하지 않는다. 로고가 필요한 경우 별도 provider의 표시·재배포·캐싱 조건을 확인한 뒤 다시 결정한다.
+- 테마 탭과 감시 대상 issuer 칩은 모두 단일 issuer 조회로 동작한다. live direct 조회 단계에서는 테마 전체 조회를 제공하지 않는다.
+- 새 데이터 연결은 OpenDART/SEC adapter와 화면 DTO를 분리해 붙인다.
+- visible page shell, hero, 설명 카드 없이 전광판 자체가 `/insider-trades`의 첫 화면이 된다.
 
-## 반응형·접근성 검증 기준
+## 주요 파일
 
-- 페이지는 `main`과 `aria-labelledby="page-title"`로 첫 heading을 연결한다.
-- 각 섹션은 고유 heading id와 `aria-labelledby`를 유지한다.
-- 빚투 매물 지도는 단일 chart surface를 유지하고, 모바일에서 차트와 최소 metric이 세로로 자연스럽게 쌓인다.
-- 그래프는 색상만으로 의미를 전달하지 않고 KOSPI 가격, 신용잔고 누적, 미수금 누적, 반대매매 당일 발생을 각 트랙 제목, 단위, 수치, 범례로 함께 표시한다.
-- KOSPI 지수 포인트, 조원 단위 신용잔고, 억원 단위 미수금, 억원 단위 반대매매를 하나의 세로축에 섞지 않는다.
-- 긴 제목, 출처, 상태 문구, 보고자 이름은 줄바꿈될 수 있어야 하며 색상만으로 의미를 전달하지 않는다.
-
-## 구현 위치
-
-- `page.tsx`: 홈 shell과 V0 그래프 surface 조립
-- `loading.tsx`: 홈 첫 화면 skeleton 상태
-- `page-shell.tsx`: 홈 page shell과 heading/summary layout
-- `margin-call-pressure-board.tsx`: KOSPI 가격과 빚투 layer를 같은 날짜축의 분리 트랙으로 배치하는 단일 chart surface
-- `api/margin-supply-map/route.ts`: KOSPI 가격 provider와 빚투 layer provider를 결합한 화면 DTO endpoint
-
-## Acceptance
-
-- 홈 UI 작업 전 [@design](../../../../docs/design.md)과 이 문서를 함께 확인한다.
-- 첫 화면에서 KOSPI 가격, 신용잔고 누적, 미수금 누적, 반대매매 발생액이 같은 날짜축의 분리된 세로축으로 보인다.
-- 숫자의 방향과 데이터 신선도를 색상만으로 전달하지 않는다.
-- 섹션 하나의 실패가 페이지 전체 실패로 번지지 않는다.
-- 모바일과 데스크톱에서 긴 숫자, 긴 출처명, 빈 상태, 지연 상태 overflow를 검증한다.
+- `layout.tsx`: 사이트 shell 적용
+- `page.tsx`: 홈 route redirect
+- `insider-trades/page.tsx`: 전광판 route 본문 조립과 search param 선택
+- `site-shell.tsx`: 사이트 헤더, 푸터, 공통 광고 placeholder
+- `site-navigation.tsx`: 사이트 nav route 목록과 active 상태 처리
+- `ownership-board.tsx`: 내부자·주요주주 전광판 UI와 Suspense fallback
+- `ownership-board-config.ts`: 테마, issuer, URL 선택 계약
+- `ownership-board-data.ts`: OpenDART/SEC 조회와 프로세스 캐시
+- `ownership-board-view-model.ts`: 행 표시 라벨, 상장 시장, 날짜·금액 포맷
+- `README.md`: route surface 계약과 범위 기록

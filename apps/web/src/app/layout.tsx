@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SiteShell } from "./_components/site-shell.tsx";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,7 +14,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko" className="h-full font-sans antialiased">
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="min-h-full">
+        <SiteShell>{children}</SiteShell>
+      </body>
     </html>
   );
 }

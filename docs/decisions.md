@@ -29,6 +29,10 @@
 | D-017 | 첫 시그니처 단서는 반도체 내부자 매도 레이더다 | 채택 | 공식 데이터의 해석 정확도·반복 방문 가치 검증 실패 |
 | D-018 | 특정 시장 데이터 provider를 Phase 0 Gate로 두지 않는다 | 채택 | provider별 계약 차이가 Domain 계약을 요구할 때 |
 | D-019 | 반대매매 유저 후킹과 도구·소스 제공을 제품 원형으로 둔다 | 채택 | 후킹은 되지만 반복 방문·도구 사용으로 이어지지 않을 때 |
+| D-020 | Phase 5는 fixed dashboard가 아니라 시장 단서 discovery로 진행한다 | 채택 | 승인된 지표가 반복 방문과 source 클릭을 만들 때 |
+| D-021 | 상시 지표를 이벤트 기반 하락 서사와 연결한다 | 제안 | 이벤트-서사 카드가 반복 방문과 이해도를 만들지 못할 때 |
+| D-022 | 무료 공개 source 우선으로 홈을 재정비한다 | 채택 | 국내 vendor 계약 또는 재표시 권한을 확보할 때 |
+| D-023 | SEC 전광판 V0는 서버 캐시 live slice로 먼저 검증한다 | 채택 | 공개 배포 또는 반복 트래픽 검증 전 |
 
 ## 결정 상세
 
@@ -181,6 +185,45 @@
 - 재검토 트리거: 이벤트-서사 카드가 사용자 이해도, 반복 방문, source 클릭, 공유에서 가치를 만들지 못하거나 지표 원본 조회 수요가 더 강하게 확인될 때.
 - 검증 방법: 후보 지표 브리프마다 `이벤트 연결`, `하락 서사 가능성`, `반대 증거`, `기존 서비스와 다른 이유`를 기록하고 사용자 승인 뒤에만 구현한다.
 - 영향받는 문서와 코드: `@product`, Phase 5 실행 계획, 홈 README, 향후 하락 서사 카드 UI.
+
+### D-022 — 무료 공개 source 우선으로 홈을 재정비한다
+
+- 날짜: 2026-07-05
+- 상태: 채택
+- 맥락: `KOSPI 빚투 매물 지도`와 `KOSPI 수급 손바뀜 지도`는 제품 질문은 강했지만 Yahoo Finance, FreeSIS, KRX, FnGuide, Koscom 계열 source의 상업 재표시 조건이 확정되지 않았다. fixture-first 구현을 홈에 두면 사용자가 실제 데이터로 오해할 수 있고, 데이터 계약 문제가 제품 검증보다 늦게 터질 위험이 크다.
+- 선택지: 국내 fixture 화면을 유지 / 유료 vendor 계약 전까지 전체 프로젝트 중단 / 홈을 비우고 무료 공개 source 후보로 전환
+- 결정: 국내 fixture·회색지대 기반 홈 surface를 내리고, EIA, CFTC, SEC EDGAR, FRED처럼 무료 공개 source 후보를 우선 검토하는 전환 화면으로 홈을 재정비한다.
+- 선택 이유: 제품을 접지 않으면서도 재표시·상업 이용 리스크를 홈에서 제거하고, 이후 유료 vendor로 갈아탈 수 있는 adapter 경계를 유지할 수 있다.
+- 포기한 것: source 권한이 불명확한 상태에서 KOSPI 빚투·수급 지표를 바로 polish해 제품화하는 방식.
+- 재검토 트리거: KRX·FnGuide·Koscom 등 국내 vendor와 재표시 계약이 확보되거나, 국내 지표가 유료 비용을 감당할 만큼 반복 방문과 광고 수익을 검증했을 때.
+- 검증 방법: 홈에서 국내 fixture API 호출이 사라졌는지, 새 후보 지표가 source 이용 조건·attribution·cache 범위를 문서화한 뒤 구현되는지 확인한다.
+- 영향받는 문서와 코드: `@product`, `@roadmap`, 홈 README, Phase 5 활성 계획, `apps/web/src/app/page.tsx`.
+
+### D-023 — SEC 전광판 V0는 서버 캐시 live slice로 먼저 검증한다
+
+- 날짜: 2026-07-05
+- 상태: 채택
+- 맥락: 내부자 매도 전광판은 placeholder만으로는 제품 감각을 검증하기 어렵다. 기존 원칙은 사용자 요청 중 외부 source를 직접 호출하지 않고 수집 Job과 DB를 경유하는 것이지만, 지금 단계에서는 SEC EDGAR source와 화면 DTO의 세로 슬라이스를 빠르게 확인해야 한다.
+- 선택지: DB ingestion job을 먼저 완성 / placeholder 유지 / Next.js 서버에서 짧은 캐시를 둔 live SEC slice로 먼저 검증
+- 결정: V0 홈은 `SEC EDGAR submissions + Ownership XML`을 Next.js 서버에서 읽고, 프로세스 메모리 15분 캐시를 둔 전광판 DTO로 표시한다. 이는 제품 검증용 임시 경로이며, 공개 배포와 반복 트래픽 전에는 수집 Job → PostgreSQL → RSC 조회 경계로 되돌린다.
+- 선택 이유: 실제 SEC 행이 있어야 전광판 정보 밀도, 문구, 원문 링크, 사용자 흥미를 판단할 수 있다. 동시에 cache와 작은 issuer 범위로 SEC Fair Access 부담을 낮춘다.
+- 포기한 것: 이번 작업에서 DB schema, scheduler, backfill, 가격 고점 근접도 결합까지 한 번에 완성하는 것.
+- 재검토 트리거: 공개 배포 전, 반복 트래픽 검증 전, SEC 요청 실패가 잦을 때, issuer 범위를 늘릴 때, 원문 보존과 중복 제거가 필요할 때.
+- 검증 방법: SEC fetch는 `User-Agent`를 보내고, 테스트는 network stub으로 고정한다. 홈은 실패 시 실패 행을 보여주고 전체 페이지를 깨뜨리지 않는다.
+- 영향받는 문서와 코드: `@architecture`, 홈 README, Phase 5 활성 계획, `packages/insider-trades`, `apps/web/src/app/page.tsx`.
+
+### D-024 — 한국 반도체 전광판은 OpenDART 임원·주요주주 소유보고로 시작한다
+
+- 날짜: 2026-07-05
+- 상태: 채택
+- 맥락: SEC 전광판만으로는 한국 사용자가 삼성전자·SK하이닉스 같은 국내 대표 종목을 볼 수 없어 제품 감각이 반쪽으로 보인다. 한국 내부자 거래에 대응하는 무료 공개 source로 OpenDART 지분공시 종합정보의 `임원ㆍ주요주주 소유보고` API가 있으며, 특정증권등 소유 수와 증감 수를 제공한다.
+- 선택지: 한국 종목을 계속 보류 / OpenDART 공시 목록만 표시 / OpenDART `elestock.json`으로 보유 증감 행을 표시
+- 결정: 홈의 기본 테마를 `한국 반도체`로 두고 삼성전자·SK하이닉스를 OpenDART `elestock.json`으로 조회한다. 행 라벨은 SEC 행과 맞춰 `매수/매도`로 표시하되, hover/focus 설명과 source meta에 `보유 증감 기준`, `매매 신호 아님`을 남긴다.
+- 선택 이유: 전광판의 1차 스캔 언어는 미국·한국 행 모두 `매수/매도`로 맞춰 직관성을 높이고, 실제 장내 거래 체결 여부는 보조 설명에서 과장하지 않는다.
+- 포기한 것: 한국 데이터를 SEC Form 4와 완전히 같은 의미의 내부자 매수·매도 원장으로 취급하는 방식.
+- 재검토 트리거: OpenDART rate limit 또는 상업 재표시 조건이 공개 배포에 부적합하다고 확인될 때, KRX/FnGuide/Koscom 등 더 정확한 거래 주체 source 계약이 생길 때, 원문 보고서 파싱으로 실제 취득·처분 사유를 더 세분화할 때.
+- 검증 방법: OpenDART live 응답은 로컬 API key로 삼성전자·SK하이닉스 정상 응답을 확인하고, 테스트는 network stub으로 고정한다.
+- 영향받는 문서와 코드: `@architecture`, 홈 README, `packages/insider-trades`, `apps/web/src/app/page.tsx`.
 
 ## 새 결정 템플릿
 

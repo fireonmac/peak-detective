@@ -42,6 +42,7 @@ shadcn/ui는 기본 선택지가 아니라, 접근성·일관성 이득이 명�
 - Avatar
 - Skeleton
 - Chart
+- Tabs
 
 보류 후보:
 

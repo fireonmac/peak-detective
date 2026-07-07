@@ -18,10 +18,23 @@ const rootLayout = await readFile(
   "utf8",
 );
 const homePage = await readFile(new URL("../src/app/page.tsx", import.meta.url), "utf8");
-const marginCallPressureBoard = await readFile(
-  new URL("../src/app/margin-call-pressure-board.tsx", import.meta.url),
+const insiderTradesPage = await readFile(
+  new URL("../src/app/insider-trades/page.tsx", import.meta.url),
   "utf8",
 );
+const insiderTradesBoard = await readFile(
+  new URL("../src/app/insider-trades/_components/insider-trades-board.tsx", import.meta.url),
+  "utf8",
+);
+const insiderTradesBoardTable = await readFile(
+  new URL("../src/app/insider-trades/_components/insider-trades-board-table.tsx", import.meta.url),
+  "utf8",
+);
+const insiderTradesBoardData = await readFile(
+  new URL("../src/app/insider-trades/_lib/data.ts", import.meta.url),
+  "utf8",
+);
+const homeSurface = `${homePage}\n${insiderTradesPage}\n${insiderTradesBoard}\n${insiderTradesBoardTable}\n${insiderTradesBoardData}`;
 
 test("web foundation keeps strict TypeScript and required project commands", () => {
   expect(tsconfigError).toBeUndefined();
@@ -36,17 +49,26 @@ test("root layout remains a Korean Server Component", () => {
   expect(rootLayout).not.toMatch(/^["']use client["'];/m);
 });
 
-test("home page renders the V0 margin pressure surface without DB baseline loading", () => {
-  expect(homePage).toMatch(/MarginCallPressureBoard/);
-  expect(homePage).toMatch(/KOSPI 빚투 매물 지도/);
-  expect(homePage).not.toMatch(/createMarketBaselineBoardService/);
-  expect(homePage).not.toMatch(/DrizzleIndicatorObservationRepository/);
-  expect(homePage).not.toMatch(/@peak-detective\/jobs/);
-  expect(homePage).not.toMatch(/FixtureMarketBaselineProviderClient/);
-  expect(homePage).not.toMatch(/normalizeTwelveDataQuote/);
+test("home page keeps the public-source reset surface without domestic fixture loading", () => {
+  expect(homePage).toMatch(/redirect/);
+  expect(homePage).toMatch(/homeRedirectHref/);
+  expect(insiderTradesPage).toMatch(/내부자 매수·매도 전광판/);
+  expect(insiderTradesPage).toMatch(/InsiderTradesBoard/);
+  expect(insiderTradesBoardTable).toMatch(/boardColumns/);
+  expect(insiderTradesBoardData).toMatch(/SecEdgarFilingProvider/);
+  expect(insiderTradesBoardData).toMatch(/createOpenDartElestockBoardService/);
+  expect(insiderTradesBoardData).toMatch(/createInsiderSaleBoardService/);
+  expect(homeSurface).not.toMatch(/PageShell/);
+  expect(homeSurface).not.toMatch(/publicSignalCandidates/);
+  expect(homeSurface).not.toMatch(/MarginCallPressureBoard/);
+  expect(homeSurface).not.toMatch(/InvestorFlowBoard/);
+  expect(homeSurface).not.toMatch(/KOSPI 시장 압력 지도/);
+  expect(homeSurface).not.toMatch(/\/api\/margin-supply-map/);
+  expect(homeSurface).not.toMatch(/\/api\/investor-flow-map/);
+  expect(homeSurface).not.toMatch(/createMarketBaselineBoardService/);
+  expect(homeSurface).not.toMatch(/DrizzleIndicatorObservationRepository/);
+  expect(homeSurface).not.toMatch(/@peak-detective\/jobs/);
+  expect(homeSurface).not.toMatch(/FixtureMarketBaselineProviderClient/);
+  expect(homeSurface).not.toMatch(/normalizeTwelveDataQuote/);
   expect(packageJson.dependencies.recharts).toBe("3.8.0");
-  expect(marginCallPressureBoard).toMatch(/\/api\/margin-supply-map/);
-  expect(marginCallPressureBoard).toMatch(/ComposedChart/);
-  expect(marginCallPressureBoard).toMatch(/ChartTrack/);
-  expect(marginCallPressureBoard).toMatch(/당일 발생액/);
 });

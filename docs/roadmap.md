@@ -7,12 +7,12 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 5 |
-| 현재 목표 | 빚투 V0 기반 최소 제품화 가능성 검증 |
+| 현재 목표 | 다음 무료 공개 source 세로 슬라이스 선정 |
 | 활성 계획 | 없음 |
-| 대기 계획 | 없음 |
-| 마지막 완료 작업 | [Phase 5 빚투 지표 V0](plans/completed/phase-5-margin-supply-v0.md) |
+| 대기 계획 | [Phase 5 수급 손바뀜 V0](plans/pending/phase-5-investor-flow-v0.md) |
+| 마지막 완료 작업 | [Phase 5 무료 공개 지표 전환 V0](plans/completed/phase-5-free-public-signals-v0.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | 빚투 지도 UX polish 또는 개인·기관·외국인·연기금 수급 손바뀜 지도 source 조사 중 하나 선택 |
+| 다음 작업 | 한국/미국 통합 전광판 source spike |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,12 +20,11 @@
 
 ### Now
 
-- Phase 5: PR #14에서 merge된 `KOSPI 빚투 매물 지도`를 기준선으로 두고 다음 작업을 선택한다.
+- Phase 5: 한국/미국 통합 전광판 source spike 범위 확정
 
 ### Next
 
-- Phase 5: 빚투 지도 UX polish
-- Phase 5: 개인·기관·외국인·연기금 수급 손바뀜 지도 source 조사
+- Phase 5: OpenDART 또는 한국거래소 승인형 source로 한국 종목 disclosure/거래 주체 layer를 붙일 수 있는지 검증
 
 ### Later
 
