@@ -14,10 +14,10 @@ completed: 2026-06-24
 
 ## 관련 컨텍스트
 
-- [@architecture](../../architecture.md): 저장소 구조, 의존성 방향, 웹 경계
-- [@decisions](../../decisions.md): Next.js, PNPM Workspaces와 초기 API 결정
-- [@playbook](../../playbook.md): 구현 작업 검증과 완료 기준
-- [@harness](../../harness.md): H1 프로젝트 명령과 실행 artifact 방향
+- [@architecture](../../development/architecture.md): 저장소 구조, 의존성 방향, 웹 경계
+- [@decisions](../../development/decisions.md): Next.js, PNPM Workspaces와 초기 API 결정
+- [@playbook](../../agent/playbook.md): 구현 작업 검증과 완료 기준
+- [@harness](../../agent/harness.md): H1 프로젝트 명령과 실행 artifact 방향
 
 ## 허용 변경 범위
 
@@ -81,7 +81,7 @@ pnpm harness:verify
 ### 2026-06-24 머지 후 정리
 
 - 완료: PR `#1`을 머지하고 작업 브랜치 기준 히스토리를 한국어 Conventional Commits으로 정리
-- 완료: 커밋·PR 규칙을 `docs/conventions.md`로 문서화하고 문서 지도와 라우터에 연결
+- 완료: 커밋·PR 규칙을 `docs/development/git.md`로 문서화하고 문서 지도와 라우터에 연결
 - 완료: 로컬 작업 트리에서 `.pnpm-store` 찌꺼기를 제거
 - 완료: 최종 재리뷰 누락을 방지하도록 `pr-review-loop` 스킬을 갱신
 - 다음: Phase 2 실행 계획을 활성화하고 PostgreSQL·Drizzle 기반을 시작
@@ -99,7 +99,7 @@ Phase 1의 구현과 로컬 검증은 완료했고, PR 머지와 후속 정리�
   - `apps/web`의 기본 페이지에서 Google Fonts 네트워크 의존성을 제거하고, 한국어 metadata와 시스템 폰트 기반 레이아웃으로 바꿨다.
   - 실제로 실행되는 Node test를 추가해 현재 검증이 허수 체크가 아니도록 만들었다.
   - GitHub Actions CI를 추가해 새 checkout 기준의 frozen install과 전체 검증을 자동화했다.
-  - 커밋·PR 규칙을 별도 `@conventions` 문서로 고정하고 project-context 라우팅에 연결했다.
+  - 커밋·PR 규칙을 별도 `@git-conventions` 문서로 고정하고 project-context 라우팅에 연결했다.
   - 최종 재리뷰 누락을 막도록 `pr-review-loop` 스킬을 갱신했다.
 - 검증 결과:
   - `node scripts/harness/check-docs.mjs`

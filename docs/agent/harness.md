@@ -1,6 +1,6 @@
 # @harness — 에이전트 작업 시스템
 
-이 문서는 고점탐정의 **도구 독립적인 에이전트 하네스 아키텍처, 컨텍스트 전략, 검증 흐름**의 정본입니다. 현재 도구와 모델의 배정은 [하네스 결정 기록](harness-decisions.md)에만 정의합니다.
+이 문서는 고점탐정의 **도구 독립적인 에이전트 하네스 아키텍처, 컨텍스트 전략, 검증 흐름**의 정본입니다. 현재 도구와 모델의 배정은 [@agent-decisions](decisions.md)에만 정의합니다.
 
 ## 목적
 
@@ -31,7 +31,7 @@ Orient
 |---|---|---|
 | Knowledge | 제품·디자인·아키텍처·결정 | `docs/` |
 | Orientation | 고정 진입점과 문서 지도 | `AGENTS.md`, `docs/README.md` |
-| Planning | 현재 방향과 실행 계획 | `roadmap.md`, `plans/` |
+| Planning | 현재 방향과 실행 계획 | `docs/plan/` |
 | Protocol | 범위·검증·완료 규약 | `playbook.md` |
 | Execution | 계획·구현·리뷰 역할 | 하네스 결정과 플랫폼 adapter |
 | Gates | 결정적 검사와 의미 기반 리뷰 | `scripts/harness/`, CI, PR review |
@@ -49,7 +49,7 @@ Orient
 | Advisory Reviewer | 의미상 누락과 위험 후보 탐색 | 읽기 전용 |
 | Final Reviewer | acceptance와 결정 적합성 판정 | 읽기·승인 |
 
-현재 역할 바인딩과 재검토 조건은 [하네스 결정 기록](harness-decisions.md)을 따릅니다.
+현재 역할 바인딩과 재검토 조건은 [@agent-decisions](decisions.md)을 따릅니다.
 
 ## 컨텍스트 전략
 
@@ -85,16 +85,16 @@ On demand
 
 ## 작업 계약
 
-작업 계약의 운영 정본은 [@playbook의 작업 시작 계약](playbook.md#작업-시작-계약)입니다. 하네스 관점에서는 다음 원칙만 고정합니다.
+작업 계약의 운영 정본은 [@agent-playbook의 작업 시작 계약](playbook.md#작업-시작-계약)입니다. 하네스 관점에서는 다음 원칙만 고정합니다.
 
 - Medium·Large 작업은 active plan과 PR 본문에 목표, 범위, acceptance, verification을 남깁니다.
-- 시작 전 후보나 다음 Phase 계획은 pending plan으로 둘 수 있지만, 하네스는 pending을 현재 작업으로 자동 실행하지 않습니다. 승격과 브랜치 선택 절차는 [@playbook의 격리와 통합](playbook.md#격리와-통합)이 소유합니다.
+- 시작 전 후보나 다음 Phase 계획은 pending plan으로 둘 수 있지만, 하네스는 pending을 현재 작업으로 자동 실행하지 않습니다. 승격과 브랜치 선택 절차는 [@agent-playbook의 격리와 통합](playbook.md#격리와-통합)이 소유합니다.
 - Small 작업은 대화와 Git 변경 기록으로 충분하지만, 하네스·기술 스택·public contract·schema 변경이면 영향 문서를 먼저 확인합니다.
 - 별도 YAML task/result artifact는 CI나 자동화가 실제 소비하게 될 때만 추가합니다.
 
 ## 실행 흐름
 
-실제 순서와 완료 기준은 [@playbook의 작업 Intake](playbook.md#작업-intake)와 [격리와 통합](playbook.md#격리와-통합)이 소유합니다. 이 문서는 각 단계가 어떤 하네스 역할에 매핑되는지만 정의합니다.
+실제 순서와 완료 기준은 [@agent-playbook의 작업 Intake](playbook.md#작업-intake)와 [격리와 통합](playbook.md#격리와-통합)이 소유합니다. 이 문서는 각 단계가 어떤 하네스 역할에 매핑되는지만 정의합니다.
 
 | 흐름 | 주 역할 | evidence |
 |---|---|---|
@@ -115,7 +115,7 @@ On demand
 
 ## 권한 모델
 
-권한의 상세 운영 규칙은 [@playbook의 격리와 통합](playbook.md#격리와-통합), [@conventions의 PR 규칙](conventions.md#pr-규칙), [Merge 규칙](conventions.md#merge-규칙)을 따릅니다. 하네스가 고정하는 경계는 세 가지입니다.
+권한의 상세 운영 규칙은 [@agent-playbook의 격리와 통합](playbook.md#격리와-통합), [@git의 PR 규칙](../development/git.md#pr-규칙), [Merge 규칙](../development/git.md#merge-규칙)을 따릅니다. 하네스가 고정하는 경계는 세 가지입니다.
 
 - 저장소 정본, 허용 범위, 결정적 Gate를 벗어나는 변경은 에스컬레이션합니다.
 - push, PR 생성, merge, 원격 정리, 배포, production migration은 명시적 승인 경계로 둡니다.

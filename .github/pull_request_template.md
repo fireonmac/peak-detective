@@ -42,10 +42,11 @@ UI 변경이 있으면 확인 환경과 필요한 스크린샷을 첨부합니�
 
 ## 결정과 문서
 
-- [ ] 제품 기술 결정 변경 없음 또는 `docs/decisions.md` 갱신
-- [ ] 하네스 결정 변경 없음 또는 `docs/harness-decisions.md` 갱신
-- [ ] `@architecture`, `@conventions`, `@playbook` 영향 없음 또는 갱신
-- [ ] 실행 계획과 `docs/roadmap.md`를 실제 결과에 맞게 갱신
+- [ ] 제품 결정 변경 없음 또는 `docs/product/decisions.md` 갱신
+- [ ] 개발 결정 변경 없음 또는 `docs/development/decisions.md` 갱신
+- [ ] 에이전트 결정 변경 없음 또는 `docs/agent/decisions.md` 갱신
+- [ ] `@architecture`, `@git`, `@agent-playbook` 영향 없음 또는 갱신
+- [ ] 실행 계획과 `docs/plan/roadmap.md`를 실제 결과에 맞게 갱신
 
 ## 남은 위험
 
@@ -53,7 +54,7 @@ UI 변경이 있으면 확인 환경과 필요한 스크린샷을 첨부합니�
 
 ## Merge 소유권
 
-- [ ] `docs/conventions.md`의 Merge 규칙을 확인함
+- [ ] `docs/development/git.md`의 Merge 규칙을 확인함
 - [ ] 이 PR은 merge-ready 상태 보고까지만 에이전트가 수행함
 - [ ] 최종 merge 실행은 사용자가 직접 하거나, 특정 PR 번호와 merge 실행을 명시한 뒤에만 에이전트가 수행함
 - 추천 merge 방식:

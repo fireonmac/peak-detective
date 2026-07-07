@@ -1,6 +1,6 @@
-# @conventions — 실제 작업 규칙
+# @git — Git과 PR 규칙
 
-이 문서는 코드 배치, 네이밍, 검증 규칙, PR 메타데이터 같은 실제 작업 관례의 정본입니다.
+이 문서는 branch, commit, PR, merge 규칙의 정본입니다. 코드 배치와 리팩터링 판단은 [@code](code.md), 테스트 기준은 [@testing](testing.md), 리뷰 기준은 [@review](review.md)를 따릅니다.
 
 ## 커밋 규칙
 
@@ -36,19 +36,3 @@
 - 명시 지시 예: `PR #12 squash merge 해줘`. 모호한 지시 예: `마무리해`, `진행해`, `정리해`.
 - 기본 추천 방식은 squash merge다. 단, 히스토리 자체가 리뷰 가치가 있는 변경 묶음이면 merge commit을 추천할 수 있다.
 - 원격 branch 삭제도 별도 명시 승인 없이는 실행하지 않는다.
-
-## 테스트 규칙
-
-- 단위, 통합, 패키지 테스트 러너는 Vitest를 기본값으로 사용한다.
-- Node 내장 `node:test`는 새 테스트의 기본값으로 사용하지 않는다.
-- PostgreSQL 관련 테스트는 Vitest를 사용하더라도 실제 PostgreSQL integration test 원칙을 유지한다.
-- React 컴포넌트 테스트, fake timer, mocking, coverage가 필요해지면 Vitest 생태계 안에서 설정을 확장한다.
-
-## 에이전트 규칙
-
-- 커밋이나 PR을 만들기 전에 이 문서를 먼저 확인한다.
-- 코드가 포함된 작업 단위가 완료되면 완료 보고나 pre-commit safety check 전에 pre-commit-review를 기록한다. 이 리뷰는 사용자가 아니라 에이전트가 수행하며, 관점은 목표 달성, 경계·유연성, 선언성·가독성, 테스트·검증, 운영 위험·문서 정합성이다.
-- 커밋은 pre-commit safety check와 사용자 승인 뒤에 만든다. 사용자가 contextual-commits를 실행하라고 지시한 경우 그 지시를 커밋 실행 승인으로 보며, 승인된 커밋 묶음 계획 안에서는 추가 확인 없이 진행할 수 있다.
-- PR을 올릴 때는 `Merge 규칙`을 PR 본문 체크리스트와 종료 보고에 반영한다.
-- 언어 규칙이 비어 있으면 영어 관성을 따르지 말고 한국어를 기본값으로 둔다.
-- 템플릿과 실제 결과가 다르면 템플릿을 우선한다.

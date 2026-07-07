@@ -15,7 +15,7 @@ describe("githubHeadingSlug", () => {
     ["🚀 배포(Deployment) 전략", "배포deployment-전략"],
     ["`AGENTS.md` 파일", "agentsmd-파일"],
     ["Q. 왜 (이런) 결정을 했는가?", "q-왜-이런-결정을-했는가"],
-    ["[작업 Intake](docs/playbook.md#작업-intake)", "작업-intake"],
+    ["[작업 Intake](docs/agent/playbook.md#작업-intake)", "작업-intake"],
     ["Phase 3 — 첫 데이터 세로 슬라이스", "phase-3-첫-데이터-세로-슬라이스"],
   ])("%s -> %s", (heading, expected) => {
     expect(githubHeadingSlug(heading)).toBe(expected);
@@ -113,16 +113,16 @@ describe("planLifecycleErrors", () => {
       "- [x] 완료",
     ].join("\n");
 
-    expect(planLifecycleErrors("docs/plans/active/work.md", "active", body)).toEqual([
-      "docs/plans/active/work.md: active plan has all acceptance items checked; move it to completed/ or reopen scope",
+    expect(planLifecycleErrors("docs/plan/active/work.md", "active", body)).toEqual([
+      "docs/plan/active/work.md: active plan has all acceptance items checked; move it to completed/ or reopen scope",
     ]);
   });
 
   test("requires completed plans to include a completion date", () => {
     const body = ["---", "status: completed", "---"].join("\n");
 
-    expect(planLifecycleErrors("docs/plans/completed/work.md", "completed", body)).toEqual([
-      "docs/plans/completed/work.md: completed plan must declare completed: YYYY-MM-DD",
+    expect(planLifecycleErrors("docs/plan/completed/work.md", "completed", body)).toEqual([
+      "docs/plan/completed/work.md: completed plan must declare completed: YYYY-MM-DD",
     ]);
   });
 
@@ -143,8 +143,8 @@ describe("planLifecycleErrors", () => {
       "- 상태: 진행 중",
     ].join("\n");
 
-    expect(planLifecycleErrors("docs/plans/active/work.md", "active", body)).toEqual([
-      "docs/plans/active/work.md: active plan must not keep more than one progress log entry as 진행 중",
+    expect(planLifecycleErrors("docs/plan/active/work.md", "active", body)).toEqual([
+      "docs/plan/active/work.md: active plan must not keep more than one progress log entry as 진행 중",
     ]);
   });
 });

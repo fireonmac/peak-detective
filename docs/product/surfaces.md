@@ -4,9 +4,9 @@
 
 구현된 페이지·컴포넌트의 세부 정보 구조는 해당 경로의 근접 `README.md`가 소유합니다. 이 문서의 후보가 실제 구현으로 들어가면 route 또는 component README로 이동합니다.
 
-- 전역 디자인 기준은 [@design](design.md)
-- 제품 범위와 사용자 가치는 [@product](product.md)
-- 작업 수행 규칙은 [@playbook](playbook.md)
+- 전역 디자인 기준은 [@design](../development/design.md)
+- 제품 범위와 사용자 가치는 [@product](README.md)
+- 작업 수행 규칙은 [@agent-playbook](../agent/playbook.md)
 
 ## 핵심 사용자 흐름
 
@@ -20,8 +20,8 @@
 
 | 경로 | 역할 | 정본 |
 |---|---|---|
-| `/` | 기본 진입점. 현재는 `/insider-trades`로 redirect | [앱 README](../apps/web/src/app/README.md) |
-| `/insider-trades` | OpenDART + SEC 내부자·주요주주 전광판 | [앱 README](../apps/web/src/app/README.md) |
+| `/` | 기본 진입점. 현재는 `/insider-trades`로 redirect | [앱 README](../../apps/web/src/app/README.md) |
+| `/insider-trades` | OpenDART + SEC 내부자·주요주주 전광판 | [앱 README](../../apps/web/src/app/README.md) |
 | `/indicators` | 세부 단서 보드 | 미구현. 구현 시 route README로 이동 |
 | `/history` | 사건일지와 과거 단서 차트 | 미구현. 구현 시 route README로 이동 |
 | `/human-signals` | 초기에는 운영자 큐레이션, 이후 사용자 제보를 포함하는 인간지표 피드 | 미구현. 구현 시 route README로 이동 |

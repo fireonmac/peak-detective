@@ -84,6 +84,7 @@ Checkpoint: 외부 데이터 → DB → Application Service → RSC를 시연하
 - 오류, Job, 소스, 완전성과 Push 관측
 - 실패 Job 재실행과 지표 제외 관리자 기능
 - 페이지, bundle, query, 이미지와 cache 성능 예산
+- Vercel serverless 배포에서 `Map` 기반 프로세스 캐시는 warm instance 안의 best-effort 완충으로만 간주한다. OpenDART/SEC 같은 외부 source의 비용, rate limit, 정합성 요구가 커지면 Vercel KV/Redis, DB materialized table, Next cache/revalidate, 또는 ingest job 기반 저장 중 하나로 승격한다.
 
 ## Phase 10 — 배포와 공개
 
@@ -111,4 +112,4 @@ Checkpoint: 사용자 게시물 없이도 반복 방문 가치가 확인되고, 
 - 롱·숏 양쪽의 결과 복기와 기여자 평판
 - 제한적 토론
 
-이 항목은 Phase 11 결과와 [@roadmap의 커뮤니티 Gate](../roadmap.md#장기-확장-gate)를 통과하기 전에는 활성 계획으로 승격하지 않습니다.
+이 항목은 Phase 11 결과와 [@roadmap의 커뮤니티 Gate](roadmap.md#장기-확장-gate)를 통과하기 전에는 활성 계획으로 승격하지 않습니다.

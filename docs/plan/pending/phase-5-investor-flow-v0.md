@@ -15,12 +15,12 @@ updated: 2026-07-05
 - 현재 Phase: Phase 5
 - 통합 상태: PR #14 `KOSPI 빚투 지표 V0 적용`, PR #15 `Phase 5 빚투 V0 완료 상태 반영` merge 이후 `phase-5-investor-flow-v0` 브랜치에서 착수
 - 목표: source 조사에서 확정한 fixture-first 계약으로 개인·외국인·기관·연기금의 KOSPI 수급 손바뀜 V0를 실제 화면에 띄운다.
-- 관련 컨텍스트: [@product](../../product.md#지표와-점수화-원칙), [@architecture](../../architecture.md#데이터-모델), [@design](../../design.md#데이터-신뢰도-표현), [홈 README](../../../apps/web/src/app/README.md), [Phase 5 빚투 지표 V0](../completed/phase-5-margin-supply-v0.md)
-- 허용 변경 범위: 이 실행 계획, `docs/roadmap.md`, `apps/web/src/app`, `apps/web/test`, `packages/market-baselines/src`, `packages/market-baselines/test`
+- 관련 컨텍스트: [@product](../../product/README.md#지표와-점수화-원칙), [@architecture](../../development/architecture.md#데이터-모델), [@design](../../development/design.md#데이터-신뢰도-표현), [홈 README](../../../apps/web/src/app/README.md), [Phase 5 빚투 지표 V0](../completed/phase-5-margin-supply-v0.md)
+- 허용 변경 범위: 이 실행 계획, `docs/plan/roadmap.md`, `apps/web/src/app`, `apps/web/test`, `packages/market-baselines/src`, `packages/market-baselines/test`
 - 변경 금지 범위: KRX live HTTP 수집, DB schema 변경, ingestion job, 개별종목·업종·순매수상위종목 drill-down, 빚투 지도와 최종 통합 UI, 점수화, 투자 추천·매수·매도 신호화
 - 완료 조건: fixture-first provider DTO, `/api/investor-flow-map`, 홈의 독립 수급 손바뀜 chart surface, source status 표시, 관련 테스트와 문서 상태가 실제 결과와 일치한다.
 - 실행할 검증: `node scripts/harness/check-docs.mjs`, market-baselines test/typecheck, web test/typecheck/lint, 수동 브라우저 확인. `pnpm --filter ...`가 로컬 wrapper 네트워크 문제로 실패하면 package-local binary를 직접 실행한다.
-- 결정 변경: 안정 source 또는 provider 경계를 확정하면 `@decisions`를 갱신한다.
+- 결정 변경: 안정 source 또는 provider 경계를 확정하면 `@development-decisions`를 갱신한다.
 
 ## 제품 질문
 
@@ -205,7 +205,7 @@ V0에서는 `빚투 지도`와 한 화면에 무조건 합치지 않는다. 먼�
 - [x] 홈에 독립 `KOSPI 수급 손바뀜 지도` chart surface가 추가됨
 - [x] 개인·외국인·기관합계·연기금등의 누적 순매수와 일별 순매수가 분리 트랙으로 표시됨
 - [x] source status와 장마감 기준 표시가 화면에 노출됨
-- [x] `docs/roadmap.md`가 실제 결과와 일치함
+- [x] `docs/plan/roadmap.md`가 실제 결과와 일치함
 - [x] 문서, domain, web 검증이 통과함
 - [x] desktop/mobile 브라우저 수동 확인이 완료됨
 - [x] pre-commit review가 완료됨

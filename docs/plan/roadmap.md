@@ -1,6 +1,6 @@
 # @roadmap — 진행 상태와 방향
 
-이 문서는 **현재 상태, 마일스톤 순서, 다음 투자 범위, 확장 Gate**의 정본입니다. 세부 작업은 [실행 계획](plans/README.md), 작업 방식과 완료 기준은 [@playbook](playbook.md)을 따릅니다.
+이 문서는 **현재 상태, 마일스톤 순서, 다음 투자 범위, 확장 Gate**의 정본입니다. 세부 작업은 [실행 계획](README.md), 작업 방식과 완료 기준은 [@agent-playbook](../agent/playbook.md)을 따릅니다.
 
 ## 현재 상태
 
@@ -9,8 +9,8 @@
 | 현재 Phase | Phase 5 |
 | 현재 목표 | 다음 무료 공개 source 세로 슬라이스 선정 |
 | 활성 계획 | 없음 |
-| 대기 계획 | [Phase 5 수급 손바뀜 V0](plans/pending/phase-5-investor-flow-v0.md) |
-| 마지막 완료 작업 | [Phase 5 무료 공개 지표 전환 V0](plans/completed/phase-5-free-public-signals-v0.md) |
+| 대기 계획 | [Phase 5 수급 손바뀜 V0](pending/phase-5-investor-flow-v0.md) |
+| 마지막 완료 작업 | [Phase 5 무료 공개 지표 전환 V0](completed/phase-5-free-public-signals-v0.md) |
 | 차단 사항 | 없음 |
 | 다음 작업 | 한국/미국 통합 전광판 source spike |
 
@@ -33,7 +33,7 @@
 - Phase 9~10: 품질·운영·보안, 배포와 공개
 - Phase 11: 8주 제품 검증과 다음 투자 판단
 
-미착수 단계의 상세 후보는 [backlog](plans/backlog.md)에 보존합니다. 실행 계획 lifecycle은 [plans/README.md](plans/README.md)를 따릅니다.
+미착수 단계의 상세 후보는 [backlog](backlog.md)에 보존합니다. 실행 계획 lifecycle은 [plan README](README.md)를 따릅니다.
 
 ## 마일스톤
 
@@ -64,7 +64,7 @@
 
 1. 현재 상태에는 하나의 주 활성 제품 계획만 연결합니다.
 2. 큰 작업은 `plans/active`, 선행 조건 대기 작업은 `plans/pending`, 완료된 계획은 `plans/completed`에서 관리합니다.
-3. 완료는 [@playbook의 완료 정의](playbook.md#공통-완료-정의)를 통과한 뒤 기록합니다.
-4. 실행 계획 lifecycle은 [plans/README.md](plans/README.md)를 따릅니다.
-5. 제품·기술 방향 변경은 먼저 [@decisions](decisions.md)에 근거를 남깁니다.
+3. 완료는 [@agent-playbook의 완료 정의](../agent/playbook.md#공통-완료-정의)를 통과한 뒤 기록합니다.
+4. 실행 계획 lifecycle은 [plan README](README.md)를 따릅니다.
+5. 제품 방향 변경은 [@product-decisions](../product/decisions.md), 개발 구조 변경은 [@development-decisions](../development/decisions.md)에 근거를 남깁니다.
 6. 상세 체크와 검증 기록을 이 문서에 복사하지 않습니다.
