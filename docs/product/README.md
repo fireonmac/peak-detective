@@ -1,10 +1,14 @@
-# @product — 제품 기준
+# 제품 기준
 
-이 문서는 고점탐정의 **제품 정의, 사용자, 범위, 원칙, 성공 기준**의 정본입니다.
+이 문서는 고점탐정의 **제품 정의, 사용자, 범위, 원칙, 성공 기준**의 정본이자 제품 문서의 진입점입니다.
 
-- 화면 구성과 상호작용은 [@design](design.md)
-- 시스템 구현 방식은 [@architecture](architecture.md)
-- 구현 순서와 상태는 [@roadmap](roadmap.md)
+## 제품 문서 지도
+
+| 문서 | 역할 |
+|---|---|
+| [README.md](README.md) | 제품 정의, 사용자, 범위, 원칙, 성공 기준 |
+| [surfaces.md](surfaces.md) | 화면·페이지·탐색 후보와 제품 관점의 정보 구조 |
+| [decisions.md](decisions.md) | 제품 방향과 surface 선택의 결정 기록 |
 
 ## 제품 정의
 

@@ -14,10 +14,10 @@ completed: 2026-06-25
 
 ## 관련 컨텍스트
 
-- [@architecture](../../architecture.md): 외부 소스 수집 경계, Application Service, RSC 조회 흐름
-- [@decisions](../../decisions.md): 초기 API와 provider 도입 Gate
-- [@playbook](../../playbook.md): Job, Repository, UI 변경 검증 기준
-- [@design](../../design.md): 데이터 상태와 첫 화면 표현
+- [@architecture](../../development/architecture.md): 외부 소스 수집 경계, Application Service, RSC 조회 흐름
+- [@decisions](../../development/decisions.md): 초기 API와 provider 도입 Gate
+- [@playbook](../../agent/playbook.md): Job, Repository, UI 변경 검증 기준
+- [@design](../../development/design.md): 데이터 상태와 첫 화면 표현
 
 ## 허용 변경 범위
 
@@ -29,7 +29,7 @@ completed: 2026-06-25
 - `apps/web/**`
 - 외부 데이터 fixture와 adapter test
 - root package, workspace, CI 설정
-- `docs/roadmap.md`
+- `docs/plan/roadmap.md`
 - 이 실행 계획
 
 PWA, push, 다중 지표 점수, 장기 캐시·queue·Hono 도입은 변경하지 않는다.

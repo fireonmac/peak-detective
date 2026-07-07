@@ -13,9 +13,10 @@ completed: 2026-06-25
 
 ## 관련 컨텍스트
 
-- [@harness](../../harness.md): 문서 구조 검사와 결정적 Gate
-- [@playbook](../../playbook.md): 문서 변경 검증 기준
-- [@conventions](../../conventions.md): 커밋과 에이전트 작업 규칙
+- [@harness](../../agent/harness.md): 문서 구조 검사와 결정적 Gate
+- [@playbook](../../agent/playbook.md): 문서 변경 검증 기준
+- [@git-conventions](../../development/git.md): 커밋과 PR 규칙
+- [@review-conventions](../../development/review.md): 에이전트 리뷰 기준
 
 ## 허용 변경 범위
 

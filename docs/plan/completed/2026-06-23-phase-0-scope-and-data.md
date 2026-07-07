@@ -18,18 +18,18 @@ completed: 2026-06-23
 
 ## 관련 컨텍스트
 
-- [@product](../../product.md): 목표 사용자, 초기 시장, 데이터·규제 원칙
-- [@design](../../design.md): 지표 카드와 데이터 신뢰도 표현
-- [@architecture](../../architecture.md): 데이터 모델, 수집 Job과 시간 기준
-- [@decisions](../../decisions.md): PostgreSQL, Job 분리, 초기 API 결정
+- [@product](../../product/README.md): 목표 사용자, 초기 시장, 데이터·규제 원칙
+- [@design](../../development/design.md): 지표 카드와 데이터 신뢰도 표현
+- [@architecture](../../development/architecture.md): 데이터 모델, 수집 Job과 시간 기준
+- [@decisions](../../development/decisions.md): PostgreSQL, Job 분리, 초기 API 결정
 
 ## 허용 변경 범위
 
-- `docs/product.md`
-- `docs/design.md`
-- `docs/architecture.md`
-- `docs/decisions.md`
-- `docs/roadmap.md`
+- `docs/product/README.md`
+- `docs/development/design.md`
+- `docs/development/architecture.md`
+- `docs/development/decisions.md`
+- `docs/plan/roadmap.md`
 - 이 실행 계획
 
 코드와 패키지는 Checkpoint를 통과하기 전 대량으로 생성하지 않습니다.

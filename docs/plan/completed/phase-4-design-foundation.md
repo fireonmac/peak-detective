@@ -16,11 +16,11 @@ shadcn/ui는 기본 도입 대상이 아니라, 접근성·일관성 이득이 �
 
 ## 관련 컨텍스트
 
-- [@design](../../design.md): 전역 경험 원칙, 상태 표현, 디자인 시스템 기준
-- [surfaces](../../surfaces.md): 구현 전 화면 후보와 정보 구조
+- [@design](../../development/design.md): 전역 경험 원칙, 상태 표현, 디자인 시스템 기준
+- [surfaces](../../product/surfaces.md): 구현 전 화면 후보와 정보 구조
 - [홈 README](../../../apps/web/src/app/README.md): 홈 정보 우선순위와 내부자 매도 레이더 표현
-- [@architecture](../../architecture.md): RSC, Application Service, Repository 조회 흐름
-- [@playbook](../../playbook.md): UI 변경 검증 기준
+- [@architecture](../../development/architecture.md): RSC, Application Service, Repository 조회 흐름
+- [@playbook](../../agent/playbook.md): UI 변경 검증 기준
 
 ## 허용 변경 범위
 
@@ -28,8 +28,8 @@ shadcn/ui는 기본 도입 대상이 아니라, 접근성·일관성 이득이 �
 - `packages/design-tokens/**`
 - 승인된 경우에만 shadcn 설정 파일과 필요한 dependency/package 설정
 - 필요한 경우 `packages/core/**`, source-domain package의 read model type
-- UI 작업 라우팅에 필요한 `docs/design.md`, `docs/surfaces.md`, `docs/README.md`, `docs/playbook.md`
-- `docs/roadmap.md`
+- UI 작업 라우팅에 필요한 `docs/development/design.md`, `docs/product/surfaces.md`, `docs/README.md`, `docs/agent/playbook.md`
+- `docs/plan/roadmap.md`
 - 이 실행 계획
 
 데이터 수집 Job, 외부 provider, DB schema, Queue, Hono, PWA는 변경하지 않는다. shadcn blocks, sidebar, data-table, card-heavy dashboard layout은 도입하지 않는다.
@@ -85,7 +85,7 @@ node scripts/harness/check-docs.mjs
 ### 2026-06-25 — 화면 후보 문서 분리
 
 - 상태: 완료
-- 결정: `@design`은 전역 디자인 기준만 소유하고, 구현 전 화면·페이지 후보와 정보 구조는 `docs/surfaces.md`로 분리한다.
+- 결정: `@design`은 전역 디자인 기준만 소유하고, 구현 전 화면·페이지 후보와 정보 구조는 `docs/product/surfaces.md`로 분리한다.
 - 반영: `/indicators`, `/history`, `/human-signals` 같은 미구현 화면 후보에는 구현 시 route README로 이동해야 한다고 표시한다.
 
 ### 2026-06-26 — 데이터 신뢰도 표현 정리

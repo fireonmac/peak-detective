@@ -14,10 +14,10 @@ completed: 2026-06-24
 
 ## 관련 컨텍스트
 
-- [@architecture](../../architecture.md): DB 경계, schema, job, repository 흐름
-- [@decisions](../../decisions.md): PostgreSQL 채택과 초기 데이터 모델 결정
-- [@playbook](../../playbook.md): DB 작업 검증과 완료 기준
-- [@harness](../../harness.md): Repository Gate, migration, integration test 방향
+- [@architecture](../../development/architecture.md): DB 경계, schema, job, repository 흐름
+- [@decisions](../../development/decisions.md): PostgreSQL 채택과 초기 데이터 모델 결정
+- [@playbook](../../agent/playbook.md): DB 작업 검증과 완료 기준
+- [@harness](../../agent/harness.md): Repository Gate, migration, integration test 방향
 
 ## 허용 변경 범위
 
@@ -25,7 +25,7 @@ completed: 2026-06-24
 - `packages/core/**`
 - `packages/db/**`
 - root package, workspace, TypeScript, CI 설정
-- `docs/roadmap.md`
+- `docs/plan/roadmap.md`
 - 이 실행 계획
 
 앱 UI 확장, 외부 provider 연동, 차트·점수·PWA는 변경하지 않았다.

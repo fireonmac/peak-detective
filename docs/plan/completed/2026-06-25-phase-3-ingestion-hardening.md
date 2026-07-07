@@ -14,8 +14,8 @@ completed: 2026-06-25
 
 ## 관련 컨텍스트
 
-- [@architecture](../../architecture.md): Job, Repository, Application Service 경계
-- [@playbook](../../playbook.md): Job과 Repository 검증 기준
+- [@architecture](../../development/architecture.md): Job, Repository, Application Service 경계
+- [@playbook](../../agent/playbook.md): Job과 Repository 검증 기준
 - [완료된 Phase 3 계획](../completed/2026-06-25-phase-3-first-data-vertical-slice.md): 첫 데이터 세로 슬라이스 완료 기준
 
 ## 허용 변경 범위

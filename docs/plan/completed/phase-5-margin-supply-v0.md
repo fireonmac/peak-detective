@@ -14,8 +14,8 @@ completed: 2026-07-04
 - 현재 Phase: Phase 5
 - 통합 상태: PR #14 `Phase 5 빚투 지표 V0 적용` squash merge 완료
 - 목표: 운영자가 이해하고 설명할 수 있는 상시 최소 지표를 먼저 고르고, 무료 공공·준공공 source 후보를 확인한 뒤, 이벤트와 연결해 납득 가능한 흐름과 하락 서사 후보를 만들 수 있는 지표만 화면 구현으로 넘긴다.
-- 관련 컨텍스트: [@product](../../product.md#지표와-점수화-원칙), [@architecture](../../architecture.md#데이터-모델), [@architecture 데이터 수집과 계산](../../architecture.md#데이터-수집과-계산), [@design](../../design.md#데이터-신뢰도-표현), [홈 README](../../../apps/web/src/app/README.md)
-- 허용 변경 범위: 이 실행 계획, `docs/roadmap.md`, 지표 설명에 필요한 문서, 사용자가 승인한 뒤의 최소 `packages/core/**`, `packages/db/**`, `packages/jobs/**`, `apps/web/src/app/**`
+- 관련 컨텍스트: [@product](../../product/README.md#지표와-점수화-원칙), [@architecture](../../development/architecture.md#데이터-모델), [@architecture 데이터 수집과 계산](../../development/architecture.md#데이터-수집과-계산), [@design](../../development/design.md#데이터-신뢰도-표현), [홈 README](../../../apps/web/src/app/README.md)
+- 허용 변경 범위: 이 실행 계획, `docs/plan/roadmap.md`, 지표 설명에 필요한 문서, 사용자가 승인한 뒤의 최소 `packages/core/**`, `packages/db/**`, `packages/jobs/**`, `apps/web/src/app/**`
 - 변경 금지 범위: 사용자가 납득하지 않은 지표의 점수 포함, 해외·상업 provider 우선 도입, Queue, Hono, PWA, 차트·사건일지, 커뮤니티, 알림, 투자 추천·매수·매도 신호화
 - 완료 조건: v0 지표 후보 설명, source 후보, 보류 이유, 이벤트와 연결된 하락 서사 가능성, 사용자 승인 결과, 이후 구현 범위와 검증 계획이 이 문서에 기록된다.
 - 실행할 검증: 문서 단계는 `node scripts/harness/check-docs.mjs`; 구현 단계로 넘어간 뒤에만 해당 패키지 test/typecheck/build와 `pnpm harness:verify`

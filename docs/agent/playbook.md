@@ -1,11 +1,6 @@
-# @playbook — 작업 수행 규약
+# 작업 수행 규약
 
 이 문서는 **작업 선택, 범위 통제, 검증, 완료 판정, 결과 보고 방식**의 정본입니다. 제품 일정이나 작업 로그를 저장하지 않습니다.
-
-- 현재 상태와 순서: [@roadmap](roadmap.md)
-- 실제 작업 체크와 로그: [실행 계획](plans/README.md)
-- 제품·기술 결정: [@decisions](decisions.md)
-- 하네스 결정: [하네스 결정 기록](harness-decisions.md)
 
 ## 작업 원칙
 
@@ -14,10 +9,10 @@
 3. 작업 전에 목표, 허용 변경 범위, 완료 조건, 검증을 선언합니다.
 4. 관련 없는 리팩터링과 의존성 추가를 섞지 않습니다.
 5. 외부 데이터는 이용 조건과 기준 시각을 확인한 뒤 연결합니다.
-6. 제품·기술·방향성 기준 변경은 `@decisions`, 하네스 변경은 하네스 결정 기록에 먼저 남깁니다.
+6. 제품 방향 변경은 제품 결정 기록, 개발 구조 변경은 개발 결정 기록, 에이전트 작업 시스템 변경은 에이전트 결정 기록에 먼저 남깁니다.
 7. 실제 명령 출력이나 수동 확인 없이 완료를 주장하지 않습니다.
 8. 복잡한 작업은 실행 계획을 만들고 진행·결정·검증을 같은 파일에 기록합니다.
-9. dependency, 테스트 러너, package script, public contract 이름을 바꾸면 `@architecture`, `@conventions`, 관련 결정 기록 중 어느 정본이 함께 바뀌어야 하는지 확인합니다.
+9. dependency, 테스트 러너, package script, public contract 이름을 바꾸면 시스템 기준, 코드 기준, Git 규칙, 테스트 기준, 관련 결정 기록 중 어느 정본이 함께 바뀌어야 하는지 확인합니다.
 
 ## 작업 Intake
 
@@ -25,11 +20,11 @@
 |---|---|
 | Intake | 요청을 작업 종류와 크기로 분류한다. |
 | Route | 문서 지도와 project-context skill로 필요한 정본 문서만 고른다. |
-| Impact | 코드, 설정, 문서, 실행 계획, 결정 기록, CI, 보안·데이터 경계 영향을 확인한다. 새 패키지를 만들면 이름이 책임을 설명하는지 확인한다. 예: `contracts`보다 `market-baselines`. 자세한 기준은 `@architecture`를 따른다. |
+| Impact | 코드, 설정, 문서, 실행 계획, 결정 기록, CI, 보안·데이터 경계 영향을 확인한다. 새 패키지, route feature, component 경계를 만들거나 이름을 바꾸면 원천 데이터 형식이나 구현 태그가 아니라 제품·도메인 책임을 설명하는지 확인한다. 자세한 기준은 시스템 기준과 코드 배치 기준을 따른다. |
 | Plan | Medium·Large 또는 기술 스택·package·public contract·schema·하네스 변경이면 active plan을 만들거나 갱신한다. 시작 전 후보는 pending plan으로 두고, pending 승격은 격리와 통합 규칙을 따른다. 패키지 경계를 새로 정했다면 이유를 한 줄 남긴다. |
 | Execute | 허용 범위 안에서 수정하고, 코드와 역할 문서를 함께 동기화한다. |
 | Verify | 변경 종류에 맞는 deterministic gate를 실행한다. |
-| Record | 실행 계획, 역할 문서, 결정 기록, PR 본문에 실제 결과와 생략 이유를 남긴다. 완료한 실행 계획 로그는 `완료`로 닫고, `진행 중`은 현재 열린 작업 하나에만 사용한다. 코드가 포함된 작업 단위는 pre-commit-review를 기록하고, 커밋 gate는 `@conventions`를 따른다. |
+| Record | 실행 계획, 역할 문서, 결정 기록, PR 본문에 실제 결과와 생략 이유를 남긴다. 완료한 실행 계획 로그는 `완료`로 닫고, `진행 중`은 현재 열린 작업 하나에만 사용한다. 코드가 포함된 작업 단위는 리뷰 기준으로 pre-commit-review를 기록하고, 커밋 gate는 Git 규칙을 따른다. |
 | PR | PR 템플릿을 채우고 merge-ready에서 멈춘다. |
 
 ## 작업 크기 판단
@@ -47,17 +42,17 @@ Playbook은 반복 절차의 시작 조건과 완료 기준만 소유합니다. 
 | 상황 | 실행 기준 |
 |---|---|
 | 필요한 정본 문서 선택 | `project-context` skill |
-| 여러 변경을 맥락별 커밋으로 나누기 | `contextual-commits` skill과 `@conventions`의 커밋 규칙 |
+| 여러 변경을 맥락별 커밋으로 나누기 | `contextual-commits` skill과 Git 커밋 규칙 |
 | 반복된 하네스 누락의 원인 분석과 재발 방지 | `harness-feedback-loop` skill과 하네스 결정 기록 |
-| 코드 포함 작업 단위의 리뷰 기록 | `pre-commit-review` skill과 `@conventions`의 에이전트 규칙 |
+| 코드 포함 작업 단위의 리뷰 기록 | `pre-commit-review` skill과 pre-commit-review 기준 |
 
 ## UI 작업 문서 Gate
 
-UI 작업은 `@design`을 먼저 읽고, 변경 대상과 같은 경로 또는 가장 가까운 상위 경로의 `README.md`를 함께 읽은 뒤 시작합니다.
+UI 작업은 디자인 기준을 먼저 읽고, 변경 대상과 같은 경로 또는 가장 가까운 상위 경로의 `README.md`를 함께 읽은 뒤 시작합니다.
 
 - 근접 README가 있으면 해당 페이지·컴포넌트의 정보 구조, 상태 표현과 acceptance의 정본으로 봅니다.
 - 근접 README가 없고 화면의 지속적인 디자인 의도가 새로 생기면, 작업 범위에 README 생성 또는 갱신을 포함합니다.
-- 근접 README와 `@design`이 충돌하면 `@design`의 전역 원칙을 우선하고, 페이지 세부 의도는 README에서 정리합니다.
+- 근접 README와 디자인 기준이 충돌하면 디자인 기준의 전역 원칙을 우선하고, 페이지 세부 의도는 README에서 정리합니다.
 - 단순 오타, import 정리, 테스트 수정처럼 사용자 경험을 바꾸지 않는 변경은 이 Gate를 생략할 수 있습니다.
 
 ## 격리와 통합
@@ -70,7 +65,7 @@ UI 작업은 `@design`을 먼저 읽고, 변경 대상과 같은 경로 또는 �
 - 에이전트가 소유한 완료 조건과 검증이 끝났다면 실행 계획은 completed로 이동한다. 최종 merge가 사용자 소유라는 이유로 완료된 계획을 active에 남기지 않는다.
 - 다음 Phase 계획을 미리 작성할 수는 있지만, 시작 전 후보라면 pending에 두고 현재 active로 취급하지 않는다.
 - active가 없고 pending 계획만 있을 때는 pending을 자동 실행하지 않는다. 사용자에게 현재 브랜치에서 진행할지, 현재 작업을 마무리하고 PR을 올린 뒤 새 브랜치에서 진행할지, 또는 다른 작업을 시작할지 확인한 뒤 active로 승격한다.
-- 커밋과 PR 메타데이터는 `@conventions`를 따른다. 커밋 전에는 pre-commit safety check와 사용자 승인을 거치며, 여러 커밋은 커밋 묶음 계획 단위로 승인받을 수 있다.
+- 커밋과 PR 메타데이터는 Git 규칙을 따른다. 커밋 전에는 pre-commit safety check와 사용자 승인을 거치며, 여러 커밋은 커밋 묶음 계획 단위로 승인받을 수 있다.
 - 최종 merge 실행은 사용자 소유다. 사용자가 특정 PR 번호와 merge 실행을 명시한 경우에만 에이전트가 merge를 수행할 수 있다.
 - push, PR 생성, merge와 원격 branch 삭제는 저장소 권한 정책에 따라 각각 명시적으로 승인받는다.
 
@@ -84,7 +79,7 @@ git worktree list
 
 worktree를 쓰지 않은 일반 브랜치 작업은 merge 후 `git branch -d <branch>`로 정리한다. `git branch -D`나 변경이 남은 worktree의 강제 제거는 기본 절차로 사용하지 않는다. 원격 branch 삭제는 별도 승인을 받은 경우에만 수행한다.
 
-PR 본문은 [저장소 PR 템플릿](../.github/pull_request_template.md)의 범위, 검증 결과와 남은 위험을 채운다.
+PR 본문은 [저장소 PR 템플릿](../../.github/pull_request_template.md)의 범위, 검증 결과와 남은 위험을 채운다.
 
 ## 작업 시작 계약
 
@@ -100,7 +95,7 @@ PR 본문은 [저장소 PR 템플릿](../.github/pull_request_template.md)의 �
 - 변경 금지 범위:
 - 완료 조건:
 - 실행할 검증:
-- 결정 변경: 없음 / @decisions / harness-decisions
+- 결정 변경: 없음 / 제품 결정 / 개발 결정 / 에이전트 결정
 ```
 
 기계 실행 artifact는 실제 CI나 자동화가 소비하게 될 때 추가합니다. 현재 작업 계약의 정본은 active plan과 PR 본문입니다.
@@ -138,7 +133,7 @@ PR 본문은 [저장소 PR 템플릿](../.github/pull_request_template.md)의 �
 - [ ] 결정 변경이 관련 기록에 반영됨
 - [ ] 실행 계획에 실제 명령과 결과가 기록됨
 - [ ] roadmap의 active/pending 상태와 다음 작업이 실제 결과와 일치함
-- [ ] `@conventions`의 커밋 gate가 충족됨
+- [ ] Git 커밋 gate가 충족됨
 - [ ] Medium·Large 구현은 PR에 범위·검증·남은 위험이 기록됨
 
 ## 작업 종료 보고

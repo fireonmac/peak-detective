@@ -8,11 +8,19 @@ const errors = [];
 const REQUIRED_ROLE_ALIASES = [
   "@product",
   "@design",
+  "@surfaces",
+  "@product-decisions",
   "@architecture",
-  "@decisions",
+  "@development-decisions",
+  "@code",
+  "@git",
+  "@testing",
+  "@review",
   "@roadmap",
+  "@plans",
   "@harness",
-  "@playbook",
+  "@agent-playbook",
+  "@agent-decisions",
 ];
 
 const FORBIDDEN_ACTIVE_TEXT = [
@@ -81,7 +89,7 @@ const REQUIRED_AGENT_INTAKE_STEPS = [
 
 const REQUIRED_PRE_COMMIT_SAFETY_CONCEPTS = [
   {
-    file: "docs/conventions.md",
+    file: "docs/development/git.md",
     heading: "커밋 규칙",
     terms: [
       "pre-commit safety check",
@@ -95,10 +103,10 @@ const REQUIRED_PRE_COMMIT_SAFETY_CONCEPTS = [
     ],
   },
   {
-    file: "docs/playbook.md",
+    file: "docs/agent/playbook.md",
     heading: "격리와 통합",
     terms: [
-      "@conventions",
+      "Git 규칙",
       "pre-commit safety check",
       "사용자 승인",
       "커밋 묶음 계획",
@@ -118,7 +126,7 @@ const REQUIRED_PRE_COMMIT_SAFETY_CONCEPTS = [
 
 const REQUIRED_PRE_COMMIT_REVIEW_CONCEPTS = [
   {
-    file: "docs/playbook.md",
+    file: "docs/agent/playbook.md",
     heading: "작업 중 규칙",
     terms: [
       "코드가 포함된 작업 단위",
@@ -127,17 +135,20 @@ const REQUIRED_PRE_COMMIT_REVIEW_CONCEPTS = [
     ],
   },
   {
-    file: "docs/conventions.md",
-    heading: "에이전트 규칙",
+    file: "docs/development/review.md",
+    heading: "pre-commit-review 기준",
     terms: [
-      "코드가 포함된 작업 단위",
-      "pre-commit safety check",
       "pre-commit-review",
       "에이전트",
+      "목표 달성",
+      "경계·유연성",
+      "선언성·가독성",
+      "테스트·검증",
+      "운영 위험·문서 정합성",
     ],
   },
   {
-    file: "docs/harness-decisions.md",
+    file: "docs/agent/decisions.md",
     heading: "H-017 — 코드 포함 작업 단위 pre-commit-review 기록",
     terms: [
       "코드가 포함된 작업 단위",
@@ -174,7 +185,7 @@ const PUBLIC_CONTRACT_DOC_SYNC = [
   {
     sourceFile: "packages/core/src/index.ts",
     symbol: "IndicatorObservationRepository",
-    docsFile: "docs/architecture.md",
+    docsFile: "docs/development/architecture.md",
     requiredText: "초기 지표 관측 저장소 계약은 `IndicatorObservationRepository`다.",
     label: "initial indicator repository contract",
   },
@@ -218,7 +229,7 @@ function readMarkdownFiles() {
 }
 
 function readPlanFiles(kind) {
-  const planDir = absolute(`docs/plans/${kind}`);
+  const planDir = absolute(`docs/plan/${kind}`);
   if (!existsSync(planDir)) return [];
 
   return walk(planDir)
@@ -227,7 +238,7 @@ function readPlanFiles(kind) {
 }
 
 function isActiveMarkdown(file) {
-  return !file.startsWith("docs/plans/completed/");
+  return !file.startsWith("docs/plan/completed/");
 }
 
 function parseRoleMap(docsIndex) {
@@ -414,8 +425,9 @@ function buildContext() {
       core: corePackage,
       db: dbPackage,
     },
-    architecture: text("docs/architecture.md"),
-    conventions: text("docs/conventions.md"),
+    architecture: text("docs/development/architecture.md"),
+    gitConventions: text("docs/development/git.md"),
+    testingConventions: text("docs/development/testing.md"),
     coreIndex: text("packages/core/src/index.ts"),
   };
 }
@@ -536,18 +548,18 @@ const rules = [
   {
     name: "Roadmap points to current active and pending plans",
     run() {
-      const roadmap = text("docs/roadmap.md");
+      const roadmap = text("docs/plan/roadmap.md");
       const { activePlan, hasNoActivePlan, pendingPlan } = roadmapPlanState(roadmap);
 
       if (!activePlan && !hasNoActivePlan) {
-        fail("docs/roadmap.md: active plan must be a link or explicitly say 없음");
+        fail("docs/plan/roadmap.md: active plan must be a link or explicitly say 없음");
         return;
       }
 
       if (activePlan) {
-        const planPath = resolve(root, "docs", activePlan);
+        const planPath = resolve(root, "docs/plan", activePlan);
         if (!existsSync(planPath)) {
-          fail(`docs/roadmap.md: active plan does not exist: ${activePlan}`);
+          fail(`docs/plan/roadmap.md: active plan does not exist: ${activePlan}`);
           return;
         }
 
@@ -557,9 +569,9 @@ const rules = [
       }
 
       if (pendingPlan) {
-        const pendingPlanPath = resolve(root, "docs", pendingPlan);
+        const pendingPlanPath = resolve(root, "docs/plan", pendingPlan);
         if (!existsSync(pendingPlanPath)) {
-          fail(`docs/roadmap.md: pending plan does not exist: ${pendingPlan}`);
+          fail(`docs/plan/roadmap.md: pending plan does not exist: ${pendingPlan}`);
           return;
         }
 
@@ -644,7 +656,7 @@ const rules = [
     run(ctx) {
       for (const { when, snippet, label } of architectureSyncRules(ctx)) {
         if (when && !ctx.architecture.includes(snippet)) {
-          fail(`docs/architecture.md: missing technology/boundary sync for ${label}`);
+          fail(`docs/development/architecture.md: missing technology/boundary sync for ${label}`);
         }
       }
     },
@@ -671,9 +683,9 @@ const rules = [
 
       if (
         hasPackage(ctx.packages.root, "vitest") &&
-        !ctx.conventions.includes("테스트 러너는 Vitest를 기본값으로 사용한다")
+        !ctx.testingConventions.includes("테스트 러너는 Vitest를 기본값으로 사용한다")
       ) {
-        fail("docs/conventions.md: missing Vitest test runner convention");
+        fail("docs/development/testing.md: missing Vitest test runner convention");
       }
     },
   },

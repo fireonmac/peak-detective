@@ -13,8 +13,8 @@ completed: 2026-07-05
 - 작업 ID: `phase-5-free-public-signals-v0`
 - 현재 Phase: Phase 5
 - 목표: 국내 fixture·회색지대 데이터가 홈에 보이지 않게 정리하고, 홈을 SEC 내부자 매수·매도 전광판 V0로 좁힌 뒤 실제 SEC EDGAR live slice를 연결한다.
-- 관련 컨텍스트: [@product](../../product.md#첫-시그니처-단서), [@decisions](../../decisions.md#d-022--무료-공개-source-우선으로-홈을-재정비한다), [D-023](../../decisions.md#d-023--sec-전광판-v0는-서버-캐시-live-slice로-먼저-검증한다), [홈 README](../../../apps/web/src/app/README.md), [수급 손바뀜 보류 계획](../pending/phase-5-investor-flow-v0.md)
-- 허용 변경 범위: `apps/web/src/app`, `apps/web/test`, `docs/roadmap.md`, `docs/decisions.md`, `docs/product.md`, `docs/architecture.md`, `docs/plans`, `packages/insider-trades`, `packages/jobs/src/insider-trades`, `packages/market-baselines/src/index.ts`
+- 관련 컨텍스트: [@product](../../product/README.md#첫-시그니처-단서), [D-022](../../product/decisions.md#d-022-무료-공개-source-우선으로-홈을-재정비한다), [D-023](../../development/decisions.md#d-023-sec-전광판-v0는-서버-캐시-live-slice로-먼저-검증한다), [홈 README](../../../apps/web/src/app/README.md), [수급 손바뀜 보류 계획](../pending/phase-5-investor-flow-v0.md)
+- 허용 변경 범위: `apps/web/src/app`, `apps/web/test`, `docs/plan/roadmap.md`, `docs/development/decisions.md`, `docs/product/README.md`, `docs/development/architecture.md`, `docs/plan`, `packages/insider-trades`, `packages/jobs/src/insider-trades`, `packages/market-baselines/src/index.ts`
 - 변경 금지 범위: 실제 EIA·CFTC·FRED adapter 구현, DB schema, scheduler, paid API 연동, 점수화, 가격 고점 근접도 결합, 종목 검색·상세·차트, 투자 추천 문구
 - 완료 조건: 홈에서 국내 빚투·수급 chart surface와 fixture API가 사라지고, SEC 내부자 매수·매도 전광판이 실제 SEC Form 4 매수·매도 행 또는 실패·빈 상태를 표시한다.
 - 실행할 검증: `node scripts/harness/check-docs.mjs`, `../../node_modules/.bin/vitest run` in `apps/web`, `./node_modules/.bin/tsc --noEmit` in `apps/web`, `./node_modules/.bin/eslint` in `apps/web`, `../../node_modules/.bin/vitest run` in `packages/insider-trades`, `./node_modules/.bin/tsc --noEmit` in `packages/insider-trades`, `../../node_modules/.bin/vitest run` in `packages/jobs`, `./node_modules/.bin/tsc --noEmit` in `packages/jobs`, `./node_modules/.bin/next build` in `apps/web`
