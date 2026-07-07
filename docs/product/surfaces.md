@@ -4,10 +4,6 @@
 
 구현된 페이지·컴포넌트의 세부 정보 구조는 해당 경로의 근접 `README.md`가 소유합니다. 이 문서의 후보가 실제 구현으로 들어가면 route 또는 component README로 이동합니다.
 
-- 전역 디자인 기준은 [@design](../development/design.md)
-- 제품 범위와 사용자 가치는 [@product](README.md)
-- 작업 수행 규칙은 [@agent-playbook](../agent/playbook.md)
-
 ## 핵심 사용자 흐름
 
 1. 장 시작 전 또는 장 마감 후 시장 단서 관찰 surface를 확인한다.

@@ -1,6 +1,6 @@
 # 하네스 결정 기록
 
-이 문서는 에이전트 작업 시스템의 도구 선택, 모델 역할, 컨텍스트와 검증 정책을 기록한다. 제품 결정은 [@product-decisions](../product/decisions.md), 개발 결정은 [@development-decisions](../development/decisions.md)에 둔다.
+이 문서는 에이전트 작업 시스템의 도구 선택, 모델 역할, 컨텍스트와 검증 정책을 기록한다.
 
 ## 결정 요약
 
@@ -120,7 +120,7 @@
 
 - 날짜: 2026-06-24
 - 상태: 채택
-- 맥락: Vitest를 package와 test script에 추가했지만 `@architecture` 기술 기준선에 즉시 반영하지 못했다. 기존 문서 하네스는 링크, alias, stale path, active plan처럼 구조적 존재만 검사했기 때문에 코드·설정과 문서 의미의 불일치를 잡지 못했다.
+- 맥락: Vitest를 package와 test script에 추가했지만 시스템 기준의 기술 기준선에 즉시 반영하지 못했다. 기존 문서 하네스는 링크, alias, stale path, active plan처럼 구조적 존재만 검사했기 때문에 코드·설정과 문서 의미의 불일치를 잡지 못했다.
 - 결정: 핵심 dependency, package script, public contract 이름처럼 코드·설정에서 드러나는 정본 사실은 대응하는 역할 문서와 구조적으로 동기화한다. 반복 위반이 발생한 항목은 `scripts/harness/check-docs.mjs`의 실패 조건으로 승격한다.
 - 이유: 하네스가 대화 기억이나 수동 주의력에 의존하면 문서가 빠르게 레거시 설명서가 된다. 코드에서 확인 가능한 사실은 deterministic Gate가 잡아야 한다.
 - 포기한 것: 모든 의미 싱크를 사람 리뷰나 PR 본문 체크박스에만 맡기는 방식.
@@ -175,7 +175,7 @@
 - 이유: 작업 중 질문 수는 늘리지 않으면서, Git history가 확정되는 순간에는 사용자의 명시적 승인 경계를 둔다.
 - 포기한 것: 스테이징이 끝나면 에이전트가 곧바로 커밋하는 완전 자동화.
 - 재검토 트리거: 사용자가 특정 작업 범위에서 자동 커밋을 다시 명시 승인하거나, task manifest/PR 자동화가 커밋 계획 승인 상태를 기계적으로 기록하게 될 때.
-- 검증 방법: `@git`, `@agent-playbook`, contextual-commits skill이 pre-commit safety check와 승인 대기를 요구한다.
+- 검증 방법: Git 규칙, 작업 수행 규약, contextual-commits skill이 pre-commit safety check와 승인 대기를 요구한다.
 - 영향받는 adapter: Codex Desktop Git 작업, contextual-commits skill, PR 준비 흐름.
 
 ## H-017 — 코드 포함 작업 단위 pre-commit-review 기록
@@ -188,16 +188,16 @@
 - 이유: 사용자가 매번 같은 리뷰 기준을 다시 지시하지 않아도 되고, 결정적 Gate가 잡지 못하는 의미상 누락을 짧게 드러낼 수 있다.
 - 포기한 것: 모든 문서-only 변경에도 같은 pre-commit-review를 강제하는 방식.
 - 재검토 트리거: pre-commit-review가 반복적으로 형식적 문구만 남기거나, 실제 결함 발견률보다 사용자 피로가 더 커질 때.
-- 검증 방법: `@agent-playbook`, `@review`, `check-docs`가 코드 포함 작업 단위 pre-commit-review 기록 요구를 보존한다.
+- 검증 방법: 작업 수행 규약, 리뷰 기준, `check-docs`가 코드 포함 작업 단위 pre-commit-review 기록 요구를 보존한다.
 - 영향받는 adapter: Codex Desktop 작업 보고, pre-commit safety check, PR 준비 흐름.
 
 ## H-018 — 저장소 브랜치 네이밍 우선
 
 - 날짜: 2026-06-25
 - 상태: 채택
-- 맥락: Codex Desktop의 기본 branch prefix가 저장소의 `@agent-playbook` 브랜치 네이밍 규칙보다 먼저 적용되어, `codex/` 접두어가 붙은 브랜치가 생성됐다.
+- 맥락: Codex Desktop의 기본 branch prefix가 저장소의 작업 수행 규약보다 먼저 적용되어, `codex/` 접두어가 붙은 브랜치가 생성됐다.
 - 선택지: 플랫폼 기본 prefix 수용, 브랜치 생성 때마다 사용자 확인, project-context adapter에 저장소 규칙 우선순위 고정.
-- 결정: 브랜치를 만들거나 이름을 바꿀 때는 저장소 `@agent-playbook`의 짧은 kebab-case slug 규칙을 플랫폼 기본값보다 우선한다. 도구나 작업자 접두어는 붙이지 않는다.
+- 결정: 브랜치를 만들거나 이름을 바꿀 때는 저장소 작업 수행 규약의 짧은 kebab-case slug 규칙을 플랫폼 기본값보다 우선한다. 도구나 작업자 접두어는 붙이지 않는다.
 - 이유: 브랜치명은 PR과 히스토리의 협업 표면이므로 도구별 기본값보다 저장소 규칙이 우선해야 한다.
 - 포기한 것: Codex Desktop 기본 branch prefix를 그대로 사용하는 편의.
 - 재검토 트리거: 저장소가 도구별 branch namespace를 공식 정책으로 채택할 때.

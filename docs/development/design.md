@@ -1,11 +1,6 @@
-# @design — 경험과 인터페이스 기준
+# 경험과 인터페이스 기준
 
 이 문서는 고점탐정의 **전역 경험 원칙, 상태 표현, 디자인 시스템, 접근성, 반응형 기준**의 정본입니다.
-
-- 제품 범위와 사용자 가치는 [@product](../product/README.md)
-- 화면·페이지 후보와 제품 관점의 정보 구조는 [@surfaces](../product/surfaces.md)
-- 데이터와 런타임 구현은 [@architecture](architecture.md)
-- 디자인 작업 순서는 [@agent-playbook](../agent/playbook.md)
 
 ## 경험 목표
 

@@ -1,6 +1,6 @@
-# @testing — 테스트 기준
+# 테스트 기준
 
-이 문서는 테스트 러너와 테스트 계층의 기본 기준을 소유합니다. 작업별 검증 선택과 완료 판정은 [@agent-playbook](../agent/playbook.md)이 소유하고, pre-commit-review 기준은 [@review](review.md)를 따릅니다.
+이 문서는 테스트 러너와 테스트 계층의 기본 기준을 소유합니다.
 
 ## 테스트 규칙
 

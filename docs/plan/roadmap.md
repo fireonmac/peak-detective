@@ -1,6 +1,6 @@
-# @roadmap — 진행 상태와 방향
+# 진행 상태와 방향
 
-이 문서는 **현재 상태, 마일스톤 순서, 다음 투자 범위, 확장 Gate**의 정본입니다. 세부 작업은 [실행 계획](README.md), 작업 방식과 완료 기준은 [@agent-playbook](../agent/playbook.md)을 따릅니다.
+이 문서는 **현재 상태, 마일스톤 순서, 다음 투자 범위, 확장 Gate**의 정본입니다.
 
 ## 현재 상태
 
@@ -64,7 +64,7 @@
 
 1. 현재 상태에는 하나의 주 활성 제품 계획만 연결합니다.
 2. 큰 작업은 `plans/active`, 선행 조건 대기 작업은 `plans/pending`, 완료된 계획은 `plans/completed`에서 관리합니다.
-3. 완료는 [@agent-playbook의 완료 정의](../agent/playbook.md#공통-완료-정의)를 통과한 뒤 기록합니다.
+3. 완료는 [완료 정의](../agent/playbook.md#공통-완료-정의)를 통과한 뒤 기록합니다.
 4. 실행 계획 lifecycle은 [plan README](README.md)를 따릅니다.
-5. 제품 방향 변경은 [@product-decisions](../product/decisions.md), 개발 구조 변경은 [@development-decisions](../development/decisions.md)에 근거를 남깁니다.
+5. 제품 방향 변경은 [제품 결정 기록](../product/decisions.md), 개발 구조 변경은 [개발 결정 기록](../development/decisions.md)에 근거를 남깁니다.
 6. 상세 체크와 검증 기록을 이 문서에 복사하지 않습니다.

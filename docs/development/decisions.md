@@ -1,6 +1,6 @@
-# @development-decisions — 개발 결정 기록
+# 개발 결정 기록
 
-이 문서는 프레임워크, 런타임, 데이터 저장, API 경계, 수집 Job, 외부 source adapter 같은 구현 구조 결정의 정본입니다. 제품 surface와 사용자 가치 결정은 [@product-decisions](../product/decisions.md), 에이전트 작업 시스템 결정은 [@agent-decisions](../agent/decisions.md)에 둡니다.
+이 문서는 프레임워크, 런타임, 데이터 저장, API 경계, 수집 Job, 외부 source adapter 같은 구현 구조 결정의 정본입니다.
 
 ## 현재 결정 요약
 
@@ -79,7 +79,7 @@
 - 포기한 것: Phase 0에서 Twelve Data를 최종 provider로 확정하고 서면 답변을 기다리는 것.
 - 재검토 트리거: provider마다 데이터 의미와 계산 계약이 달라 공통 adapter가 정확성을 훼손할 때.
 - 검증 방법: 동일 fixture contract를 두 provider adapter에 적용하고 UI·Domain이 provider symbol을 알지 못하는지 확인.
-- 영향받는 문서와 코드: `@architecture`, `@roadmap`, Phase 0·3·10 계획, market data adapter.
+- 영향받는 문서와 코드: 시스템 기준, roadmap, Phase 0·3·10 계획, market data adapter.
 
 ### D-023 — SEC 전광판 V0는 서버 캐시 live slice로 먼저 검증한다
 
@@ -92,7 +92,7 @@
 - 포기한 것: 이번 작업에서 DB schema, scheduler, backfill, 가격 고점 근접도 결합까지 한 번에 완성하는 것.
 - 재검토 트리거: 공개 배포 전, 반복 트래픽 검증 전, SEC 요청 실패가 잦을 때, issuer 범위를 늘릴 때, 원문 보존과 중복 제거가 필요할 때.
 - 검증 방법: SEC fetch는 `User-Agent`를 보내고, 테스트는 network stub으로 고정한다. 홈은 실패 시 실패 행을 보여주고 전체 페이지를 깨뜨리지 않는다.
-- 영향받는 문서와 코드: `@architecture`, 홈 README, Phase 5 활성 계획, `packages/insider-trades`, `apps/web/src/app/page.tsx`.
+- 영향받는 문서와 코드: 시스템 기준, 홈 README, Phase 5 활성 계획, `packages/insider-trades`, `apps/web/src/app/page.tsx`.
 
 ## 새 결정 템플릿
 

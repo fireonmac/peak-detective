@@ -45,7 +45,7 @@ UI 변경이 있으면 확인 환경과 필요한 스크린샷을 첨부합니�
 - [ ] 제품 결정 변경 없음 또는 `docs/product/decisions.md` 갱신
 - [ ] 개발 결정 변경 없음 또는 `docs/development/decisions.md` 갱신
 - [ ] 에이전트 결정 변경 없음 또는 `docs/agent/decisions.md` 갱신
-- [ ] `@architecture`, `@git`, `@agent-playbook` 영향 없음 또는 갱신
+- [ ] 시스템 기준, Git 규칙, 작업 수행 규약 영향 없음 또는 갱신
 - [ ] 실행 계획과 `docs/plan/roadmap.md`를 실제 결과에 맞게 갱신
 
 ## 남은 위험

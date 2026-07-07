@@ -1,6 +1,6 @@
-# @review — 리뷰 기준
+# 리뷰 기준
 
-이 문서는 pre-commit-review의 점검 기준을 소유합니다. 언제 리뷰를 기록하고 어떤 순서로 작업을 닫는지는 [@agent-playbook](../agent/playbook.md)이 소유하고, branch, commit, PR, merge 규칙은 [@git](git.md)를 따릅니다.
+이 문서는 pre-commit-review의 점검 기준을 소유합니다.
 
 ## pre-commit-review 기준
 

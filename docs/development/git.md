@@ -1,6 +1,6 @@
-# @git — Git과 PR 규칙
+# Git과 PR 규칙
 
-이 문서는 branch, commit, PR, merge 규칙의 정본입니다. 코드 배치와 리팩터링 판단은 [@code](code.md), 테스트 기준은 [@testing](testing.md), 리뷰 기준은 [@review](review.md)를 따릅니다.
+이 문서는 branch, commit, PR, merge 규칙의 정본입니다.
 
 ## 커밋 규칙
 

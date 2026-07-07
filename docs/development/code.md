@@ -1,6 +1,6 @@
-# @code — 코드 배치와 리팩터링 기준
+# 코드 배치와 리팩터링 기준
 
-이 문서는 feature, route, component 경계의 이름과 배치, 리팩터링 판단 기준의 정본입니다. branch, commit, PR, merge 규칙은 [@git](git.md), 테스트 기준은 [@testing](testing.md), 리뷰 기준은 [@review](review.md)를 따릅니다.
+이 문서는 feature, route, component 경계의 이름과 배치, 리팩터링 판단 기준의 정본입니다.
 
 ## 코드 배치와 네이밍
 

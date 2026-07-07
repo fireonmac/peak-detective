@@ -106,7 +106,7 @@ const REQUIRED_PRE_COMMIT_SAFETY_CONCEPTS = [
     file: "docs/agent/playbook.md",
     heading: "격리와 통합",
     terms: [
-      "@git",
+      "Git 규칙",
       "pre-commit safety check",
       "사용자 승인",
       "커밋 묶음 계획",
