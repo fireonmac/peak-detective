@@ -60,7 +60,7 @@ test("OpenDART elestock board service maps ownership changes into board rows", a
   expect(board).toMatchObject({
     status: "fresh",
     statusLabel: "OpenDART 연결됨",
-    sourceLabel: "OpenDART 임원·주요주주 소유보고 · 보유 증감 기준 · 매매 신호 아님",
+    sourceLabel: "OpenDART 임원·주요주주 소유보고 · 보유 증감 기준 · 투자 판단 아님",
   });
   expect(board.rows).toHaveLength(3);
   expect(board.rows[0]).toMatchObject({

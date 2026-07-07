@@ -15,7 +15,7 @@ test("insider sale board service exposes all Form 4 transactions as board rows",
     id: "insider-sale-board",
     status: "fresh",
     statusLabel: "SEC 연결됨",
-    sourceLabel: "SEC Form 4 · 내부자 매수·매도 표시 · 매매 신호 아님",
+    sourceLabel: "SEC Form 4 · 내부자 매수·매도 표시 · 투자 판단 아님",
     failureMessage: null,
   });
   expect(board.rows).toHaveLength(4);

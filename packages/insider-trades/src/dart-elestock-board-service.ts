@@ -83,7 +83,7 @@ export function createOpenDartElestockBoardService(
           status: rows.length > 0 ? "fresh" : "missing",
           statusLabel: rows.length > 0 ? "OpenDART 연결됨" : "새 보고 없음",
           observedAt,
-          sourceLabel: "OpenDART 임원·주요주주 소유보고 · 보유 증감 기준 · 매매 신호 아님",
+          sourceLabel: "OpenDART 임원·주요주주 소유보고 · 보유 증감 기준 · 투자 판단 아님",
           failureMessage: null,
           summary: {
             filingsScanned: options.issuers.length,
@@ -198,7 +198,7 @@ function failedBoard(input: {
     status: "failed",
     statusLabel: input.statusLabel,
     observedAt: input.observedAt,
-    sourceLabel: "OpenDART 임원·주요주주 소유보고 · 확인 실패 · 매매 신호 아님",
+    sourceLabel: "OpenDART 임원·주요주주 소유보고 · 확인 실패 · 투자 판단 아님",
     failureMessage: input.failureMessage,
     summary: emptySummary(),
     rows: [],
