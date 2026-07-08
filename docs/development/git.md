@@ -21,7 +21,7 @@
 
 ## PR 규칙
 
-- 작업 브랜치는 도구나 작업자 접두어 없이 현재 작업 맥락을 잘 나타내는 결과 중심의 짧은 kebab-case 이름을 사용한다.
+- Medium·Large 작업 브랜치는 도구나 작업자 접두어 없이 현재 작업 맥락을 잘 나타내는 결과 중심의 짧은 kebab-case 이름을 사용한다.
 - 예시: `contrarian-product-positioning`, `phase-3-market-data-slice`, `docs-branch-conventions`
 - PR은 Medium·Large 작업의 기본 통합 단위다. worktree 사용 여부와 무관하게 PR 본문에 범위, 검증, 남은 위험을 남긴다.
 - worktree는 PR 필수 조건이 아니다. 병렬 작업, 장기 작업, main checkout 보존이 필요할 때만 사용한다.
@@ -29,6 +29,13 @@
 - 이 저장소에서는 기본적으로 한국어를 사용한다.
 - PR 제목에는 도구나 작업자 접두어를 붙이지 않는다.
 - 본문은 목표, 범위, 주요 변경, 검증, 남은 위험을 빠짐없이 적는다.
+
+## Push 규칙
+
+- Small 문서·하네스 수정처럼 한 영역에 닫히고 충돌 위험이 낮은 순차 작업은 사용자가 push까지 명시한 경우 별도 브랜치나 PR 없이 현재 checkout에서 직접 push할 수 있다.
+- 직접 push 전에는 `pnpm lint`와 변경 범위에 맞는 deterministic gate를 실행하고, 결과를 보고한다.
+- 직접 push도 원격 상태를 바꾸는 작업이므로 명시 승인 경계다. 사용자가 push를 이미 지시한 같은 작업 단위에서는 lint와 gate가 통과한 뒤 같은 승인으로 push할 수 있다.
+- Medium·Large 구현, schema·migration, 배포, 데이터 보존 정책, public contract 변경, 충돌 위험이 큰 작업은 직접 push 대상이 아니며 브랜치와 PR을 사용한다.
 
 ## Merge 규칙
 

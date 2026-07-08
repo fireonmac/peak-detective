@@ -25,13 +25,13 @@
 | Execute | 허용 범위 안에서 수정하고, 코드와 역할 문서를 함께 동기화한다. |
 | Verify | 변경 종류에 맞는 deterministic gate를 실행한다. |
 | Record | 실행 계획, 역할 문서, 결정 기록, PR 본문에 실제 결과와 생략 이유를 남긴다. 완료한 실행 계획 로그는 `완료`로 닫고, `진행 중`은 현재 열린 작업 하나에만 사용한다. 코드가 포함된 작업 단위는 리뷰 기준으로 pre-commit-review를 기록하고, 커밋 gate는 Git 규칙을 따른다. |
-| PR | 새 PR을 만들 때는 `project-learning-notes` skill을 실행해 이번 작업 단위의 개인 학습 노트를 회수한 뒤 PR 템플릿을 채우고 merge-ready에서 멈춘다. |
+| PR / Push | Medium·Large는 새 PR을 만들 때 `project-learning-notes` skill을 실행해 이번 작업 단위의 개인 학습 노트를 회수한 뒤 PR 템플릿을 채우고 merge-ready에서 멈춘다. Small direct-to-main 작업은 push 전 `pnpm lint`를 포함한 변경 범위 검증을 통과한 뒤 push한다. |
 
 ## 작업 크기 판단
 
 | 크기 | 기준 | 기록 방식 |
 |---|---|---|
-| Small | 한 영역, 명확한 수정, 짧은 검증 | 대화와 Git 변경 기록 |
+| Small | 한 영역, 명확한 수정, 짧은 검증 | 대화와 Git 변경 기록. 충돌 위험이 낮고 사용자가 직접 push를 지시한 작업은 별도 브랜치 없이 현재 checkout에서 완료할 수 있다. |
 | Medium | 여러 파일·계층, 하나 이상의 설계 판단 | `plans/active` 실행 계획. 시작 전 선행 조건이 남아 있으면 `plans/pending` |
 | Large | 여러 Phase·도메인, migration·배포·복구 영향 | 실행 계획과 결정 기록 필수 |
 
@@ -58,8 +58,9 @@ UI 작업은 디자인 기준을 먼저 읽고, 변경 대상과 같은 경로 �
 
 ## 격리와 통합
 
-- 모든 기능·수정 작업은 브랜치를 통합 단위로 삼는다. 브랜치 이름은 도구나 작업자 접두어 없이 현재 작업 맥락을 잘 나타내는 짧은 kebab-case slug를 사용한다.
-- Small 문서 수정과 충돌 위험이 낮은 순차 작업은 현재 checkout에서 브랜치를 만든 뒤 수행할 수 있다.
+- 기능·수정 작업은 브랜치와 PR을 기본 통합 단위로 삼는다. 브랜치 이름은 도구나 작업자 접두어 없이 현재 작업 맥락을 잘 나타내는 짧은 kebab-case slug를 사용한다.
+- Small 문서·하네스 수정처럼 한 영역에 닫히고 충돌 위험이 낮은 순차 작업은 사용자가 push까지 명시한 경우 별도 브랜치 없이 현재 checkout에서 커밋하고 push할 수 있다. 이 경우에도 push 전 `pnpm lint`와 변경 범위에 맞는 deterministic gate를 통과해야 한다.
+- Small 작업에서 별도 브랜치를 생략해도 커밋 전 safety check와 push 승인 경계는 유지한다.
 - 별도 Git worktree는 병렬 작업, 장기 작업, main checkout 유지가 필요한 작업에만 선택한다.
 - Medium·Large 구현은 검증·커밋 후 Draft PR을 만들고 diff, Gate 결과와 남은 위험을 리뷰 evidence로 남긴다.
 - Final Review와 CI를 통과하면 merge-ready 상태로 보고하고 멈춘다.
@@ -71,7 +72,7 @@ UI 작업은 디자인 기준을 먼저 읽고, 변경 대상과 같은 경로 �
 - 커밋과 PR 메타데이터는 Git 규칙을 따른다. 커밋 전에는 pre-commit safety check와 사용자 승인을 거치며, 여러 커밋은 커밋 묶음 계획 단위로 승인받을 수 있다.
 - 새 PR을 생성할 때는 PR 생성 직전 또는 PR 보고 전 `project-learning-notes` skill을 실행해 이번 작업 단위의 개인 학습 노트를 회수하고, 작업 보고에 note 경로 또는 미실행 이유를 남긴다. 학습 노트는 `$VAULT`의 개인 artifact이며 실행 계획, 결정 기록, roadmap, runbook의 정본을 대체하지 않는다.
 - 최종 merge 실행은 사용자 소유다. 사용자가 특정 PR 번호와 merge 실행을 명시한 경우에만 에이전트가 merge를 수행할 수 있다.
-- push, PR 생성, merge와 원격 branch 삭제는 저장소 권한 정책에 따라 각각 명시적으로 승인받는다.
+- push, PR 생성, merge와 원격 branch 삭제는 저장소 권한 정책에 따라 각각 명시적으로 승인받는다. push 전에는 `pnpm lint` 결과를 보고한다.
 
 worktree를 사용한 경우 정리는 사용자가 PR merge를 완료했거나 merge 실행을 명시 승인했고, worktree의 clean 상태를 확인한 뒤 다음 순서로 수행한다.
 

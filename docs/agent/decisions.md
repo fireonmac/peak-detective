@@ -28,6 +28,7 @@
 | H-020 | pending은 작업 단위 캡슐, roadmap은 계획 정본과 단일 next-up 포인터로 사용 | 채택 | 여러 pending 후보를 한 작업처럼 병렬 진행해야 하는 운영 요구가 생길 때 |
 | H-021 | contextual commits는 Git 규칙의 한국어 제목을 따른다 | 채택 | 커밋 메시지 언어 정책을 프로젝트 밖 convention으로 바꿀 때 |
 | H-022 | 새 PR 생성 시 project-learning-notes를 실행한다 | 채택 | 학습 노트 작성이 PR 흐름의 병목이나 중복 기록이 될 때 |
+| H-023 | Small direct-to-main push는 lint gate를 요구한다 | 채택 | 직접 push가 충돌이나 검증 누락을 만들 때 |
 
 ## H-001 — 저장소 기반 portable harness
 
@@ -86,8 +87,8 @@
 
 ## H-008 — 브랜치와 PR 중심 통합
 
-- 결정: 모든 기능·수정 작업은 브랜치를 기본 작업 단위로 삼고, PR을 리뷰·CI·검증 evidence의 통합 경계로 사용한다.
-- 기본: 현재 checkout에서 도구나 작업자 접두어 없이 현재 작업 맥락을 잘 나타내는 결과 중심의 짧은 kebab-case slug 브랜치를 만들고 작업한다.
+- 결정: 기능·수정 작업은 브랜치와 PR을 기본 작업 단위로 삼고, PR을 리뷰·CI·검증 evidence의 통합 경계로 사용한다. 단, Small 문서·하네스 수정처럼 한 영역에 닫히고 충돌 위험이 낮은 순차 작업은 사용자가 push까지 명시한 경우 H-023의 lint gate를 거쳐 현재 checkout에서 직접 push할 수 있다.
+- 기본: Medium·Large 작업은 현재 checkout에서 도구나 작업자 접두어 없이 현재 작업 맥락을 잘 나타내는 결과 중심의 짧은 kebab-case slug 브랜치를 만들고 작업한다.
 - worktree: 병렬 작업, 장기 작업, main checkout 유지가 필요한 경우에만 선택한다.
 - 기준: 필요한 파일·명령만 허용하고 외부 경로, 파괴적 명령, production 변경은 막는다. push, PR 생성·merge와 원격 정리는 명시적 승인 대상으로 둔다.
 - 종료: PR merge 후 작업 브랜치와 선택적으로 만든 worktree를 제거한다.
@@ -259,6 +260,19 @@
 - 재검토 트리거: 학습 노트 작성이 PR 생성 속도를 의미 있게 늦추거나, note 내용이 repo 정본과 충돌하는 중복 기록으로 반복될 때.
 - 검증 방법: `check-docs`가 playbook, `project-learning-notes` skill, 하네스 결정 기록의 연결을 검사한다.
 - 영향받는 adapter: Codex Desktop PR 준비 흐름, GitHub PR 생성 흐름, project-learning-notes skill, 문서 하네스.
+
+## H-023 — Small direct-to-main push와 lint gate
+
+- 날짜: 2026-07-09
+- 상태: 채택
+- 맥락: 아주 작은 문서·하네스 보정까지 별도 브랜치와 PR을 기본으로 강제하면 실제 변경보다 절차 비용이 커진다. 반대로 direct-to-main을 허용하면서 lint를 생략하면 가벼운 작업일수록 검증 누락이 반복될 수 있다.
+- 선택지: 모든 작업을 브랜치와 PR로 유지, Small direct push를 허용하되 검증은 대화 관례로 둠, Small direct push를 허용하되 push 전 `pnpm lint`와 변경 범위 gate를 필수화함.
+- 결정: Small 문서·하네스 수정처럼 한 영역에 닫히고 충돌 위험이 낮은 순차 작업은 사용자가 push까지 명시한 경우 별도 브랜치 없이 현재 checkout에서 커밋하고 push할 수 있다. 직접 push 전에는 `pnpm lint`와 변경 범위에 맞는 deterministic gate를 통과해야 한다.
+- 이유: 작은 작업의 흐름은 가볍게 유지하되, 원격 상태를 바꾸는 순간에는 최소 품질 gate를 항상 둔다.
+- 포기한 것: direct-to-main을 모든 변경에 열어두는 방식, lint 없이 문서 변경만 push하는 방식.
+- 재검토 트리거: 직접 push가 충돌, 검증 누락, 되돌리기 비용을 반복적으로 만들 때.
+- 검증 방법: `check-docs`가 playbook, Git 규칙, 하네스 결정 기록의 Small direct push와 `pnpm lint` 요구를 검사한다.
+- 영향받는 adapter: Codex Desktop Git 작업, GitHub push 흐름, 문서 하네스.
 
 ## 새 결정 템플릿
 

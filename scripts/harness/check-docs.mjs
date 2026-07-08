@@ -273,6 +273,59 @@ const REQUIRED_PROJECT_LEARNING_NOTES_CONCEPTS = [
   },
 ];
 
+const REQUIRED_SMALL_DIRECT_PUSH_CONCEPTS = [
+  {
+    file: "docs/agent/playbook.md",
+    heading: "작업 Intake",
+    terms: [
+      "PR / Push",
+      "Small direct-to-main",
+      "`pnpm lint`",
+    ],
+  },
+  {
+    file: "docs/agent/playbook.md",
+    heading: "작업 크기 판단",
+    terms: [
+      "Small",
+      "별도 브랜치 없이 현재 checkout",
+    ],
+  },
+  {
+    file: "docs/agent/playbook.md",
+    heading: "격리와 통합",
+    terms: [
+      "Small 문서·하네스 수정",
+      "별도 브랜치 없이 현재 checkout",
+      "`pnpm lint`",
+      "deterministic gate",
+      "push 승인 경계",
+    ],
+  },
+  {
+    file: "docs/development/git.md",
+    heading: "Push 규칙",
+    terms: [
+      "Small 문서·하네스 수정",
+      "별도 브랜치나 PR 없이",
+      "`pnpm lint`",
+      "deterministic gate",
+      "명시 승인 경계",
+    ],
+  },
+  {
+    file: "docs/agent/decisions.md",
+    heading: "H-023 — Small direct-to-main push와 lint gate",
+    terms: [
+      "Small",
+      "direct push",
+      "`pnpm lint`",
+      "deterministic gate",
+      "현재 checkout",
+    ],
+  },
+];
+
 const PACKAGE_TEST_SCRIPT_PATHS = [
   "apps/web/package.json",
   "packages/core/package.json",
@@ -770,6 +823,14 @@ const rules = [
     run() {
       for (const { file, heading, terms } of REQUIRED_PROJECT_LEARNING_NOTES_CONCEPTS) {
         requireTermsInSection(file, heading, terms, "project learning notes concept");
+      }
+    },
+  },
+  {
+    name: "Small direct-to-main push keeps lint gate",
+    run() {
+      for (const { file, heading, terms } of REQUIRED_SMALL_DIRECT_PUSH_CONCEPTS) {
+        requireTermsInSection(file, heading, terms, "small direct push concept");
       }
     },
   },
