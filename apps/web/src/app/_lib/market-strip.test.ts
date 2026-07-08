@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import {
   createMemoryMarketStripCacheStore,
   createStaticMarketStripProvider,
@@ -260,17 +260,25 @@ test("getMarketStripSnapshot builds the header market strip from FRED CSV series
 
 test("getCachedMarketStripSnapshot is read-only and returns missing when cache is empty", async () => {
   const cacheStore = createMemoryMarketStripCacheStore(new Map());
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-  const snapshot = await getCachedMarketStripSnapshot({
-    cacheStore,
-    now: () => new Date("2026-07-08T12:01:00.000Z"),
-  });
+  try {
+    const snapshot = await getCachedMarketStripSnapshot({
+      cacheStore,
+      now: () => new Date("2026-07-08T12:01:00.000Z"),
+    });
 
-  expect(snapshot.items[0]).toMatchObject({
-    formattedValue: "--",
-    status: "failed",
-    message: "시장 지표 cache가 아직 준비되지 않았습니다.",
-  });
+    expect(snapshot.items[0]).toMatchObject({
+      formattedValue: "--",
+      status: "failed",
+      message: "시장 지표를 불러오지 못했습니다.",
+    });
+    expect(consoleError).toHaveBeenCalledWith(
+      "[market-strip] market strip cache is empty; run the warmer before rendering live values",
+    );
+  } finally {
+    consoleError.mockRestore();
+  }
 });
 
 test("warmMarketStripCache fills the TTL cache and read-only snapshot reuses it", async () => {

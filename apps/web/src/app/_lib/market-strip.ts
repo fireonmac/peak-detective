@@ -13,6 +13,8 @@ import {
 } from "@peak-detective/market-baselines";
 import { createDefaultMarketStripCacheStore } from "./market-strip-cache.ts";
 
+const publicMarketStripFailureMessage = "시장 지표를 불러오지 못했습니다.";
+
 export {
   createMemoryMarketStripCacheStore,
   createRedisMarketStripCacheStore,
@@ -55,16 +57,18 @@ export async function getCachedMarketStripSnapshot(options: {
       return cached;
     }
   } catch (error) {
+    console.error("[market-strip] failed to read market strip cache", error);
     return createMissingMarketStripSnapshot(
       receivedAt,
-      error instanceof Error ? error.message : "시장 지표 cache를 읽지 못했습니다.",
+      publicMarketStripFailureMessage,
       marketStripWarmItemDefinitions,
     );
   }
 
+  console.error("[market-strip] market strip cache is empty; run the warmer before rendering live values");
   return createMissingMarketStripSnapshot(
     receivedAt,
-    "시장 지표 cache가 아직 준비되지 않았습니다.",
+    publicMarketStripFailureMessage,
     marketStripWarmItemDefinitions,
   );
 }
