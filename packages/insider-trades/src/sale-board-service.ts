@@ -4,59 +4,68 @@ import type {
 } from "./filing-provider.ts";
 import {
   parseSecForm4OwnershipXml,
+  secForm4ExcludedReasonSchema,
+  secForm4PlannedStatusSchema,
+  secForm4TransactionCategorySchema,
   type SecForm4ExcludedReason,
   type SecForm4NonDerivativeTransaction,
   type SecForm4OwnershipDocument,
   type SecForm4TransactionCategory,
 } from "./sec-form-4-ownership-xml.ts";
+import { z } from "zod";
 
-export type InsiderSaleBoardStatus = "fresh" | "missing" | "failed";
+export const insiderSaleBoardStatusSchema = z.enum(["fresh", "missing", "failed"]);
+export type InsiderSaleBoardStatus = z.infer<typeof insiderSaleBoardStatusSchema>;
 
-export interface InsiderSaleBoard {
-  id: string;
-  status: InsiderSaleBoardStatus;
-  statusLabel: string;
-  observedAt: Date;
-  sourceLabel: string;
-  failureMessage: string | null;
-  summary: InsiderSaleBoardSummary;
-  rows: InsiderSaleBoardRow[];
-}
+export const insiderSaleBoardExcludedReasonCountSchema = z.object({
+  reason: secForm4ExcludedReasonSchema,
+  count: z.number().int().nonnegative(),
+});
+export type InsiderSaleBoardExcludedReasonCount = z.infer<typeof insiderSaleBoardExcludedReasonCountSchema>;
 
-export interface InsiderSaleBoardSummary {
-  filingsScanned: number;
-  transactionsScanned: number;
-  displayedTransactions: number;
-  excludedTransactions: number;
-  excludedReasons: InsiderSaleBoardExcludedReasonCount[];
-}
+export const insiderSaleBoardSummarySchema = z.object({
+  filingsScanned: z.number().int().nonnegative(),
+  transactionsScanned: z.number().int().nonnegative(),
+  displayedTransactions: z.number().int().nonnegative(),
+  excludedTransactions: z.number().int().nonnegative(),
+  excludedReasons: z.array(insiderSaleBoardExcludedReasonCountSchema),
+});
+export type InsiderSaleBoardSummary = z.infer<typeof insiderSaleBoardSummarySchema>;
 
-export interface InsiderSaleBoardExcludedReasonCount {
-  reason: SecForm4ExcludedReason;
-  count: number;
-}
+export const insiderSaleBoardRowSchema = z.object({
+  id: z.string(),
+  direction: z.enum(["neutral", "purchase", "sale"]),
+  issuerSymbol: z.string(),
+  issuerName: z.string(),
+  ownerName: z.string().nullable(),
+  ownerRole: z.string().nullable(),
+  transactionCategory: secForm4TransactionCategorySchema,
+  excludedReason: secForm4ExcludedReasonSchema.nullable(),
+  transactionCode: z.string(),
+  securityTitle: z.string(),
+  transactionDate: z.date(),
+  filedAt: z.date(),
+  receivedAt: z.date(),
+  shares: z.string().nullable(),
+  pricePerShare: z.string().nullable(),
+  amount: z.string().nullable(),
+  plannedStatus: secForm4PlannedStatusSchema,
+  sourceUrl: z.string(),
+  accessionNumber: z.string(),
+});
+export type InsiderSaleBoardRow = z.infer<typeof insiderSaleBoardRowSchema>;
 
-export interface InsiderSaleBoardRow {
-  id: string;
-  direction: "neutral" | "purchase" | "sale";
-  issuerSymbol: string;
-  issuerName: string;
-  ownerName: string | null;
-  ownerRole: string | null;
-  transactionCategory: SecForm4TransactionCategory;
-  excludedReason: SecForm4ExcludedReason | null;
-  transactionCode: string;
-  securityTitle: string;
-  transactionDate: Date;
-  filedAt: Date;
-  receivedAt: Date;
-  shares: string | null;
-  pricePerShare: string | null;
-  amount: string | null;
-  plannedStatus: "yes" | "no" | "unknown";
-  sourceUrl: string;
-  accessionNumber: string;
-}
+export const insiderSaleBoardSchema = z.object({
+  id: z.string(),
+  status: insiderSaleBoardStatusSchema,
+  statusLabel: z.string(),
+  observedAt: z.date(),
+  sourceLabel: z.string(),
+  failureMessage: z.string().nullable(),
+  summary: insiderSaleBoardSummarySchema,
+  rows: z.array(insiderSaleBoardRowSchema),
+});
+export type InsiderSaleBoard = z.infer<typeof insiderSaleBoardSchema>;
 
 export interface InsiderSaleBoardServiceOptions {
   now?: () => Date;
@@ -90,7 +99,7 @@ export function createInsiderSaleBoardService(
           .slice(0, maxRows);
         const summary = summaryForAnalyses(analyses, rows.length);
 
-        return {
+        return insiderSaleBoardSchema.parse({
           id: "insider-sale-board",
           status: rows.length > 0 ? "fresh" : "missing",
           statusLabel: rows.length > 0 ? "SEC 연결됨" : "새 거래 없음",
@@ -99,9 +108,9 @@ export function createInsiderSaleBoardService(
           failureMessage: null,
           summary,
           rows,
-        };
+        });
       } catch (error) {
-        return {
+        return insiderSaleBoardSchema.parse({
           id: "insider-sale-board",
           status: "failed",
           statusLabel: "SEC 확인 실패",
@@ -110,7 +119,7 @@ export function createInsiderSaleBoardService(
           failureMessage: error instanceof Error ? error.message : "Unknown SEC EDGAR error",
           summary: emptySummary(),
           rows: [],
-        };
+        });
       }
     },
   };

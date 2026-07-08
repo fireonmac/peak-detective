@@ -1,23 +1,26 @@
 import { XMLParser, XMLValidator } from "fast-xml-parser";
+import { z } from "zod";
 
-export type SecForm4DocumentType = "4" | "4/A";
+export const secForm4DocumentTypeSchema = z.enum(["4", "4/A"]);
+export type SecForm4DocumentType = z.infer<typeof secForm4DocumentTypeSchema>;
 
-export type SecForm4PlannedStatus = "yes" | "no" | "unknown";
+export const secForm4PlannedStatusSchema = z.enum(["yes", "no", "unknown"]);
+export type SecForm4PlannedStatus = z.infer<typeof secForm4PlannedStatusSchema>;
 
-export type SecForm4TransactionCategory =
-  | "eligible_sale"
-  | "purchase_evidence"
-  | "excluded";
+export const secForm4TransactionCategorySchema = z.enum(["eligible_sale", "purchase_evidence", "excluded"]);
+export type SecForm4TransactionCategory = z.infer<typeof secForm4TransactionCategorySchema>;
 
-export type SecForm4ExcludedReason =
-  | "award"
-  | "gift"
-  | "missing_price"
-  | "missing_shares"
-  | "not_disposition"
-  | "option_exercise"
-  | "tax_withholding"
-  | "unsupported_code";
+export const secForm4ExcludedReasonSchema = z.enum([
+  "award",
+  "gift",
+  "missing_price",
+  "missing_shares",
+  "not_disposition",
+  "option_exercise",
+  "tax_withholding",
+  "unsupported_code",
+]);
+export type SecForm4ExcludedReason = z.infer<typeof secForm4ExcludedReasonSchema>;
 
 export interface SecForm4ParseContext {
   accessionNumber: string;
