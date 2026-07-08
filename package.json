@@ -13,6 +13,9 @@
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @peak-detective/db migrate",
+    "ops:config": "docker compose config",
+    "ops:up": "docker compose up -d --build",
+    "ops:logs": "docker compose logs -f --tail=200",
     "harness:verify": "node scripts/harness/check-docs.mjs && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "keywords": [],

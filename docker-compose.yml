@@ -2,12 +2,13 @@ services:
   postgres:
     image: postgres:17-alpine
     container_name: peak-detective-postgres
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: peak
-      POSTGRES_PASSWORD: peak
-      POSTGRES_DB: peak_detective_dev
+      POSTGRES_USER: ${POSTGRES_USER:-peak}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-peak}
+      POSTGRES_DB: ${POSTGRES_DB:-peak_detective_dev}
     ports:
-      - "55432:5432"
+      - "${POSTGRES_HOST_PORT:-55432}:5432"
     volumes:
       - peak-detective-postgres:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
@@ -20,8 +21,9 @@ services:
   valkey:
     image: valkey/valkey:8-alpine
     container_name: peak-detective-valkey
+    restart: unless-stopped
     ports:
-      - "56379:6379"
+      - "${VALKEY_HOST_PORT:-56379}:6379"
     volumes:
       - peak-detective-valkey:/data
     command: ["valkey-server", "--appendonly", "yes"]
@@ -30,6 +32,65 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    container_name: peak-detective-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgres://peak:peak@postgres:5432/peak_detective_dev}
+      MARKET_STRIP_CACHE_URL: ${COMPOSE_MARKET_STRIP_CACHE_URL:-redis://valkey:6379}
+      MARKET_STRIP_CACHE_KEY: ${MARKET_STRIP_CACHE_KEY:-market-strip:latest:v1}
+      OPENDART_API_KEY: ${OPENDART_API_KEY:-}
+    ports:
+      - "${WEB_HOST_PORT:-3000}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/health').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  market-strip-warmer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: worker
+    container_name: peak-detective-market-strip-warmer
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          pnpm --filter @peak-detective/jobs market-strip:warm
+          sleep "${MARKET_STRIP_WARM_INTERVAL_SECONDS:-60}"
+        done
+    environment:
+      NODE_ENV: production
+      MARKET_STRIP_CACHE_URL: ${COMPOSE_MARKET_STRIP_CACHE_URL:-redis://valkey:6379}
+      MARKET_STRIP_CACHE_KEY: ${MARKET_STRIP_CACHE_KEY:-market-strip:latest:v1}
+      MARKET_STRIP_WARM_INTERVAL_SECONDS: ${MARKET_STRIP_WARM_INTERVAL_SECONDS:-60}
+    depends_on:
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "cd /app/packages/jobs && node -e \"const { createClient } = require('redis'); const client = createClient({ url: process.env.MARKET_STRIP_CACHE_URL }); client.connect().then(async () => { const exists = await client.exists(process.env.MARKET_STRIP_CACHE_KEY || 'market-strip:latest:v1'); await client.close(); process.exit(exists ? 0 : 1); }).catch(() => process.exit(1));\""]
+      interval: 30s
+      timeout: 10s
+      retries: 6
+      start_period: 45s
 
 volumes:
   peak-detective-postgres:
