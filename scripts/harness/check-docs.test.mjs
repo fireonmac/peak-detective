@@ -56,6 +56,7 @@ describe("roadmapPlanState", () => {
       activePlan: "plans/active/work.md",
       hasNoActivePlan: false,
       pendingPlan: "plans/pending/next.md",
+      pendingPlanCount: 1,
     });
   });
 
@@ -71,6 +72,23 @@ describe("roadmapPlanState", () => {
       activePlan: null,
       hasNoActivePlan: true,
       pendingPlan: "plans/pending/next.md",
+      pendingPlanCount: 1,
+    });
+  });
+
+  test("counts multiple pending links in the roadmap row", () => {
+    const roadmap = [
+      "| 항목 | 상태 |",
+      "|---|---|",
+      "| 활성 계획 | 없음 |",
+      "| 대기 계획 | [다음](plans/pending/next.md), [후속](plans/pending/later.md) |",
+    ].join("\n");
+
+    expect(roadmapPlanState(roadmap)).toEqual({
+      activePlan: null,
+      hasNoActivePlan: true,
+      pendingPlan: "plans/pending/next.md",
+      pendingPlanCount: 2,
     });
   });
 });

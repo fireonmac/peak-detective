@@ -175,6 +175,45 @@ const REQUIRED_PRE_COMMIT_REVIEW_CONCEPTS = [
   },
 ];
 
+const REQUIRED_COMMIT_MESSAGE_LANGUAGE_CONCEPTS = [
+  {
+    file: "docs/development/git.md",
+    heading: "커밋 규칙",
+    terms: [
+      "Conventional Commits",
+      "형식: `type: 한국어 요약`",
+      "사용자가 명시적으로 다른 언어를 요청하지 않는 한 한국어",
+      "최종 `git commit -m`",
+    ],
+  },
+  {
+    file: ".agents/skills/contextual-commits/SKILL.md",
+    heading: "Workflow",
+    terms: [
+      "docs/development/git.md",
+      "`type: 한국어 요약`",
+    ],
+  },
+  {
+    file: ".agents/skills/contextual-commits/SKILL.md",
+    heading: "Before Committing",
+    terms: [
+      "docs/development/git.md",
+      "subject in Korean",
+      "explicitly requests another language",
+    ],
+  },
+  {
+    file: "docs/agent/decisions.md",
+    heading: "H-021 — contextual commits는 Git 규칙의 한국어 제목을 따른다",
+    terms: [
+      "type: 한국어 요약",
+      "contextual-commits",
+      "한국어",
+    ],
+  },
+];
+
 const PACKAGE_TEST_SCRIPT_PATHS = [
   "apps/web/package.json",
   "packages/core/package.json",
@@ -360,12 +399,16 @@ export function markdownAnchors(file) {
 
 export function roadmapPlanState(roadmap) {
   const activePlanMatch = roadmap.match(/\| 활성 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
-  const pendingPlanMatch = roadmap.match(/\| 대기 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
+  const pendingRowMatch = roadmap.match(/^\| 대기 계획 \| (?<content>.+?) \|$/m);
+  const pendingLinks = pendingRowMatch?.groups?.content
+    ? [...pendingRowMatch.groups.content.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)].map((match) => match[1])
+    : [];
 
   return {
     activePlan: activePlanMatch?.[1] ?? null,
     hasNoActivePlan: /\| 활성 계획 \| 없음 \|/.test(roadmap),
-    pendingPlan: pendingPlanMatch?.[1] ?? null,
+    pendingPlan: pendingLinks[0] ?? null,
+    pendingPlanCount: pendingLinks.length,
   };
 }
 
@@ -549,7 +592,7 @@ const rules = [
     name: "Roadmap points to current active and pending plans",
     run() {
       const roadmap = text("docs/plan/roadmap.md");
-      const { activePlan, hasNoActivePlan, pendingPlan } = roadmapPlanState(roadmap);
+      const { activePlan, hasNoActivePlan, pendingPlan, pendingPlanCount } = roadmapPlanState(roadmap);
 
       if (!activePlan && !hasNoActivePlan) {
         fail("docs/plan/roadmap.md: active plan must be a link or explicitly say 없음");
@@ -566,6 +609,10 @@ const rules = [
         if (!/^status:\s*active$/m.test(readFileSync(planPath, "utf8"))) {
           fail(`${relative(root, planPath)}: active plan must declare status: active`);
         }
+      }
+
+      if (pendingPlanCount > 1) {
+        fail("docs/plan/roadmap.md: pending plan row must point to exactly one next-up pending plan");
       }
 
       if (pendingPlan) {
@@ -648,6 +695,14 @@ const rules = [
     run() {
       for (const { file, heading, terms } of REQUIRED_PRE_COMMIT_REVIEW_CONCEPTS) {
         requireTermsInSection(file, heading, terms, "pre-commit review concept");
+      }
+    },
+  },
+  {
+    name: "Commit message language remains documented",
+    run() {
+      for (const { file, heading, terms } of REQUIRED_COMMIT_MESSAGE_LANGUAGE_CONCEPTS) {
+        requireTermsInSection(file, heading, terms, "commit message language concept");
       }
     },
   },

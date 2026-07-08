@@ -1,15 +1,17 @@
 import { createHash } from "node:crypto";
 import { mixedSecForm4OwnershipXmlFixture } from "./sec-form-4-fixtures.ts";
+import { z } from "zod";
 
-export interface InsiderTradeOwnershipXmlFiling {
-  source: string;
-  accessionNumber: string;
-  sourceUrl: string;
-  filedAt: Date;
-  receivedAt: Date;
-  sourceHash: string;
-  ownershipXml: string;
-}
+export const insiderTradeOwnershipXmlFilingSchema = z.object({
+  source: z.string(),
+  accessionNumber: z.string(),
+  sourceUrl: z.string(),
+  filedAt: z.date(),
+  receivedAt: z.date(),
+  sourceHash: z.string(),
+  ownershipXml: z.string(),
+});
+export type InsiderTradeOwnershipXmlFiling = z.infer<typeof insiderTradeOwnershipXmlFilingSchema>;
 
 export interface InsiderTradeFilingProvider {
   listOwnershipXmlFilings(): Promise<InsiderTradeOwnershipXmlFiling[]>;

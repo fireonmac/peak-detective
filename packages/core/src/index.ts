@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 /**
  * 사용자가 보는 시장 단서의 신뢰 상태다.
  *
@@ -5,7 +7,10 @@
  * 지연 제공한 값은 `delayed`, 오래된 마지막 정상값은 `stale`, 수집 실패는
  * `failed`, 아직 관측값이 없으면 `missing`으로 표현한다.
  */
-export type IndicatorObservationStatus = "fresh" | "delayed" | "stale" | "failed" | "missing";
+export const indicatorObservationStatusSchema = z.enum(["fresh", "delayed", "stale", "failed", "missing"]);
+export type IndicatorObservationStatus = z.infer<typeof indicatorObservationStatusSchema>;
+
+export const sourceMetadataSchema = z.record(z.string(), z.unknown());
 
 /**
  * 고점탐정이 조사할 대상이다.
@@ -14,16 +19,17 @@ export type IndicatorObservationStatus = "fresh" | "delayed" | "stale" | "failed
  * 볼 것인가"를 나타낸다. `timezone`과 `sourceMetadata`는 시장별 거래일,
  * provider symbol, 원본 시간대 같은 해석 근거를 보존하기 위한 필드다.
  */
-export interface Instrument {
-  id: string;
-  symbol: string;
-  name: string;
-  assetClass: string;
-  market: string;
-  timezone: string;
-  source: string;
-  sourceMetadata: Record<string, unknown>;
-}
+export const instrumentSchema = z.object({
+  id: z.string(),
+  symbol: z.string(),
+  name: z.string(),
+  assetClass: z.string(),
+  market: z.string(),
+  timezone: z.string(),
+  source: z.string(),
+  sourceMetadata: sourceMetadataSchema,
+});
+export type Instrument = z.infer<typeof instrumentSchema>;
 
 /**
  * 조사 대상에서 어떤 단서를 볼지 정의한다.
@@ -32,15 +38,16 @@ export interface Instrument {
  * 값 자체가 아니라 단서의 이름, 단위, 출처를 정의하므로 여러 시장 대상이
  * 같은 indicator definition을 공유할 수 있다.
  */
-export interface IndicatorDefinition {
-  id: string;
-  key: string;
-  name: string;
-  unit: string;
-  description: string | null;
-  source: string;
-  sourceMetadata: Record<string, unknown>;
-}
+export const indicatorDefinitionSchema = z.object({
+  id: z.string(),
+  key: z.string(),
+  name: z.string(),
+  unit: z.string(),
+  description: z.string().nullable(),
+  source: z.string(),
+  sourceMetadata: sourceMetadataSchema,
+});
+export type IndicatorDefinition = z.infer<typeof indicatorDefinitionSchema>;
 
 /**
  * 특정 시각에 실제로 관측된 단서 값이다.
@@ -49,18 +56,19 @@ export interface IndicatorDefinition {
  * 단서 정의, 관측 시각, 원본 값, 정규화 점수, 신뢰 상태를 한 레코드로 묶는다.
  * 화면 카드와 차트는 provider 응답이 아니라 이 관측값을 읽는다.
  */
-export interface IndicatorObservation {
-  id: string;
-  instrumentId: string;
-  definitionId: string;
-  observedAt: Date;
-  storedAt: Date;
-  source: string;
-  rawValue: string;
-  normalizedScore: string | null;
-  status: IndicatorObservationStatus;
-  sourceMetadata: Record<string, unknown>;
-}
+export const indicatorObservationSchema = z.object({
+  id: z.string(),
+  instrumentId: z.string(),
+  definitionId: z.string(),
+  observedAt: z.date(),
+  storedAt: z.date(),
+  source: z.string(),
+  rawValue: z.string(),
+  normalizedScore: z.string().nullable(),
+  status: indicatorObservationStatusSchema,
+  sourceMetadata: sourceMetadataSchema,
+});
+export type IndicatorObservation = z.infer<typeof indicatorObservationSchema>;
 
 /**
  * 수집 Job이 새 관측값을 저장할 때 넘기는 입력이다.
@@ -70,26 +78,28 @@ export interface IndicatorObservation {
  * 동작한다. 이 완충층 덕분에 사용자 화면 요청마다 외부 provider를 반복 호출하지
  * 않고, 요금·rate limit·provider 장애 영향을 Job 경계에서 통제할 수 있다.
  */
-export interface UpsertIndicatorObservationInput {
-  instrument: Omit<Instrument, "id">;
-  definition: Omit<IndicatorDefinition, "id">;
-  observedAt: Date;
-  source: string;
-  rawValue: string;
-  normalizedScore?: string | null;
-  status: IndicatorObservationStatus;
-  sourceMetadata?: Record<string, unknown>;
-}
+export const upsertIndicatorObservationInputSchema = z.object({
+  instrument: instrumentSchema.omit({ id: true }),
+  definition: indicatorDefinitionSchema.omit({ id: true }),
+  observedAt: z.date(),
+  source: z.string(),
+  rawValue: z.string(),
+  normalizedScore: z.string().nullable().optional(),
+  status: indicatorObservationStatusSchema,
+  sourceMetadata: sourceMetadataSchema.optional(),
+});
+export type UpsertIndicatorObservationInput = z.infer<typeof upsertIndicatorObservationInputSchema>;
 
 /**
  * 카드, 차트, 사건일지가 일정 기간의 단서 흐름을 요청할 때 쓰는 조회 조건이다.
  */
-export interface IndicatorObservationRangeQuery {
-  instrumentSymbol: string;
-  definitionKey: string;
-  from: Date;
-  to: Date;
-}
+export const indicatorObservationRangeQuerySchema = z.object({
+  instrumentSymbol: z.string(),
+  definitionKey: z.string(),
+  from: z.date(),
+  to: z.date(),
+});
+export type IndicatorObservationRangeQuery = z.infer<typeof indicatorObservationRangeQuerySchema>;
 
 /**
  * 제품 로직이 단서 데이터를 저장하고 읽는 통로다.
@@ -108,114 +118,124 @@ export interface IndicatorObservationRepository {
   findIndicatorObservationsInRange(query: IndicatorObservationRangeQuery): Promise<IndicatorObservation[]>;
 }
 
-export type JobRunStatus = "running" | "succeeded" | "failed" | "partial";
+export const jobRunStatusSchema = z.enum(["running", "succeeded", "failed", "partial"]);
+export type JobRunStatus = z.infer<typeof jobRunStatusSchema>;
 
-export interface JobRun {
-  id: string;
-  kind: string;
-  target: string | null;
-  startedAt: Date;
-  finishedAt: Date | null;
-  status: JobRunStatus;
-  processedCount: number;
-  errorSummary: string | null;
-  metadata: Record<string, unknown>;
-}
+export const jobRunSchema = z.object({
+  id: z.string(),
+  kind: z.string(),
+  target: z.string().nullable(),
+  startedAt: z.date(),
+  finishedAt: z.date().nullable(),
+  status: jobRunStatusSchema,
+  processedCount: z.number().int().nonnegative(),
+  errorSummary: z.string().nullable(),
+  metadata: sourceMetadataSchema,
+});
+export type JobRun = z.infer<typeof jobRunSchema>;
 
-export interface StartJobRunInput {
-  kind: string;
-  target?: string | null;
-  metadata?: Record<string, unknown>;
-}
+export const startJobRunInputSchema = z.object({
+  kind: z.string(),
+  target: z.string().nullable().optional(),
+  metadata: sourceMetadataSchema.optional(),
+});
+export type StartJobRunInput = z.infer<typeof startJobRunInputSchema>;
 
-export interface FinishJobRunInput {
-  id: string;
-  status: Exclude<JobRunStatus, "running">;
-  processedCount: number;
-  errorSummary?: string | null;
-  metadata?: Record<string, unknown>;
-  finishedAt?: Date;
-}
+export const finishJobRunInputSchema = z.object({
+  id: z.string(),
+  status: jobRunStatusSchema.exclude(["running"]),
+  processedCount: z.number().int().nonnegative(),
+  errorSummary: z.string().nullable().optional(),
+  metadata: sourceMetadataSchema.optional(),
+  finishedAt: z.date().optional(),
+});
+export type FinishJobRunInput = z.infer<typeof finishJobRunInputSchema>;
 
 export interface JobRunRepository {
   startJobRun(input: StartJobRunInput): Promise<JobRun>;
   finishJobRun(input: FinishJobRunInput): Promise<JobRun>;
 }
 
-export type SourceFilingParseStatus = "parsed" | "failed" | "skipped";
+export const sourceFilingParseStatusSchema = z.enum(["parsed", "failed", "skipped"]);
+export type SourceFilingParseStatus = z.infer<typeof sourceFilingParseStatusSchema>;
 
-export type InsiderTransactionPlannedStatus = "yes" | "no" | "unknown";
+export const insiderTransactionPlannedStatusSchema = z.enum(["yes", "no", "unknown"]);
+export type InsiderTransactionPlannedStatus = z.infer<typeof insiderTransactionPlannedStatusSchema>;
 
-export type InsiderTransactionCategory =
-  | "eligible_sale"
-  | "purchase_evidence"
-  | "excluded";
+export const insiderTransactionCategorySchema = z.enum(["eligible_sale", "purchase_evidence", "excluded"]);
+export type InsiderTransactionCategory = z.infer<typeof insiderTransactionCategorySchema>;
 
-export interface SourceFiling {
-  id: string;
-  source: string;
-  issuerCik: string;
-  accessionNumber: string;
-  formType: string;
-  filedAt: Date;
-  receivedAt: Date;
-  sourceUrl: string;
-  sourceHash: string | null;
-  amendedAccessionNumber: string | null;
-  isLatest: boolean;
-  parseStatus: SourceFilingParseStatus;
-  parseError: string | null;
-  metadata: Record<string, unknown>;
-}
+export const sourceFilingSchema = z.object({
+  id: z.string(),
+  source: z.string(),
+  issuerCik: z.string(),
+  accessionNumber: z.string(),
+  formType: z.string(),
+  filedAt: z.date(),
+  receivedAt: z.date(),
+  sourceUrl: z.string(),
+  sourceHash: z.string().nullable(),
+  amendedAccessionNumber: z.string().nullable(),
+  isLatest: z.boolean(),
+  parseStatus: sourceFilingParseStatusSchema,
+  parseError: z.string().nullable(),
+  metadata: sourceMetadataSchema,
+});
+export type SourceFiling = z.infer<typeof sourceFilingSchema>;
 
-export interface InsiderTransactionOwnerRelationship {
-  isDirector: boolean;
-  isOfficer: boolean;
-  isTenPercentOwner: boolean;
-  isOther: boolean;
-  officerTitle: string | null;
-  otherText: string | null;
-}
+export const insiderTransactionOwnerRelationshipSchema = z.object({
+  isDirector: z.boolean(),
+  isOfficer: z.boolean(),
+  isTenPercentOwner: z.boolean(),
+  isOther: z.boolean(),
+  officerTitle: z.string().nullable(),
+  otherText: z.string().nullable(),
+});
+export type InsiderTransactionOwnerRelationship = z.infer<typeof insiderTransactionOwnerRelationshipSchema>;
 
-export interface InsiderTransaction {
-  id: string;
-  sourceFilingId: string;
-  transactionId: string;
-  reportingOwnerCik: string | null;
-  reportingOwnerName: string | null;
-  reportingOwnerRelationship: InsiderTransactionOwnerRelationship | null;
-  securityTitle: string;
-  transactionDate: Date;
-  transactionCode: string;
-  acquiredDisposedCode: "A" | "D" | null;
-  shares: string | null;
-  pricePerShare: string | null;
-  postTransactionShares: string | null;
-  directOrIndirectOwnership: "D" | "I" | null;
-  plannedStatus: InsiderTransactionPlannedStatus;
-  category: InsiderTransactionCategory;
-  excludedReason: string | null;
-  footnoteIds: string[];
-  footnoteTexts: string[];
-  metadata: Record<string, unknown>;
-}
+export const insiderTransactionSchema = z.object({
+  id: z.string(),
+  sourceFilingId: z.string(),
+  transactionId: z.string(),
+  reportingOwnerCik: z.string().nullable(),
+  reportingOwnerName: z.string().nullable(),
+  reportingOwnerRelationship: insiderTransactionOwnerRelationshipSchema.nullable(),
+  securityTitle: z.string(),
+  transactionDate: z.date(),
+  transactionCode: z.string(),
+  acquiredDisposedCode: z.enum(["A", "D"]).nullable(),
+  shares: z.string().nullable(),
+  pricePerShare: z.string().nullable(),
+  postTransactionShares: z.string().nullable(),
+  directOrIndirectOwnership: z.enum(["D", "I"]).nullable(),
+  plannedStatus: insiderTransactionPlannedStatusSchema,
+  category: insiderTransactionCategorySchema,
+  excludedReason: z.string().nullable(),
+  footnoteIds: z.array(z.string()),
+  footnoteTexts: z.array(z.string()),
+  metadata: sourceMetadataSchema,
+});
+export type InsiderTransaction = z.infer<typeof insiderTransactionSchema>;
 
-export interface SourceFilingWithTransactions {
-  filing: SourceFiling;
-  transactions: InsiderTransaction[];
-}
+export const sourceFilingWithTransactionsSchema = z.object({
+  filing: sourceFilingSchema,
+  transactions: z.array(insiderTransactionSchema),
+});
+export type SourceFilingWithTransactions = z.infer<typeof sourceFilingWithTransactionsSchema>;
 
-export interface UpsertSourceFilingWithTransactionsInput {
-  filing: Omit<SourceFiling, "id">;
-  transactions: Array<Omit<InsiderTransaction, "id" | "sourceFilingId">>;
-}
+export const upsertSourceFilingWithTransactionsInputSchema = z.object({
+  filing: sourceFilingSchema.omit({ id: true }),
+  transactions: z.array(insiderTransactionSchema.omit({ id: true, sourceFilingId: true })),
+});
+export type UpsertSourceFilingWithTransactionsInput = z.infer<typeof upsertSourceFilingWithTransactionsInputSchema>;
 
-export interface InsiderTransactionQuery {
-  issuerCik: string;
-  from: Date;
-  to: Date;
-  categories?: InsiderTransactionCategory[];
-}
+export const insiderTransactionQuerySchema = z.object({
+  issuerCik: z.string(),
+  from: z.date(),
+  to: z.date(),
+  categories: z.array(insiderTransactionCategorySchema).optional(),
+});
+export type InsiderTransactionQuery = z.infer<typeof insiderTransactionQuerySchema>;
 
 /**
  * SEC 제출 단위와 그 안에서 정규화한 내부자 거래 행을 저장하고 읽는 통로다.

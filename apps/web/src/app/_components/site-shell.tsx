@@ -1,4 +1,6 @@
 import { cn } from "@/lib/utils.ts";
+import { formatKstDateTime, formatKstMonthDay } from "@/lib/format/date.ts";
+import { getCachedMarketStripSnapshot, type MarketStripSnapshot } from "../_lib/market-strip.ts";
 import { SiteNavigation } from "./site-navigation.tsx";
 
 export function AdSensePlaceholder() {
@@ -14,10 +16,12 @@ export function AdSensePlaceholder() {
   );
 }
 
-export function SiteShell({ children }: { children: React.ReactNode }) {
+export async function SiteShell({ children }: { children: React.ReactNode }) {
+  const marketStrip = await getCachedMarketStripSnapshot();
+
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <ProductHeader />
+      <ProductHeader marketStrip={marketStrip} />
 
       <SiteContainer className="flex-1 py-5">
         <div className="space-y-3">
@@ -31,14 +35,30 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function ProductHeader() {
+export function ProductHeader({ marketStrip }: { marketStrip: MarketStripSnapshot }) {
   return (
     <header className="border-b border-border bg-background text-foreground">
       <div className="border-b border-border bg-muted/30">
-        <SiteContainer className="flex min-h-8 items-center overflow-hidden text-[11px] font-medium">
-          <span className="shrink-0 text-muted-foreground">환율</span>
-          <span className="ml-1.5 shrink-0 tabular-nums text-foreground">USD/KRW --</span>
-          <span className="ml-1 shrink-0 tabular-nums text-muted-foreground">0.00%</span>
+        <SiteContainer className="flex min-h-8 items-center gap-3 overflow-x-auto text-[11px] font-medium">
+          <span className="shrink-0 text-muted-foreground">시장</span>
+          <div className="flex min-w-max items-center gap-3" aria-label="시장 체온계">
+            {marketStrip.items.map((item) => (
+              <span
+                key={item.id}
+                className="inline-flex shrink-0 items-center gap-1"
+                title={marketStripTitle(item.observedAt, item.sourceLabel, item.message)}
+              >
+                <span className="text-muted-foreground">{item.label}</span>
+                <span className="tabular-nums text-foreground">{item.formattedValue}</span>
+                {item.changePercent !== null ? (
+                  <span className={cn("tabular-nums", changeClassName(item.changePercent))}>
+                    {item.formattedChangePercent}
+                  </span>
+                ) : null}
+              </span>
+            ))}
+            <MarketStripStatusText marketStrip={marketStrip} />
+          </div>
         </SiteContainer>
       </div>
 
@@ -48,6 +68,42 @@ export function ProductHeader() {
       </SiteContainer>
     </header>
   );
+}
+
+function MarketStripStatusText({ marketStrip }: { marketStrip: MarketStripSnapshot }) {
+  const message = marketStrip.items.find((item) => item.message !== null)?.message;
+  const hasValue = marketStrip.items.some((item) => item.value !== null);
+
+  if (message !== undefined && message !== null) {
+    return (
+      <span className="max-w-72 shrink-0 truncate text-muted-foreground" title={message}>
+        {message}
+      </span>
+    );
+  }
+
+  if (!hasValue) {
+    return <span className="shrink-0 text-muted-foreground">시장 지표 값 없음</span>;
+  }
+
+  return (
+    <span className="shrink-0 text-muted-foreground">
+      {formatKstDateTime(marketStrip.receivedAt)} 수신
+    </span>
+  );
+}
+
+function marketStripTitle(observedAt: Date | null, sourceLabel: string, message: string | null): string {
+  const observedLabel = observedAt === null ? "기준 시각 없음" : `${formatKstMonthDay(observedAt)} 기준`;
+  return message === null ? `${sourceLabel} · ${observedLabel}` : `${sourceLabel} · ${observedLabel} · ${message}`;
+}
+
+function changeClassName(value: number | null): string {
+  if (value === null) {
+    return "text-muted-foreground";
+  }
+
+  return value > 0 ? "text-foreground" : "text-muted-foreground";
 }
 
 export function ProductFooter() {

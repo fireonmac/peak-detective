@@ -20,6 +20,9 @@
 | D-013 | 초기 Job은 command 기반 | 채택 | 동시성·독립 재시도 때문에 Queue 필요 |
 | D-018 | 특정 시장 데이터 provider를 Phase 0 Gate로 두지 않는다 | 채택 | provider별 계약 차이가 Domain 계약을 요구할 때 |
 | D-023 | SEC 전광판 V0는 서버 캐시 live slice로 먼저 검증한다 | 채택 | 공개 배포 또는 반복 트래픽 검증 전 |
+| D-024 | 시장 스트립 latest 값은 TTL cache 경계로 둔다 | 채택 | Redis 도입 또는 유료 market data provider 전환 시 |
+| D-025 | 초기 운영은 Local Production Compose로 시작한다 | 채택 | 로컬 장애 원인이 독립 인프라 요구로 반복될 때 |
+| D-026 | Runtime contract validation은 Zod를 표준으로 둔다 | 채택 | 성능 병목이 측정되거나 외부 schema 표준이 필요할 때 |
 
 ## 결정 상세
 
@@ -93,6 +96,43 @@
 - 재검토 트리거: 공개 배포 전, 반복 트래픽 검증 전, SEC 요청 실패가 잦을 때, issuer 범위를 늘릴 때, 원문 보존과 중복 제거가 필요할 때.
 - 검증 방법: SEC fetch는 `User-Agent`를 보내고, 테스트는 network stub으로 고정한다. 홈은 실패 시 실패 행을 보여주고 전체 페이지를 깨뜨리지 않는다.
 - 영향받는 문서와 코드: 시스템 기준, 홈 README, Phase 5 활성 계획, `packages/insider-trades`, `apps/web/src/app/page.tsx`.
+
+### D-024 — 시장 스트립 latest 값은 TTL cache 경계로 둔다
+
+- 날짜: 2026-07-09
+- 상태: 채택
+- 맥락: 상단 shell의 `USD/KRW`, `JPY/KRW`, `WTI`, `NASDAQ`, `Gold`, `BTC/USD`는 변동성이 강한 latest 표시값이다. 사용자 요청마다 무료 Yahoo-compatible source를 직접 호출하면 rate limit, 차단, 응답 변경에 취약하다.
+- 선택지: PostgreSQL latest 조회 / Redis hot cache / 프로세스 TTL cache 뒤에 Redis 교체 경계 확보
+- 결정: market strip latest snapshot은 `MarketStripCacheStore` TTL cache 경계 뒤에서 읽는다. 운영 경계는 Redis protocol 호환 Valkey/Redis adapter를 사용하고, 로컬 개발 fallback만 프로세스 TTL cache로 둔다.
+- 선택 이유: volatile display 값에는 Redis 성격의 TTL cache가 PostgreSQL보다 자연스럽다. RSC는 cache read-only로 유지하고, 외부 market source 갱신은 background warmer command에서 수행한다.
+- 포기한 것: 이번 작업에서 production scheduler container, queue, 유료 vendor, 사용자별 realtime stream까지 한 번에 도입하는 것.
+- 재검토 트리거: 다중 서버 인스턴스 배포, cache warmup job 필요, 5분보다 짧은 refresh, Yahoo rate limit 증가, 유료 vendor 전환.
+- 검증 방법: 테스트는 network stub으로 cache hit에서 source fetch가 반복되지 않는지 확인한다. UI는 cache miss와 source 실패를 item별 실패 상태로 표시한다.
+
+### D-025 — 초기 운영은 Local Production Compose로 시작한다
+
+- 날짜: 2026-07-09
+- 상태: 채택
+- 맥락: 24시간 구동 가능한 로컬 서버가 있고, 초기 제품 검증 단계에서 클라우드 운영 지식과 비용을 먼저 크게 늘리고 싶지 않다. 동시에 서버 OS 자체를 앱 의존성으로 오염시키지 않아야 한다.
+- 선택지: 클라우드 우선 배포 / 로컬 서버에 직접 설치 / Docker Compose 기반 로컬 운영 후 필요한 부분만 점진 이전
+- 결정: 초기 공개 운영은 로컬 서버의 Docker Compose 기반 `Local Production Compose`로 시작한다. web, PostgreSQL, Valkey/Redis, background job은 컨테이너로 격리하고, OS에는 Docker와 최소 운영 도구만 둔다.
+- 선택 이유: 제품 검증보다 DevOps 학습과 클라우드 선택이 앞서지 않게 한다. 로컬 운영에서 실제로 만나는 장애를 기준으로 web, DB, cache, job 중 필요한 부분만 클라우드나 managed service로 분리한다.
+- 경계: 데이터 손실과 secret 노출은 학습용 장애로 취급하지 않는다. `.env`는 git 밖에서 관리하고, PostgreSQL volume 백업, restart policy, healthcheck, 로그 확인 루틴은 Local Production Compose V0의 최소 범위에 포함한다.
+- 포기한 것: 초기부터 managed Postgres, managed Redis, cloud deploy, full CI/CD, observability stack을 모두 갖추는 것.
+- 재검토 트리거: 로컬 네트워크 불안정, 전원/하드웨어 장애, 백업 신뢰도 부족, 외부 HTTPS/DNS 운영 부담, 다중 사용자 트래픽, uptime 요구, 원격 접근과 배포 자동화 필요가 반복될 때.
+- 이전 원칙: 한 번에 전체 클라우드 이전을 하지 않는다. 먼저 web, 그 다음 DB, 그 다음 cache, 그 다음 worker/job 순서로 병목과 장애 증거가 있는 부분만 떼어낸다.
+
+### D-026 — Runtime contract validation은 Zod를 표준으로 둔다
+
+- 날짜: 2026-07-09
+- 상태: 채택
+- 맥락: 외부 provider 응답, cache JSON, DB repository DTO, 화면 view DTO가 늘어나면서 TypeScript 타입만으로는 런타임 경계의 신뢰를 보장할 수 없다.
+- 선택지: 수동 type guard 유지 / Zod 표준화 / Valibot 등 대체 schema library 검토
+- 결정: 패키지 public DTO, source parser 출력, cache serialization, Server Action·Route Handler 입력은 Zod schema를 정본으로 둔다. TypeScript 타입은 가능하면 `z.infer`로 schema에서 파생한다.
+- 선택 이유: Zod는 TypeScript 친화성이 높고, 현재 프로젝트 규모에서 사람이 읽는 contract 문서와 런타임 검증을 한 곳에 둘 수 있다.
+- 포기한 것: 모든 기존 parser를 한 번에 재작성하는 것. 기존 SEC/OpenDART/XML parser는 후속 작업에서 경계별로 전환한다.
+- 재검토 트리거: schema parse가 hot path 병목으로 측정될 때, OpenAPI/JSON Schema 생성이 주 계약이 될 때, 더 작은 runtime validator가 명확한 이점을 보일 때.
+- 검증 방법: 새 contract는 schema export와 `z.infer` 타입을 함께 제공하고, 외부/cache 경계 테스트에서 invalid payload가 실패 상태로 변환되는지 확인한다.
 
 ## 새 결정 템플릿
 

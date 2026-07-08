@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@peak-detective/core": "workspace:*",
-    "fast-xml-parser": "^5.3.2"
+    "fast-xml-parser": "^5.3.2",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/node": "^20",

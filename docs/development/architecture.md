@@ -11,6 +11,7 @@
 | 패키지 관리 | PNPM Workspaces |
 | 데이터베이스 | PostgreSQL |
 | ORM | Drizzle ORM |
+| Runtime contract validation | Zod |
 | 테스트 러너 | Vitest |
 | 초기 런타임 | Next.js 단일 런타임 |
 | 읽기 | RSC → Application Service → Repository → DB |
@@ -79,6 +80,7 @@ market-baselines ─┘
 - `market-baselines`는 시장 기준선 provider 응답을 provider 독립 DTO와 실패 상태로 정규화한다.
 - `insider-trades`는 SEC Ownership XML을 provider 독립 내부자 거래 DTO와 적격·제외 상태로 정규화한다.
 - source normalization 패키지는 `web`이나 `db`에 직접 의존하지 않고, Job이나 test harness가 호출하는 교체 가능한 경계로 둔다.
+- public DTO, source parser 출력, cache JSON처럼 패키지 경계를 넘는 contract는 Zod schema를 정본으로 두고 TypeScript 타입은 schema에서 파생한다.
 - 디자인 토큰은 공유할 수 있지만 플랫폼 UI 전체는 공유하지 않는다.
 
 ### 패키지 경계 선택 원칙

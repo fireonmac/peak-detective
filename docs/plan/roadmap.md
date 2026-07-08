@@ -7,12 +7,12 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 5 |
-| 현재 목표 | 다음 무료 공개 source 세로 슬라이스 선정 |
+| 현재 목표 | Market Strip Redis Warm Cache V1, 책임 분리, Zod contract foundation 완료 후 다음 작업 선택 |
 | 활성 계획 | 없음 |
-| 대기 계획 | [Phase 5 수급 손바뀜 V0](pending/phase-5-investor-flow-v0.md) |
-| 마지막 완료 작업 | [Phase 5 무료 공개 지표 전환 V0](completed/phase-5-free-public-signals-v0.md) |
+| 대기 계획 | [Phase 5 Local Production Compose V0](pending/2026-07-09-local-production-compose-v0.md) |
+| 마지막 완료 작업 | [Phase 5 Zod Contract Foundation](completed/2026-07-09-zod-contract-foundation.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | 한국/미국 통합 전광판 source spike |
+| 다음 작업 | Phase 5 Local Production Compose V0 착수 여부 확인 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,20 +20,22 @@
 
 ### Now
 
-- Phase 5: 한국/미국 통합 전광판 source spike 범위 확정
+- Phase 5: Market Strip Redis Warm Cache V1, 책임 분리, Zod contract foundation 완료
 
 ### Next
 
-- Phase 5: OpenDART 또는 한국거래소 승인형 source로 한국 종목 disclosure/거래 주체 layer를 붙일 수 있는지 검증
+- Phase 5: Local Production Compose V0
 
 ### Later
 
+- Phase 5: [Zod Source Parser Hardening](pending/2026-07-09-zod-source-parser-hardening.md)
+- Phase 5: [수급 손바뀜 V0](pending/phase-5-investor-flow-v0.md) 재표시 권한과 source Gate 재검토
 - Phase 4~6: 디자인 시스템, 경제 이해도 기반 최소 지표, 필요성이 확인된 점수·차트
 - Phase 7~8: PWA, 관심 종목과 Web Push
 - Phase 9~10: 품질·운영·보안, 배포와 공개
 - Phase 11: 8주 제품 검증과 다음 투자 판단
 
-미착수 단계의 상세 후보는 [backlog](backlog.md)에 보존합니다. 실행 계획 lifecycle은 [plan README](README.md)를 따릅니다.
+작업 단위 후보는 `pending/`의 독립 문서로 보존합니다. `roadmap.md`는 전체 pending 목록이 아니라 next-up 하나만 현재 상태에 연결합니다. 아직 작업 단위가 되지 않은 넓은 후보는 Later에 짧게 남깁니다. 실행 계획 lifecycle은 [plan README](README.md)를 따릅니다.
 
 ## 마일스톤
 
@@ -63,8 +65,9 @@
 ## 상태 갱신 규칙
 
 1. 현재 상태에는 하나의 주 활성 제품 계획만 연결합니다.
-2. 큰 작업은 `plans/active`, 선행 조건 대기 작업은 `plans/pending`, 완료된 계획은 `plans/completed`에서 관리합니다.
-3. 완료는 [완료 정의](../agent/playbook.md#공통-완료-정의)를 통과한 뒤 기록합니다.
-4. 실행 계획 lifecycle은 [plan README](README.md)를 따릅니다.
-5. 제품 방향 변경은 [제품 결정 기록](../product/decisions.md), 개발 구조 변경은 [개발 결정 기록](../development/decisions.md)에 근거를 남깁니다.
-6. 상세 체크와 검증 기록을 이 문서에 복사하지 않습니다.
+2. 큰 작업은 `plans/active`, 시작 전 작업 단위 후보는 `plans/pending`, 완료된 계획은 `plans/completed`에서 관리합니다.
+3. `대기 계획`에는 next-up pending 하나만 연결합니다. 전체 후보 목록은 Later 요약이나 각 pending 문서에서 확인합니다.
+4. 완료는 [완료 정의](../agent/playbook.md#공통-완료-정의)를 통과한 뒤 기록합니다.
+5. 실행 계획 lifecycle은 [plan README](README.md)를 따릅니다.
+6. 제품 방향 변경은 [제품 결정 기록](../product/decisions.md), 개발 구조 변경은 [개발 결정 기록](../development/decisions.md)에 근거를 남깁니다.
+7. 상세 체크와 검증 기록을 이 문서에 복사하지 않습니다.

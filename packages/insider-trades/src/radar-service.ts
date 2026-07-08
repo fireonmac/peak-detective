@@ -2,48 +2,57 @@ import type {
   InsiderTransaction,
   InsiderTransactionRepository,
 } from "@peak-detective/core";
+import {
+  insiderTransactionCategorySchema,
+  insiderTransactionPlannedStatusSchema,
+} from "@peak-detective/core";
+import { z } from "zod";
 
-export interface InsiderTradeRadarIssuer {
-  issuerCik: string;
-  symbol: string;
-  displayName: string;
-}
+export const insiderTradeRadarIssuerSchema = z.object({
+  issuerCik: z.string(),
+  symbol: z.string(),
+  displayName: z.string(),
+});
+export type InsiderTradeRadarIssuer = z.infer<typeof insiderTradeRadarIssuerSchema>;
 
-export interface InsiderTradeRadarCard {
-  id: string;
-  title: string;
-  issuer: InsiderTradeRadarIssuer;
-  status: InsiderTradeRadarStatus;
-  statusLabel: string;
-  windowDays: number;
-  observedFrom: Date;
-  observedTo: Date;
-  latestTransactionDate: Date | null;
-  eligibleSaleCount: number;
-  eligibleSaleAmount: string | null;
-  plannedSaleCount: number;
-  purchaseEvidenceCount: number;
-  excludedTransactionCount: number;
-  totalTransactionCount: number;
-  summary: string;
-  counterEvidence: string;
-  sourceLabel: string;
-  transactions: InsiderTradeRadarTransaction[];
-}
+export const insiderTradeRadarStatusSchema = z.enum(["active", "watch", "quiet", "missing", "failed"]);
+export type InsiderTradeRadarStatus = z.infer<typeof insiderTradeRadarStatusSchema>;
 
-export type InsiderTradeRadarStatus = "active" | "watch" | "quiet" | "missing" | "failed";
+export const insiderTradeRadarTransactionSchema = z.object({
+  id: z.string(),
+  transactionDate: z.date(),
+  ownerName: z.string().nullable(),
+  transactionCode: z.string(),
+  category: insiderTransactionCategorySchema,
+  shares: z.string().nullable(),
+  pricePerShare: z.string().nullable(),
+  amount: z.string().nullable(),
+  plannedStatus: insiderTransactionPlannedStatusSchema,
+});
+export type InsiderTradeRadarTransaction = z.infer<typeof insiderTradeRadarTransactionSchema>;
 
-export interface InsiderTradeRadarTransaction {
-  id: string;
-  transactionDate: Date;
-  ownerName: string | null;
-  transactionCode: string;
-  category: InsiderTransaction["category"];
-  shares: string | null;
-  pricePerShare: string | null;
-  amount: string | null;
-  plannedStatus: InsiderTransaction["plannedStatus"];
-}
+export const insiderTradeRadarCardSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  issuer: insiderTradeRadarIssuerSchema,
+  status: insiderTradeRadarStatusSchema,
+  statusLabel: z.string(),
+  windowDays: z.number().int().positive(),
+  observedFrom: z.date(),
+  observedTo: z.date(),
+  latestTransactionDate: z.date().nullable(),
+  eligibleSaleCount: z.number().int().nonnegative(),
+  eligibleSaleAmount: z.string().nullable(),
+  plannedSaleCount: z.number().int().nonnegative(),
+  purchaseEvidenceCount: z.number().int().nonnegative(),
+  excludedTransactionCount: z.number().int().nonnegative(),
+  totalTransactionCount: z.number().int().nonnegative(),
+  summary: z.string(),
+  counterEvidence: z.string(),
+  sourceLabel: z.string(),
+  transactions: z.array(insiderTradeRadarTransactionSchema),
+});
+export type InsiderTradeRadarCard = z.infer<typeof insiderTradeRadarCardSchema>;
 
 export interface InsiderTradeRadarService {
   getInsiderTradeRadar(): Promise<InsiderTradeRadarCard>;
@@ -97,7 +106,7 @@ export function createMissingInsiderTradeRadarCard(
   const observedTo = options.now?.() ?? new Date();
   const observedFrom = subtractDays(observedTo, windowDays);
 
-  return {
+  return insiderTradeRadarCardSchema.parse({
     id: "insider-trade-radar",
     title: "내부자는 탈출 중인가?",
     issuer,
@@ -117,7 +126,7 @@ export function createMissingInsiderTradeRadarCard(
     counterEvidence: "원천 DB 조회가 회복되면 SEC Form 4 기준으로 다시 표시합니다.",
     sourceLabel: "SEC Form 4 · DB 조회 실패 · 투자 판단 아님",
     transactions: [],
-  };
+  });
 }
 
 function toRadarCard(input: {
@@ -139,7 +148,7 @@ function toRadarCard(input: {
     totalTransactionCount: input.transactions.length,
   });
 
-  return {
+  return insiderTradeRadarCardSchema.parse({
     id: "insider-trade-radar",
     title: "내부자는 탈출 중인가?",
     issuer: input.issuer,
@@ -168,7 +177,7 @@ function toRadarCard(input: {
     }),
     sourceLabel: "SEC Form 4 · 저장 DB 조회 · 투자 판단 아님",
     transactions: eligibleSales.slice(0, 3).map(toRadarTransaction),
-  };
+  });
 }
 
 function toRadarTransaction(transaction: InsiderTransaction): InsiderTradeRadarTransaction {
