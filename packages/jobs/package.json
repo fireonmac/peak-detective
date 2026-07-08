@@ -10,6 +10,7 @@
     "ingest-insider-trades:fixture": "tsx src/cli/ingest-insider-trades.ts",
     "ingest-margin-supply:freesis-file": "tsx src/cli/ingest-margin-supply.ts",
     "ingest-market-baselines:fixture": "tsx src/cli/ingest-market-baselines.ts",
+    "market-strip:warm": "tsx src/cli/warm-market-strip.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -17,7 +18,8 @@
     "@peak-detective/core": "workspace:*",
     "@peak-detective/db": "workspace:*",
     "@peak-detective/insider-trades": "workspace:*",
-    "@peak-detective/market-baselines": "workspace:*"
+    "@peak-detective/market-baselines": "workspace:*",
+    "redis": "^6.1.0"
   },
   "devDependencies": {
     "@types/node": "^20",
