@@ -69,8 +69,8 @@ pykrx는 KRX 데이터를 Python에서 다루는 데 널리 쓰이는 후보라�
 확정 판단:
 
 - pykrx는 1차 검증 후보로 적절하다. 제품 질문과 데이터 형태가 맞는지 빠르게 확인하기 좋다.
-- 운영 source로는 아직 확정하지 않는다. pykrx는 source 권한을 대신 보장하지 않으며, KRX 원천 데이터의 자동 접근·저장·재표시 조건은 별도 Gate다.
-- 다음 작업은 pykrx 샘플로 shape와 결측을 확인하는 것이다. 공개 화면·영속 저장·API 제공은 권한 Gate 통과 후 진행한다.
+- 운영 source로는 확정하지 않는다. pykrx는 source 권한을 대신 보장하지 않으며, KRX 원천 데이터의 자동 접근·저장·재표시 조건은 별도 Gate다.
+- 현재 확인 결과만으로는 pykrx를 `/investor-flows` V0의 단독 source로 채택하지 않는다. 최소 1주일 일간 KOSPI 수급과 연기금 트랙을 안정적으로 받을 수 있어야 구현 Gate를 통과한다.
 
 확인 결과:
 
@@ -79,7 +79,11 @@ pykrx는 KRX 데이터를 Python에서 다루는 데 널리 쓰이는 후보라�
 - `on` 파라미터로 `매수`, `매도`, `순매수`를 각각 조회할 수 있다.
 - 로컬 임시 venv에서 `get_market_ohlcv("20210115", "20210122", "005930")`는 정상 응답했다.
 - 같은 환경에서 `get_market_trading_value_by_date("20210115", "20210122", "KOSPI", detail=True)`와 기간합계 함수는 빈 DataFrame 또는 `거래대금` KeyError를 반환했다.
-- 따라서 pykrx의 함수 계약은 제품 질문에 맞지만, 현재 버전/환경에서 수급 endpoint가 안정적으로 응답하는지는 미확정이다. 구현 전 KRX endpoint 응답, pykrx issue 여부, 버전 pin 또는 직접 adapter 가능성을 다시 확인한다.
+- raw KRX `MDCSTAT02202`, `MDCSTAT02203` 호출은 `LOGOUT` 400을 반환했다. pykrx의 빈 DataFrame은 이 실패가 `dataframe_empty_handler`에 의해 숨겨진 결과로 보인다.
+- KRX `mdiLoader`로 `MDC0201020301` 화면을 열면 로그인 또는 회원가입 필요 alert가 반환된다.
+- KRX 메인 화면의 `dbms/MDC/MAIN/MDCMAIN00103` endpoint는 공개 응답을 반환한다. 다만 직전영업일의 `기관`, `외국인`, `개인` 3개 트랙만 제공하고, 일주일 이력과 연기금 트랙을 제공하지 않는다.
+- KRX Open API 공식 서비스 목록에는 `유가증권 일별매매정보`, `코스닥 일별매매정보` 등 주식 매매정보 API는 있지만, 현재 공개 목록에서 `투자자별 거래실적` 또는 `투자자별 매매동향` API 명은 확인하지 못했다.
+- 따라서 pykrx의 함수 계약은 제품 질문에 맞지만, 현재 확인된 KRX 접근 상태에서는 `/investor-flows` V0 요구를 충족하지 못한다. 구현 전 KRX 로그인/승인형 이용 조건, pykrx issue 여부, 버전 pin, 또는 vendor source를 확인한다.
 
 ### 보류 후보 — KRX 화면 직접 호출
 
@@ -170,6 +174,18 @@ shadcn `Chart`는 이 계획에 넣을 수 있다. 다만 새 디자인 결정�
 3. pykrx가 부적합하면 KRX 승인형 API 또는 vendor source로 넘어갈 기준을 기록한다.
 4. 권한 Gate가 통과되면 다음 작업에서 Postgres schema, ingestion job, `/investor-flows` route-local README와 page 구현으로 이동한다.
 
+## 구현 Gate
+
+다음 조건이 충족되기 전에는 DB schema, ingestion job, 공개 `/investor-flows` page를 구현하지 않는다.
+
+- 최소 최근 1주일 KOSPI 일별 수급을 안정적으로 받을 수 있다.
+- 개인, 외국인, 기관합계, 연기금 트랙을 구분할 수 있다.
+- 매수대금, 매도대금, 순매수대금을 모두 받을 수 있다.
+- source의 자동 접근, 저장, 재표시, 상업 이용 조건을 설명할 수 있다.
+- 실패·지연·결측 상태를 숨기지 않고 기록할 수 있다.
+
+KRX 메인 공개 endpoint는 직전영업일 3개 트랙만 제공하므로 이 Gate를 통과하지 못한다. 이 endpoint는 수급 화면의 운영 source가 아니라, KRX 공개 화면에 투자자별 매매동향이 존재한다는 참고 증거로만 둔다.
+
 ## Acceptance
 
 - [x] `/investor-flows`를 내부자 매수·매도 전광판과 같은 레벨의 전용 페이지로 확정함
@@ -180,15 +196,16 @@ shadcn `Chart`는 이 계획에 넣을 수 있다. 다만 새 디자인 결정�
 - [x] pykrx가 개인·외국인·기관·연기금등 수급 확인에 적절한 1차 검증 후보인지 판단함
 - [x] `/investor-flows` 첫 화면의 최우선 정보가 일간 KOSPI 수급 최소 1주일 표시로 기록됨
 - [x] Postgres 일별 원천값 저장과 주간·월간·연간 집계 방식이 기록됨
-- [ ] pykrx를 운영 source로 확정하기 전 필요한 KRX 권한 Gate를 기록함
-- [ ] pykrx 샘플로 데이터 shape, 투자자 구분, 결측, 지연 특성을 안정 응답으로 확인함
-- [ ] 다음 구현 작업의 허용 변경 범위와 금지 범위가 분명함
+- [x] pykrx를 운영 source로 확정하기 전 필요한 KRX 권한 Gate를 기록함
+- [x] pykrx 샘플 호출 결과와 현재 실패 원인을 기록함
+- [x] 다음 구현 작업의 허용 변경 범위와 금지 범위가 분명함
+- [ ] 최소 1주일 KOSPI 일별 수급과 연기금 트랙을 제공하는 source를 확보함
 
 ## 진행 로그
 
 ### 2026-07-09 — pykrx 1차 확인
 
-- 상태: 진행 중
+- 상태: source Gate 미통과
 - 임시 환경: `/private/tmp/pykrx-check`
 - 설치: `pykrx==1.0.51`
 - 확인:
@@ -196,7 +213,10 @@ shadcn `Chart`는 이 계획에 넣을 수 있다. 다만 새 디자인 결정�
   - `detail=True` 공식 예시는 연기금 컬럼을 포함한다.
   - `get_market_ohlcv` 샘플 호출은 정상 응답했다.
   - 투자자별 거래대금 일별추이 호출은 빈 DataFrame을 반환했고, 기간합계 호출은 `거래대금` KeyError를 반환했다.
+  - raw KRX `MDCSTAT02202`, `MDCSTAT02203` 호출은 `LOGOUT`을 반환했다.
+  - KRX `MDC0201020301` loader는 로그인 또는 회원가입 필요 alert를 반환했다.
+  - KRX 메인 `MDCMAIN00103`은 직전영업일 `기관`, `외국인`, `개인` 수급만 반환했다.
 - 판단:
-  - pykrx는 API 표면상 1차 후보로 유지한다.
-  - 안정 source로 확정하려면 수급 endpoint의 현재 응답 실패 원인을 먼저 확인해야 한다.
-  - UI 작업으로 넘어갈 경우에도 첫 화면은 일간 KOSPI 수급 최소 1주일 흐름을 최우선으로 둔다.
+  - pykrx는 API 표면상 1차 후보였지만, 현재 확인 결과만으로는 운영 source Gate를 통과하지 못한다.
+  - `/investor-flows` 첫 화면 요구는 일간 KOSPI 수급 최소 1주일 흐름이므로, 직전영업일 3개 트랙만 제공하는 KRX 메인 endpoint로는 구현하지 않는다.
+  - 다음 판단은 KRX 로그인/승인형 이용 가능성 또는 vendor source 확인이다.
