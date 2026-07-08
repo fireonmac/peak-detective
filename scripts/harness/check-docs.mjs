@@ -360,12 +360,16 @@ export function markdownAnchors(file) {
 
 export function roadmapPlanState(roadmap) {
   const activePlanMatch = roadmap.match(/\| 활성 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
-  const pendingPlanMatch = roadmap.match(/\| 대기 계획 \| \[[^\]]+\]\(([^)]+)\) \|/);
+  const pendingRowMatch = roadmap.match(/^\| 대기 계획 \| (?<content>.+?) \|$/m);
+  const pendingLinks = pendingRowMatch?.groups?.content
+    ? [...pendingRowMatch.groups.content.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)].map((match) => match[1])
+    : [];
 
   return {
     activePlan: activePlanMatch?.[1] ?? null,
     hasNoActivePlan: /\| 활성 계획 \| 없음 \|/.test(roadmap),
-    pendingPlan: pendingPlanMatch?.[1] ?? null,
+    pendingPlan: pendingLinks[0] ?? null,
+    pendingPlanCount: pendingLinks.length,
   };
 }
 
@@ -549,7 +553,7 @@ const rules = [
     name: "Roadmap points to current active and pending plans",
     run() {
       const roadmap = text("docs/plan/roadmap.md");
-      const { activePlan, hasNoActivePlan, pendingPlan } = roadmapPlanState(roadmap);
+      const { activePlan, hasNoActivePlan, pendingPlan, pendingPlanCount } = roadmapPlanState(roadmap);
 
       if (!activePlan && !hasNoActivePlan) {
         fail("docs/plan/roadmap.md: active plan must be a link or explicitly say 없음");
@@ -566,6 +570,10 @@ const rules = [
         if (!/^status:\s*active$/m.test(readFileSync(planPath, "utf8"))) {
           fail(`${relative(root, planPath)}: active plan must declare status: active`);
         }
+      }
+
+      if (pendingPlanCount > 1) {
+        fail("docs/plan/roadmap.md: pending plan row must point to exactly one next-up pending plan");
       }
 
       if (pendingPlan) {

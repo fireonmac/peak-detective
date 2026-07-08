@@ -42,7 +42,7 @@
 | [개발 문서 지도](development/README.md) | 구현 구조, UI, 코드, 테스트, 리뷰, Git 기준의 development 폴더 진입점 |
 | [에이전트 문서 지도](agent/README.md) | 하네스, 작업 절차, 에이전트 결정 기록의 agent 폴더 진입점 |
 | [하네스 참고 자료](references/harness.md) | Codex, Hermes와 보류 도구의 공식 자료 |
-| [실행 계획](plan/README.md) | 활성 작업, 대기 작업, 완료된 작업과 backlog의 수명주기 |
+| [실행 계획](plan/README.md) | 활성 작업, 대기 작업, 완료된 작업의 수명주기 |
 
 ## 현재 작업
 

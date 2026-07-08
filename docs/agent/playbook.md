@@ -21,7 +21,7 @@
 | Intake | 요청을 작업 종류와 크기로 분류한다. |
 | Route | 문서 지도와 project-context skill로 필요한 정본 문서만 고른다. |
 | Impact | 코드, 설정, 문서, 실행 계획, 결정 기록, CI, 보안·데이터 경계 영향을 확인한다. 새 패키지, route feature, component 경계를 만들거나 이름을 바꾸면 원천 데이터 형식이나 구현 태그가 아니라 제품·도메인 책임을 설명하는지 확인한다. 자세한 기준은 시스템 기준과 코드 배치 기준을 따른다. |
-| Plan | Medium·Large 또는 기술 스택·package·public contract·schema·하네스 변경이면 active plan을 만들거나 갱신한다. 시작 전 후보는 pending plan으로 두고, pending 승격은 격리와 통합 규칙을 따른다. 패키지 경계를 새로 정했다면 이유를 한 줄 남긴다. |
+| Plan | Medium·Large 또는 기술 스택·package·public contract·schema·하네스 변경이면 active plan을 만들거나 갱신한다. 시작 전 작업 단위 후보는 pending plan으로 두고, pending 승격은 격리와 통합 규칙을 따른다. 넓은 아이디어는 roadmap Later에 짧게 남기고, 목표·범위·완료 조건을 갖추면 pending 독립 문서로 쪼갠다. 패키지 경계를 새로 정했다면 이유를 한 줄 남긴다. |
 | Execute | 허용 범위 안에서 수정하고, 코드와 역할 문서를 함께 동기화한다. |
 | Verify | 변경 종류에 맞는 deterministic gate를 실행한다. |
 | Record | 실행 계획, 역할 문서, 결정 기록, PR 본문에 실제 결과와 생략 이유를 남긴다. 완료한 실행 계획 로그는 `완료`로 닫고, `진행 중`은 현재 열린 작업 하나에만 사용한다. 코드가 포함된 작업 단위는 리뷰 기준으로 pre-commit-review를 기록하고, 커밋 gate는 Git 규칙을 따른다. |
@@ -64,6 +64,8 @@ UI 작업은 디자인 기준을 먼저 읽고, 변경 대상과 같은 경로 �
 - Final Review와 CI를 통과하면 merge-ready 상태로 보고하고 멈춘다.
 - 에이전트가 소유한 완료 조건과 검증이 끝났다면 실행 계획은 completed로 이동한다. 최종 merge가 사용자 소유라는 이유로 완료된 계획을 active에 남기지 않는다.
 - 다음 Phase 계획을 미리 작성할 수는 있지만, 시작 전 후보라면 pending에 두고 현재 active로 취급하지 않는다.
+- pending 문서는 작업 단위별 캡슐로 여러 개 존재할 수 있지만, `roadmap.md`의 `대기 계획`은 next-up pending 하나만 연결한다.
+- 한 작업 단위에서는 active 하나만 진행하고 여러 pending 문서를 동시에 진행하지 않는다. 새 후속 작업이 생기면 현재 계획의 남은 위험에 남기거나 pending 독립 문서 하나로 분리하되, 같은 작업 안에서 이어서 구현하지 않는다.
 - active가 없고 pending 계획만 있을 때는 pending을 자동 실행하지 않는다. 사용자에게 현재 브랜치에서 진행할지, 현재 작업을 마무리하고 PR을 올린 뒤 새 브랜치에서 진행할지, 또는 다른 작업을 시작할지 확인한 뒤 active로 승격한다.
 - 커밋과 PR 메타데이터는 Git 규칙을 따른다. 커밋 전에는 pre-commit safety check와 사용자 승인을 거치며, 여러 커밋은 커밋 묶음 계획 단위로 승인받을 수 있다.
 - 최종 merge 실행은 사용자 소유다. 사용자가 특정 PR 번호와 merge 실행을 명시한 경우에만 에이전트가 merge를 수행할 수 있다.
