@@ -25,7 +25,8 @@ Small 작업은 별도 계획 없이 수행할 수 있지만, 검증 결과는 G
 
 ## 파일 규칙
 
-- 파일명: `YYYY-MM-DD-<task>.md` 또는 장기 Phase 계획의 명확한 slug
+- `active/`, `pending/` 파일명: `YYYY-MM-DD-<task>.md`
+- `completed/` 파일명: 완료 당시 파일명을 보존한다. 과거 장기 Phase 계획의 slug는 `completed/`에서만 허용한다.
 - 활성 계획은 담당 상태와 다음 행동이 분명해야 하며, Acceptance가 모두 체크된 상태로 남기지 않습니다.
 - pending 계획은 작업 하나를 독립적으로 이해할 수 있는 배경, 목표, 범위, 완료 조건을 포함합니다.
 - pending 계획은 시작 전 후보로 유지하며, active로 승격하기 전에는 현재 작업처럼 실행하지 않습니다.

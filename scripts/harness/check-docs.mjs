@@ -549,6 +549,20 @@ export function planLifecycleErrors(file, kind, body) {
   return errors;
 }
 
+export function planFilenameErrors(file, kind) {
+  const errors = [];
+
+  if (kind === "active" || kind === "pending") {
+    const pattern = new RegExp(`^docs/plan/${kind}/\\d{4}-\\d{2}-\\d{2}-[a-z0-9][a-z0-9-]*\\.md$`);
+
+    if (!pattern.test(file)) {
+      errors.push(`${file}: ${kind} plan filename must use YYYY-MM-DD-<task>.md`);
+    }
+  }
+
+  return errors;
+}
+
 function reportIssues(issues) {
   for (const issue of issues) fail(issue);
 }
@@ -744,14 +758,17 @@ const rules = [
     name: "Plan files match their lifecycle directories",
     run() {
       for (const file of readPlanFiles("active")) {
+        reportIssues(planFilenameErrors(file, "active"));
         reportIssues(planLifecycleErrors(file, "active", text(file)));
       }
 
       for (const file of readPlanFiles("pending")) {
+        reportIssues(planFilenameErrors(file, "pending"));
         reportIssues(planLifecycleErrors(file, "pending", text(file)));
       }
 
       for (const file of readPlanFiles("completed")) {
+        reportIssues(planFilenameErrors(file, "completed"));
         reportIssues(planLifecycleErrors(file, "completed", text(file)));
       }
     },
