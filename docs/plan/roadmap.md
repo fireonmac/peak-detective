@@ -7,12 +7,12 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 5 |
-| 현재 목표 | Market Strip Redis Warm Cache V1, 책임 분리, Zod contract foundation 완료 후 다음 작업 선택 |
+| 현재 목표 | Local Production Compose V0 완료 후 다음 작업 선택 |
 | 활성 계획 | 없음 |
-| 대기 계획 | [Phase 5 Local Production Compose V0](pending/2026-07-09-local-production-compose-v0.md) |
-| 마지막 완료 작업 | [Phase 5 Zod Contract Foundation](completed/2026-07-09-zod-contract-foundation.md) |
+| 대기 계획 | [Phase 5 Zod Source Parser Hardening](pending/2026-07-09-zod-source-parser-hardening.md) |
+| 마지막 완료 작업 | [Phase 5 Local Production Compose V0](completed/2026-07-09-local-production-compose-v0.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | Phase 5 Local Production Compose V0 착수 여부 확인 |
+| 다음 작업 | Phase 5 Zod Source Parser Hardening 착수 여부 확인 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,15 +20,14 @@
 
 ### Now
 
-- Phase 5: Market Strip Redis Warm Cache V1, 책임 분리, Zod contract foundation 완료
+- Phase 5: Local Production Compose V0 완료
 
 ### Next
 
-- Phase 5: Local Production Compose V0
+- Phase 5: Zod Source Parser Hardening 착수 여부 확인
 
 ### Later
 
-- Phase 5: [Zod Source Parser Hardening](pending/2026-07-09-zod-source-parser-hardening.md)
 - Phase 5: [수급 손바뀜 V0](pending/phase-5-investor-flow-v0.md) 재표시 권한과 source Gate 재검토
 - Phase 4~6: 디자인 시스템, 경제 이해도 기반 최소 지표, 필요성이 확인된 점수·차트
 - Phase 7~8: PWA, 관심 종목과 Web Push

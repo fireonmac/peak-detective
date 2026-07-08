@@ -1,0 +1,15 @@
+**/.git
+**/.next
+**/.pnpm-store
+**/.turbo
+**/.vercel
+**/.worktrees
+**/coverage
+**/node_modules
+**/build
+**/out
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!.env.example
+README.local

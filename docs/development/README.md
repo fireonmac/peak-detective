@@ -11,13 +11,6 @@
 | [testing.md](testing.md) | 테스트 러너와 테스트 계층 기준 |
 | [review.md](review.md) | pre-commit-review 점검 기준 |
 | [git.md](git.md) | branch, commit, PR, merge 규칙 |
+| [operations.md](operations.md) | 로컬 운영, Compose, 로그, 백업·복구 초안 |
 - 구현 후 실제 버전·명령·스키마·환경변수는 문서가 아니라 코드와 설정 파일을 정본으로 삼습니다.
 - 현재 구현 구조와 목표 구조가 달라지기 시작하면 `architecture.md` 안에서 **현재 구현**과 **승인된 목표**를 분리합니다.
-
-## 후보 문서
-
-운영 문서는 아직 없지만, 작업 관례는 별도 정본으로 관리합니다.
-
-| 후보 문서 | 목적 |
-|---|---|
-| `operations.md` | 로컬 실행, 환경변수, 배포, 백업, 복구 |
