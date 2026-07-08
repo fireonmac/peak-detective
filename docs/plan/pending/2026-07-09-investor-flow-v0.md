@@ -83,6 +83,7 @@ pykrx는 KRX 데이터를 Python에서 다루는 데 널리 쓰이는 후보라�
 - pykrx issue #244는 KRX Data Marketplace 전환으로 로그인이 필수화된 상황을 다루며, 해당 이슈는 `KRX 로그인 방식 변경 대응` milestone에 묶여 있다.
 - Python 3.12.13 임시 venv에 GitHub master 기준 `pykrx==1.2.8`을 설치했고, 로컬 `.env.local`의 `KRX_ID`, `KRX_PW` 환경변수로 최신 로그인 경로를 검증했다.
 - 최신 pykrx는 로그인 시도까지 수행했지만 `KRX 로그인 실패: 자격 증명을 확인하세요.`를 반환했다. 환경변수 로딩과 비밀번호 길이는 정상 확인했으므로 shell quoting 문제로 보지 않는다.
+- KRX 로그인 endpoint는 `CD007`과 `패스워드 오류수에 의한 잠금`을 반환했다. 추가 자동 재시도는 하지 않는다.
 - raw KRX `MDCSTAT02202`, `MDCSTAT02203` 호출은 `LOGOUT` 400을 반환했다. pykrx의 빈 DataFrame은 이 실패가 `dataframe_empty_handler`에 의해 숨겨진 결과로 보인다.
 - KRX `mdiLoader`로 `MDC0201020301` 화면을 열면 로그인 또는 회원가입 필요 alert가 반환된다.
 - KRX 메인 화면의 `dbms/MDC/MAIN/MDCMAIN00103` endpoint는 공개 응답을 반환한다. 다만 직전영업일의 `기관`, `외국인`, `개인` 3개 트랙만 제공하고, 일주일 이력과 연기금 트랙을 제공하지 않는다.
@@ -194,7 +195,7 @@ KRX 메인 공개 endpoint는 직전영업일 3개 트랙만 제공하므로 이
 
 pykrx는 폐기하지 않는다. 다만 Python 3.9에서 설치된 `pykrx==1.0.51`의 비로그인 호출 결과만으로는 구현 Gate를 통과하지 못했으므로, 다음 확인은 Python 3.10+ 최신 pykrx와 KRX 로그인 환경변수 기반으로 진행한다.
 
-2026-07-09 추가 확인 결과, Python 3.12.13과 `pykrx==1.2.8`의 로그인 경로는 실행됐지만 제공된 KRX 계정 정보로 로그인에 실패했다. 따라서 현재 차단은 pykrx 폐기가 아니라 KRX 계정 로그인 성공 여부다.
+2026-07-09 추가 확인 결과, Python 3.12.13과 `pykrx==1.2.8`의 로그인 경로는 실행됐지만 제공된 KRX 계정은 `CD007` 계정 잠금 상태다. 따라서 현재 차단은 pykrx 폐기가 아니라 KRX 계정 잠금 해제와 로그인 성공 여부다.
 
 ## Acceptance
 
@@ -211,7 +212,7 @@ pykrx는 폐기하지 않는다. 다만 Python 3.9에서 설치된 `pykrx==1.0.5
 - [x] pykrx 최신 로그인 지원 경로를 별도 검증 대상으로 기록함
 - [x] Python 3.12 + pykrx 1.2.8 로그인 경로 실행 결과를 기록함
 - [x] 다음 구현 작업의 허용 변경 범위와 금지 범위가 분명함
-- [ ] KRX 계정 로그인이 성공함
+- [ ] KRX 계정 잠금이 해제되고 로그인이 성공함
 - [ ] 최소 1주일 KOSPI 일별 수급과 연기금 트랙을 제공하는 source를 확보함
 
 ## 진행 로그
@@ -240,7 +241,7 @@ pykrx는 폐기하지 않는다. 다만 Python 3.9에서 설치된 `pykrx==1.0.5
 
 ### 2026-07-09 — 최신 pykrx 로그인 경로 확인
 
-- 상태: KRX 계정 로그인 실패
+- 상태: KRX 계정 잠금
 - 임시 환경: `/private/tmp/pykrx-latest`
 - Python: `3.12.13`
 - pykrx: GitHub master `fb0d9b3`, package version `1.2.8`
@@ -249,8 +250,9 @@ pykrx는 폐기하지 않는다. 다만 Python 3.9에서 설치된 `pykrx==1.0.5
   - pykrx 최신 README와 소스는 KRX 로그인이 필요한 API를 위해 `KRX_ID`, `KRX_PW`를 사용한다.
   - 로컬 환경변수는 정상 로드됐고 비밀번호 길이도 보존됐다.
   - 최신 pykrx는 로그인 시도 후 `KRX 로그인 실패: 자격 증명을 확인하세요.`를 반환했다.
+  - KRX 로그인 endpoint는 `CD007`, `패스워드 오류수에 의한 잠금`을 반환했다.
   - `get_market_ohlcv`는 계속 정상 응답하지만, 투자자별 수급 상세 호출은 로그인 실패 뒤 빈 DataFrame을 반환했다.
 - 판단:
   - pykrx는 폐기하지 않는다.
-  - 현재 차단은 최신 pykrx 기능 부재가 아니라 KRX 계정 로그인 성공 여부다.
-  - 사용자가 브라우저에서 같은 계정으로 KRX Data Marketplace 로그인이 되는지 먼저 확인해야 한다.
+  - 현재 차단은 최신 pykrx 기능 부재가 아니라 KRX 계정 잠금 해제와 로그인 성공 여부다.
+  - 사용자가 브라우저에서 같은 계정의 잠금을 해제하고 KRX Data Marketplace 로그인이 되는지 먼저 확인해야 한다.
