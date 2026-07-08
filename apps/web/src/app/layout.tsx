@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "시장 과열 단서를 근거와 함께 추적합니다.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;

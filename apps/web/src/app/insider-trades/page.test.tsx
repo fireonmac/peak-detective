@@ -6,10 +6,11 @@ import InsiderTradesPage from "./page.tsx";
 import { homeRedirectHref } from "./_lib/config.ts";
 
 async function renderInsiderTradesToHtml(props?: Parameters<typeof InsiderTradesPage>[0]): Promise<string> {
+  const root = await RootLayout({
+    children: await InsiderTradesPage(props),
+  });
   const stream = await renderToReadableStream(
-    RootLayout({
-      children: await InsiderTradesPage(props),
-    }),
+    root,
   );
   await stream.allReady;
 
@@ -41,8 +42,16 @@ test("insider trades content renders Korean semiconductor rows by default", asyn
   expect(headerHtml).not.toContain("테마");
   expect(headerHtml).not.toContain("데이터");
   expect(html.indexOf("<header")).toBeLessThan(html.indexOf("<section"));
-  expect(headerHtml).toContain("환율");
-  expect(headerHtml).toContain("USD/KRW --");
+  expect(headerHtml).toContain("시장");
+  expect(headerHtml).toContain("시장 체온계");
+  expect(headerHtml).toContain("USD/KRW");
+  expect(headerHtml).toContain("JPY/KRW");
+  expect(headerHtml).not.toContain("100 JPY/KRW");
+  expect(headerHtml).toContain("WTI");
+  expect(headerHtml).toContain("NASDAQ");
+  expect(headerHtml).toContain("Gold");
+  expect(headerHtml).toContain("BTC/USD");
+  expect(headerHtml).toContain("시장 지표를 불러오지 못했습니다.");
   expect(headerHtml).not.toContain("테마 감시");
   expect(headerHtml).not.toContain("공시 원장");
   expect(headerHtml).not.toContain("대상");
