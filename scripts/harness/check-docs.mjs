@@ -214,6 +214,65 @@ const REQUIRED_COMMIT_MESSAGE_LANGUAGE_CONCEPTS = [
   },
 ];
 
+const REQUIRED_PROJECT_LEARNING_NOTES_CONCEPTS = [
+  {
+    file: "docs/agent/playbook.md",
+    heading: "반복 절차 라우팅",
+    terms: [
+      "새 PR 생성 시 개인 학습 노트 회수",
+      "`project-learning-notes` skill",
+    ],
+  },
+  {
+    file: "docs/agent/playbook.md",
+    heading: "작업 Intake",
+    terms: [
+      "새 PR",
+      "`project-learning-notes` skill",
+      "PR 템플릿",
+      "merge-ready",
+    ],
+  },
+  {
+    file: "docs/agent/playbook.md",
+    heading: "격리와 통합",
+    terms: [
+      "새 PR",
+      "`project-learning-notes` skill",
+      "작업 보고",
+      "note 경로 또는 미실행 이유",
+      "$VAULT",
+      "정본을 대체하지 않는다",
+    ],
+  },
+  {
+    file: "docs/agent/playbook.md",
+    heading: "작업 종료 보고",
+    terms: [
+      "새 PR 학습 노트:",
+    ],
+  },
+  {
+    file: "docs/agent/decisions.md",
+    heading: "H-022 — 새 PR 생성 시 project-learning-notes 실행",
+    terms: [
+      "새 PR",
+      "project-learning-notes",
+      "$VAULT",
+      "작업 보고",
+      "note 경로 또는 미실행 이유",
+    ],
+  },
+  {
+    file: ".agents/skills/project-learning-notes/SKILL.md",
+    heading: "Purpose",
+    terms: [
+      "personal study notes",
+      "must not create a second project roadmap",
+    ],
+  },
+];
+
 const PACKAGE_TEST_SCRIPT_PATHS = [
   "apps/web/package.json",
   "packages/core/package.json",
@@ -703,6 +762,14 @@ const rules = [
     run() {
       for (const { file, heading, terms } of REQUIRED_COMMIT_MESSAGE_LANGUAGE_CONCEPTS) {
         requireTermsInSection(file, heading, terms, "commit message language concept");
+      }
+    },
+  },
+  {
+    name: "Project learning notes run with new PRs",
+    run() {
+      for (const { file, heading, terms } of REQUIRED_PROJECT_LEARNING_NOTES_CONCEPTS) {
+        requireTermsInSection(file, heading, terms, "project learning notes concept");
       }
     },
   },

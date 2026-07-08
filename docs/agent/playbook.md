@@ -25,7 +25,7 @@
 | Execute | 허용 범위 안에서 수정하고, 코드와 역할 문서를 함께 동기화한다. |
 | Verify | 변경 종류에 맞는 deterministic gate를 실행한다. |
 | Record | 실행 계획, 역할 문서, 결정 기록, PR 본문에 실제 결과와 생략 이유를 남긴다. 완료한 실행 계획 로그는 `완료`로 닫고, `진행 중`은 현재 열린 작업 하나에만 사용한다. 코드가 포함된 작업 단위는 리뷰 기준으로 pre-commit-review를 기록하고, 커밋 gate는 Git 규칙을 따른다. |
-| PR | PR 템플릿을 채우고 merge-ready에서 멈춘다. |
+| PR | 새 PR을 만들 때는 `project-learning-notes` skill을 실행해 이번 작업 단위의 개인 학습 노트를 회수한 뒤 PR 템플릿을 채우고 merge-ready에서 멈춘다. |
 
 ## 작업 크기 판단
 
@@ -45,6 +45,7 @@ Playbook은 반복 절차의 시작 조건과 완료 기준만 소유합니다. 
 | 여러 변경을 맥락별 커밋으로 나누기 | `contextual-commits` skill과 Git 커밋 규칙 |
 | 반복된 하네스 누락의 원인 분석과 재발 방지 | `harness-feedback-loop` skill과 하네스 결정 기록 |
 | 코드 포함 작업 단위의 리뷰 기록 | `pre-commit-review` skill과 pre-commit-review 기준 |
+| 새 PR 생성 시 개인 학습 노트 회수 | `project-learning-notes` skill과 작업 보고 기록 |
 
 ## UI 작업 문서 Gate
 
@@ -68,6 +69,7 @@ UI 작업은 디자인 기준을 먼저 읽고, 변경 대상과 같은 경로 �
 - 한 작업 단위에서는 active 하나만 진행하고 여러 pending 문서를 동시에 진행하지 않는다. 새 후속 작업이 생기면 현재 계획의 남은 위험에 남기거나 pending 독립 문서 하나로 분리하되, 같은 작업 안에서 이어서 구현하지 않는다.
 - active가 없고 pending 계획만 있을 때는 pending을 자동 실행하지 않는다. 사용자에게 현재 브랜치에서 진행할지, 현재 작업을 마무리하고 PR을 올린 뒤 새 브랜치에서 진행할지, 또는 다른 작업을 시작할지 확인한 뒤 active로 승격한다.
 - 커밋과 PR 메타데이터는 Git 규칙을 따른다. 커밋 전에는 pre-commit safety check와 사용자 승인을 거치며, 여러 커밋은 커밋 묶음 계획 단위로 승인받을 수 있다.
+- 새 PR을 생성할 때는 PR 생성 직전 또는 PR 보고 전 `project-learning-notes` skill을 실행해 이번 작업 단위의 개인 학습 노트를 회수하고, 작업 보고에 note 경로 또는 미실행 이유를 남긴다. 학습 노트는 `$VAULT`의 개인 artifact이며 실행 계획, 결정 기록, roadmap, runbook의 정본을 대체하지 않는다.
 - 최종 merge 실행은 사용자 소유다. 사용자가 특정 PR 번호와 merge 실행을 명시한 경우에만 에이전트가 merge를 수행할 수 있다.
 - push, PR 생성, merge와 원격 branch 삭제는 저장소 권한 정책에 따라 각각 명시적으로 승인받는다.
 
@@ -140,6 +142,8 @@ PR 본문은 [저장소 PR 템플릿](../../.github/pull_request_template.md)의
 
 ## 작업 종료 보고
 
+새 PR 학습 노트: 새 PR을 만든 작업에서는 생성한 note 경로 또는 미실행 이유를 기록한다.
+
 ```md
 ## 작업 결과
 
@@ -151,6 +155,7 @@ PR 본문은 [저장소 PR 템플릿](../../.github/pull_request_template.md)의
 - 남은 위험:
 - 다음 작업:
 - 갱신한 계획·결정·roadmap:
+- 새 PR 학습 노트:
 ```
 
 기계 실행 결과 artifact는 실제 CI나 자동화가 소비하게 될 때 추가합니다. 현재 종료 보고의 정본은 작업 보고, active plan, PR 본문입니다.

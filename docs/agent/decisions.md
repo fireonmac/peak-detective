@@ -27,6 +27,7 @@
 | H-019 | active plan 진행 로그는 열린 항목을 하나로 제한 | 채택 | 여러 병렬 하위 작업을 하나의 active plan에서 동시에 열어야 할 때 |
 | H-020 | pending은 작업 단위 캡슐, roadmap은 계획 정본과 단일 next-up 포인터로 사용 | 채택 | 여러 pending 후보를 한 작업처럼 병렬 진행해야 하는 운영 요구가 생길 때 |
 | H-021 | contextual commits는 Git 규칙의 한국어 제목을 따른다 | 채택 | 커밋 메시지 언어 정책을 프로젝트 밖 convention으로 바꿀 때 |
+| H-022 | 새 PR 생성 시 project-learning-notes를 실행한다 | 채택 | 학습 노트 작성이 PR 흐름의 병목이나 중복 기록이 될 때 |
 
 ## H-001 — 저장소 기반 portable harness
 
@@ -245,6 +246,19 @@
 - 재검토 트리거: 저장소 커밋 언어 정책을 영어 또는 다국어로 바꾸기로 결정할 때.
 - 검증 방법: `check-docs`가 Git 규칙과 contextual-commits skill 모두에 `type: 한국어 요약` 규칙이 보존되는지 검사한다.
 - 영향받는 adapter: contextual-commits skill, Git 커밋 규칙, 문서 하네스.
+
+## H-022 — 새 PR 생성 시 project-learning-notes 실행
+
+- 날짜: 2026-07-09
+- 상태: 채택
+- 맥락: 사용자가 AI가 만든 구현과 diff를 나중에 학습 자료로 회수하고 싶어 하지만, 기존 PR 준비 흐름에는 개인 학습 노트 작성 단계가 없어 매번 별도로 기억해야 했다.
+- 선택지: 사용자가 매번 학습 노트를 요청, PR 템플릿에 체크박스 추가, 새 PR 생성 흐름에서 `project-learning-notes` skill을 실행하고 작업 보고에 결과를 남김.
+- 결정: 에이전트가 새 PR을 만들 때는 PR 생성 직전 또는 PR 보고 전 `project-learning-notes` skill을 실행해 `$VAULT` 개인 학습 노트를 만들고, 작업 보고에 note 경로 또는 미실행 이유를 기록한다.
+- 이유: PR은 작업 단위의 diff, 검증, 남은 위험이 모이는 경계이므로 학습 노트 생성에 필요한 맥락이 가장 선명하다. 사용자는 스킬 이름을 다시 말하지 않아도 작업 회고 자료를 얻는다.
+- 포기한 것: repository docs에 학습용 해설을 누적하거나, 개인 vault note를 프로젝트 roadmap, 결정 기록, 실행 계획의 정본처럼 다루는 방식.
+- 재검토 트리거: 학습 노트 작성이 PR 생성 속도를 의미 있게 늦추거나, note 내용이 repo 정본과 충돌하는 중복 기록으로 반복될 때.
+- 검증 방법: `check-docs`가 playbook, `project-learning-notes` skill, 하네스 결정 기록의 연결을 검사한다.
+- 영향받는 adapter: Codex Desktop PR 준비 흐름, GitHub PR 생성 흐름, project-learning-notes skill, 문서 하네스.
 
 ## 새 결정 템플릿
 
