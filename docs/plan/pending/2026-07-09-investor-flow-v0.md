@@ -70,7 +70,7 @@ pykrx는 KRX 데이터를 Python에서 다루는 데 널리 쓰이는 후보라�
 
 - pykrx는 1차 검증 후보로 적절하다. 제품 질문과 데이터 형태가 맞는지 빠르게 확인하기 좋다.
 - 운영 source로는 확정하지 않는다. pykrx는 source 권한을 대신 보장하지 않으며, KRX 원천 데이터의 자동 접근·저장·재표시 조건은 별도 Gate다.
-- 현재 확인 결과만으로는 pykrx를 `/investor-flows` V0의 단독 source로 채택하지 않는다. 최소 1주일 일간 KOSPI 수급과 연기금 트랙을 안정적으로 받을 수 있어야 구현 Gate를 통과한다.
+- 현재 확인 결과만으로는 pykrx를 `/investor-flows` V0의 단독 source로 채택하거나 폐기하지 않는다. 최소 1주일 일간 KOSPI 수급과 연기금 트랙을 안정적으로 받을 수 있어야 구현 Gate를 통과한다.
 
 확인 결과:
 
@@ -79,11 +79,15 @@ pykrx는 KRX 데이터를 Python에서 다루는 데 널리 쓰이는 후보라�
 - `on` 파라미터로 `매수`, `매도`, `순매수`를 각각 조회할 수 있다.
 - 로컬 임시 venv에서 `get_market_ohlcv("20210115", "20210122", "005930")`는 정상 응답했다.
 - 같은 환경에서 `get_market_trading_value_by_date("20210115", "20210122", "KOSPI", detail=True)`와 기간합계 함수는 빈 DataFrame 또는 `거래대금` KeyError를 반환했다.
+- 이 로컬 확인은 Python 3.9.6 환경에서 pip가 설치한 `pykrx==1.0.51` 기준이다. 현재 pykrx GitHub README는 Python `>=3.10`을 요구하고, KRX 로그인이 필요한 API를 위해 `KRX_ID`, `KRX_PW` 환경변수를 요구한다고 안내한다.
+- pykrx issue #244는 KRX Data Marketplace 전환으로 로그인이 필수화된 상황을 다루며, 해당 이슈는 `KRX 로그인 방식 변경 대응` milestone에 묶여 있다.
+- Python 3.12.13 임시 venv에 GitHub master 기준 `pykrx==1.2.8`을 설치했고, 로컬 `.env.local`의 `KRX_ID`, `KRX_PW` 환경변수로 최신 로그인 경로를 검증했다.
+- 최신 pykrx는 로그인 시도까지 수행했지만 `KRX 로그인 실패: 자격 증명을 확인하세요.`를 반환했다. 환경변수 로딩과 비밀번호 길이는 정상 확인했으므로 shell quoting 문제로 보지 않는다.
 - raw KRX `MDCSTAT02202`, `MDCSTAT02203` 호출은 `LOGOUT` 400을 반환했다. pykrx의 빈 DataFrame은 이 실패가 `dataframe_empty_handler`에 의해 숨겨진 결과로 보인다.
 - KRX `mdiLoader`로 `MDC0201020301` 화면을 열면 로그인 또는 회원가입 필요 alert가 반환된다.
 - KRX 메인 화면의 `dbms/MDC/MAIN/MDCMAIN00103` endpoint는 공개 응답을 반환한다. 다만 직전영업일의 `기관`, `외국인`, `개인` 3개 트랙만 제공하고, 일주일 이력과 연기금 트랙을 제공하지 않는다.
 - KRX Open API 공식 서비스 목록에는 `유가증권 일별매매정보`, `코스닥 일별매매정보` 등 주식 매매정보 API는 있지만, 현재 공개 목록에서 `투자자별 거래실적` 또는 `투자자별 매매동향` API 명은 확인하지 못했다.
-- 따라서 pykrx의 함수 계약은 제품 질문에 맞지만, 현재 확인된 KRX 접근 상태에서는 `/investor-flows` V0 요구를 충족하지 못한다. 구현 전 KRX 로그인/승인형 이용 조건, pykrx issue 여부, 버전 pin, 또는 vendor source를 확인한다.
+- 따라서 pykrx의 함수 계약은 제품 질문에 맞지만, 현재 제공된 KRX 계정으로는 최신 pykrx 로그인 Gate를 통과하지 못했다. 구현 전 KRX Data Marketplace에서 해당 계정 로그인이 실제로 가능한지 확인하고, 가능하면 같은 `KRX_ID`, `KRX_PW` 환경변수로 수급 endpoint를 재검증한다. 동시에 KRX 이용 조건상 자동 수집·저장·재표시가 가능한지 확인한다.
 
 ### 보류 후보 — KRX 화면 직접 호출
 
@@ -170,14 +174,16 @@ shadcn `Chart`는 이 계획에 넣을 수 있다. 다만 새 디자인 결정�
 ## 작업 순서
 
 1. pykrx가 투자자별 시장 수급에 필요한 필드를 제공하는지 확인한다.
-2. KRX 원천 데이터의 저장·재표시·상업 이용 Gate를 분리해 기록한다.
-3. pykrx가 부적합하면 KRX 승인형 API 또는 vendor source로 넘어갈 기준을 기록한다.
-4. 권한 Gate가 통과되면 다음 작업에서 Postgres schema, ingestion job, `/investor-flows` route-local README와 page 구현으로 이동한다.
+2. Python 3.10+ 환경에서 최신 pykrx 로그인 경로를 검증한다. KRX 자격 증명은 대화에 남기지 않고 로컬 환경변수 `KRX_ID`, `KRX_PW`로만 주입한다.
+3. KRX 원천 데이터의 저장·재표시·상업 이용 Gate를 분리해 기록한다.
+4. 최신 pykrx 로그인 경로가 부적합하거나 이용 조건을 충족하지 못하면 KRX 승인형 API 또는 vendor source로 넘어갈 기준을 기록한다.
+5. 권한 Gate가 통과되면 다음 작업에서 Postgres schema, ingestion job, `/investor-flows` route-local README와 page 구현으로 이동한다.
 
 ## 구현 Gate
 
 다음 조건이 충족되기 전에는 DB schema, ingestion job, 공개 `/investor-flows` page를 구현하지 않는다.
 
+- KRX 계정 로그인이 성공한다.
 - 최소 최근 1주일 KOSPI 일별 수급을 안정적으로 받을 수 있다.
 - 개인, 외국인, 기관합계, 연기금 트랙을 구분할 수 있다.
 - 매수대금, 매도대금, 순매수대금을 모두 받을 수 있다.
@@ -185,6 +191,10 @@ shadcn `Chart`는 이 계획에 넣을 수 있다. 다만 새 디자인 결정�
 - 실패·지연·결측 상태를 숨기지 않고 기록할 수 있다.
 
 KRX 메인 공개 endpoint는 직전영업일 3개 트랙만 제공하므로 이 Gate를 통과하지 못한다. 이 endpoint는 수급 화면의 운영 source가 아니라, KRX 공개 화면에 투자자별 매매동향이 존재한다는 참고 증거로만 둔다.
+
+pykrx는 폐기하지 않는다. 다만 Python 3.9에서 설치된 `pykrx==1.0.51`의 비로그인 호출 결과만으로는 구현 Gate를 통과하지 못했으므로, 다음 확인은 Python 3.10+ 최신 pykrx와 KRX 로그인 환경변수 기반으로 진행한다.
+
+2026-07-09 추가 확인 결과, Python 3.12.13과 `pykrx==1.2.8`의 로그인 경로는 실행됐지만 제공된 KRX 계정 정보로 로그인에 실패했다. 따라서 현재 차단은 pykrx 폐기가 아니라 KRX 계정 로그인 성공 여부다.
 
 ## Acceptance
 
@@ -198,7 +208,10 @@ KRX 메인 공개 endpoint는 직전영업일 3개 트랙만 제공하므로 이
 - [x] Postgres 일별 원천값 저장과 주간·월간·연간 집계 방식이 기록됨
 - [x] pykrx를 운영 source로 확정하기 전 필요한 KRX 권한 Gate를 기록함
 - [x] pykrx 샘플 호출 결과와 현재 실패 원인을 기록함
+- [x] pykrx 최신 로그인 지원 경로를 별도 검증 대상으로 기록함
+- [x] Python 3.12 + pykrx 1.2.8 로그인 경로 실행 결과를 기록함
 - [x] 다음 구현 작업의 허용 변경 범위와 금지 범위가 분명함
+- [ ] KRX 계정 로그인이 성공함
 - [ ] 최소 1주일 KOSPI 일별 수급과 연기금 트랙을 제공하는 source를 확보함
 
 ## 진행 로그
@@ -213,10 +226,31 @@ KRX 메인 공개 endpoint는 직전영업일 3개 트랙만 제공하므로 이
   - `detail=True` 공식 예시는 연기금 컬럼을 포함한다.
   - `get_market_ohlcv` 샘플 호출은 정상 응답했다.
   - 투자자별 거래대금 일별추이 호출은 빈 DataFrame을 반환했고, 기간합계 호출은 `거래대금` KeyError를 반환했다.
+  - 테스트 환경의 Python은 `3.9.6`이고 설치된 pykrx는 `1.0.51`이다.
+  - pykrx GitHub README는 Python `>=3.10`과 로그인 필요 API용 `KRX_ID`, `KRX_PW` 환경변수를 안내한다.
+  - pykrx issue #244는 KRX Data Marketplace 전환으로 로그인 필수화가 발생했다는 내용을 담고 있다.
   - raw KRX `MDCSTAT02202`, `MDCSTAT02203` 호출은 `LOGOUT`을 반환했다.
   - KRX `MDC0201020301` loader는 로그인 또는 회원가입 필요 alert를 반환했다.
   - KRX 메인 `MDCMAIN00103`은 직전영업일 `기관`, `외국인`, `개인` 수급만 반환했다.
 - 판단:
-  - pykrx는 API 표면상 1차 후보였지만, 현재 확인 결과만으로는 운영 source Gate를 통과하지 못한다.
+  - pykrx는 API 표면상 1차 후보이며 폐기하지 않는다.
+  - Python 3.9 + pykrx 1.0.51 비로그인 확인 결과만으로는 운영 source Gate를 통과하지 못한다.
   - `/investor-flows` 첫 화면 요구는 일간 KOSPI 수급 최소 1주일 흐름이므로, 직전영업일 3개 트랙만 제공하는 KRX 메인 endpoint로는 구현하지 않는다.
-  - 다음 판단은 KRX 로그인/승인형 이용 가능성 또는 vendor source 확인이다.
+  - 다음 판단은 Python 3.10+ 최신 pykrx의 KRX 로그인 경로 검증, KRX 이용 조건 확인, 또는 vendor source 확인이다.
+
+### 2026-07-09 — 최신 pykrx 로그인 경로 확인
+
+- 상태: KRX 계정 로그인 실패
+- 임시 환경: `/private/tmp/pykrx-latest`
+- Python: `3.12.13`
+- pykrx: GitHub master `fb0d9b3`, package version `1.2.8`
+- 로컬 환경변수: repo root의 ignored `.env.local`에 `KRX_ID`, `KRX_PW`를 저장해 사용했다. 값은 커밋하지 않는다.
+- 확인:
+  - pykrx 최신 README와 소스는 KRX 로그인이 필요한 API를 위해 `KRX_ID`, `KRX_PW`를 사용한다.
+  - 로컬 환경변수는 정상 로드됐고 비밀번호 길이도 보존됐다.
+  - 최신 pykrx는 로그인 시도 후 `KRX 로그인 실패: 자격 증명을 확인하세요.`를 반환했다.
+  - `get_market_ohlcv`는 계속 정상 응답하지만, 투자자별 수급 상세 호출은 로그인 실패 뒤 빈 DataFrame을 반환했다.
+- 판단:
+  - pykrx는 폐기하지 않는다.
+  - 현재 차단은 최신 pykrx 기능 부재가 아니라 KRX 계정 로그인 성공 여부다.
+  - 사용자가 브라우저에서 같은 계정으로 KRX Data Marketplace 로그인이 되는지 먼저 확인해야 한다.
