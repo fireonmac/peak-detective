@@ -175,6 +175,45 @@ const REQUIRED_PRE_COMMIT_REVIEW_CONCEPTS = [
   },
 ];
 
+const REQUIRED_COMMIT_MESSAGE_LANGUAGE_CONCEPTS = [
+  {
+    file: "docs/development/git.md",
+    heading: "커밋 규칙",
+    terms: [
+      "Conventional Commits",
+      "형식: `type: 한국어 요약`",
+      "사용자가 명시적으로 다른 언어를 요청하지 않는 한 한국어",
+      "최종 `git commit -m`",
+    ],
+  },
+  {
+    file: ".agents/skills/contextual-commits/SKILL.md",
+    heading: "Workflow",
+    terms: [
+      "docs/development/git.md",
+      "`type: 한국어 요약`",
+    ],
+  },
+  {
+    file: ".agents/skills/contextual-commits/SKILL.md",
+    heading: "Before Committing",
+    terms: [
+      "docs/development/git.md",
+      "subject in Korean",
+      "explicitly requests another language",
+    ],
+  },
+  {
+    file: "docs/agent/decisions.md",
+    heading: "H-021 — contextual commits는 Git 규칙의 한국어 제목을 따른다",
+    terms: [
+      "type: 한국어 요약",
+      "contextual-commits",
+      "한국어",
+    ],
+  },
+];
+
 const PACKAGE_TEST_SCRIPT_PATHS = [
   "apps/web/package.json",
   "packages/core/package.json",
@@ -656,6 +695,14 @@ const rules = [
     run() {
       for (const { file, heading, terms } of REQUIRED_PRE_COMMIT_REVIEW_CONCEPTS) {
         requireTermsInSection(file, heading, terms, "pre-commit review concept");
+      }
+    },
+  },
+  {
+    name: "Commit message language remains documented",
+    run() {
+      for (const { file, heading, terms } of REQUIRED_COMMIT_MESSAGE_LANGUAGE_CONCEPTS) {
+        requireTermsInSection(file, heading, terms, "commit message language concept");
       }
     },
   },

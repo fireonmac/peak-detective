@@ -26,6 +26,7 @@
 | H-018 | 저장소 브랜치 네이밍이 플랫폼 기본값보다 우선 | 채택 | 플랫폼별 branch prefix 정책을 저장소가 수용하기로 할 때 |
 | H-019 | active plan 진행 로그는 열린 항목을 하나로 제한 | 채택 | 여러 병렬 하위 작업을 하나의 active plan에서 동시에 열어야 할 때 |
 | H-020 | pending은 작업 단위 캡슐, roadmap은 계획 정본과 단일 next-up 포인터로 사용 | 채택 | 여러 pending 후보를 한 작업처럼 병렬 진행해야 하는 운영 요구가 생길 때 |
+| H-021 | contextual commits는 Git 규칙의 한국어 제목을 따른다 | 채택 | 커밋 메시지 언어 정책을 프로젝트 밖 convention으로 바꿀 때 |
 
 ## H-001 — 저장소 기반 portable harness
 
@@ -231,6 +232,19 @@
 - 재검토 트리거: 여러 pending 후보를 실제로 병렬 진행해야 하는 운영 요구가 생기거나, pending 문서 수가 많아져 별도 index 또는 태그가 필요할 때.
 - 검증 방법: `check-docs`가 roadmap의 `대기 계획`에 pending 링크가 둘 이상 있으면 실패한다.
 - 영향받는 adapter: 실행 계획 lifecycle, roadmap orientation, 문서 하네스, Codex Desktop 작업 루프.
+
+## H-021 — contextual commits는 Git 규칙의 한국어 제목을 따른다
+
+- 날짜: 2026-07-09
+- 상태: 채택
+- 맥락: `docs/development/git.md`에는 이미 `type: 한국어 요약` 형식이 있었지만, contextual commit 실행 중 에이전트가 Git 규칙을 확인하지 않고 영어 제목 커밋 4개를 만들었다.
+- 선택지: 매번 사용자가 커밋 언어를 재지시, Git 규칙만 유지, contextual-commits skill과 문서 하네스에 언어 규칙 연결.
+- 결정: contextual-commits skill은 커밋 메시지를 제안하기 전에 `docs/development/git.md`를 읽고, Conventional Commit 타입 prefix는 유지하되 제목 요약은 한국어로 작성한다.
+- 이유: 커밋 실행 루프에서 실제로 읽는 adapter가 언어 규칙을 직접 참조해야 같은 누락이 반복되지 않는다.
+- 포기한 것: 영어 제목을 만든 뒤 사용자가 수정 요청하면 rewrite하는 방식.
+- 재검토 트리거: 저장소 커밋 언어 정책을 영어 또는 다국어로 바꾸기로 결정할 때.
+- 검증 방법: `check-docs`가 Git 규칙과 contextual-commits skill 모두에 `type: 한국어 요약` 규칙이 보존되는지 검사한다.
+- 영향받는 adapter: contextual-commits skill, Git 커밋 규칙, 문서 하네스.
 
 ## 새 결정 템플릿
 
