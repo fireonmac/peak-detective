@@ -11,6 +11,7 @@ web                  Next.js web server
 postgres             PostgreSQL
 valkey               Redis-compatible market strip cache
 market-strip-warmer  market strip latest cache warmer
+investor-flow-ingester  KRX investor flow daily ingester
 ```
 
 컨테이너 하나가 죽어도 Compose project 전체가 같이 죽는 구조가 아닙니다. `restart: unless-stopped`가 붙은 서비스는 Docker가 재시작을 시도합니다.
@@ -26,6 +27,8 @@ market-strip-warmer  market strip latest cache warmer
 - `POSTGRES_DB`
 - `COMPOSE_DATABASE_URL`
 - `COMPOSE_MARKET_STRIP_CACHE_URL`
+- `KRX_ID`
+- `KRX_PW`
 - `OPENDART_API_KEY`
 
 `POSTGRES_PASSWORD`와 외부 API key는 예시 값을 그대로 쓰지 않습니다.
@@ -52,6 +55,7 @@ pnpm ops:up
 ```bash
 pnpm ops:logs
 docker compose logs -f market-strip-warmer
+docker compose logs -f investor-flow-ingester
 ```
 
 상태 확인:
@@ -71,6 +75,25 @@ warmer가 멈추면 web은 계속 뜰 수 있지만 시장 스트립 latest 값�
 
 ```bash
 docker compose exec market-strip-warmer pnpm --filter @peak-detective/jobs market-strip:warm
+```
+
+## Investor Flow Ingester
+
+`investor-flow-ingester`는 같은 Compose stack 안에서 별도 컨테이너로 실행됩니다. 기본 실행 시각은 `INVESTOR_FLOW_INGEST_RUN_AT_KST=18:30`입니다.
+
+KRX 수급 데이터의 공식 갱신 시각을 문서화된 정본으로 확인하지 못했으므로, 장 마감과 시간외 거래 이후 데이터가 안정화됐을 가능성이 높은 저녁 시간대를 기본값으로 둡니다. 실제 운영에서 결측이 반복되면 이 값을 더 늦은 시각으로 조정합니다.
+
+실패 대응은 두 겹입니다.
+
+- 한 실행 안에서 `INVESTOR_FLOW_INGEST_RETRY_COUNT=3`만큼 재시도합니다. 기본 간격은 `INVESTOR_FLOW_INGEST_RETRY_DELAY_SECONDS=1800`입니다.
+- 다음 정상 실행 때 `INVESTOR_FLOW_INGEST_LOOKBACK_DAYS=10` 기간을 다시 upsert합니다. 전날 실패나 휴장일 주변 결측은 중복 row 없이 보정됩니다.
+
+주말에는 기본적으로 새 실행을 건너뜁니다. 이 동작은 `INVESTOR_FLOW_INGEST_SKIP_WEEKENDS=0`으로 끌 수 있습니다.
+
+수동으로 한 번 갱신하려면:
+
+```bash
+docker compose exec investor-flow-ingester pnpm --filter @peak-detective/jobs ingest-investor-flows:pykrx -- --market KOSPI
 ```
 
 ## PostgreSQL 백업과 복구 초안
@@ -104,5 +127,6 @@ docker compose exec -T postgres psql \
 | `postgres` down | DB 의존 화면·수집 실패 | `docker compose logs postgres` |
 | `valkey` down | 시장 스트립 latest/stale read 실패 | `docker compose logs valkey` |
 | `market-strip-warmer` down | 시장 스트립 값 갱신 중단 | `docker compose logs market-strip-warmer` |
+| `investor-flow-ingester` down | KOSPI 수급 일일 수집 중단. 화면은 마지막 저장값 표시 | `docker compose logs investor-flow-ingester` |
 
 로컬 서버의 전원, 디스크, 네트워크 장애는 Compose가 해결하지 못합니다. 이런 문제가 반복되면 web, DB, cache, job 중 문제가 되는 부분부터 cloud/managed service로 분리합니다.

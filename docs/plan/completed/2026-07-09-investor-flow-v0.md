@@ -17,7 +17,7 @@ completed: 2026-07-09
 - 허용 변경 범위: 이 실행 계획, `docs/plan/roadmap.md`, `docs/product/surfaces.md`, 제품·개발 결정 기록, 수급 전용 package, Postgres schema와 migration, 수집 job, `/investor-flows` route-local README와 page
 - 변경 금지 범위: `packages/market-baselines`에 수급 계약 추가, 브라우저 직접 KRX 호출, 사용자 요청 중 KRX/pykrx 호출, Redis/Valkey 원천 cache 구현, 홈 chart surface 구현, 투자 추천·매수·매도 신호화
 - 완료 조건: 수급 손바뀜 제품 계약과 pykrx source guardrail이 확정되고, 수급 전용 package, Postgres 저장, 수집 job, `/investor-flows` 첫 화면이 구현되어 검증된다.
-- 실행한 검증: `node scripts/harness/check-docs.mjs`, `CI=true pnpm --filter @peak-detective/investor-flows test`, `CI=true pnpm --filter @peak-detective/investor-flows typecheck`, `CI=true pnpm --dir packages/jobs exec vitest run test/ingest-investor-flows.test.ts`, `CI=true pnpm --filter @peak-detective/db test`, `CI=true pnpm --filter @peak-detective/jobs test`, `CI=true pnpm typecheck`, `CI=true pnpm --filter web test`, `CI=true pnpm lint`, `git diff --check`
+- 실행한 검증: `node scripts/harness/check-docs.mjs`, `CI=true pnpm --filter @peak-detective/investor-flows test`, `CI=true pnpm --filter @peak-detective/investor-flows typecheck`, `CI=true pnpm --dir packages/jobs exec vitest run test/ingest-investor-flows.test.ts`, `CI=true pnpm --filter @peak-detective/db test`, `CI=true pnpm --filter @peak-detective/jobs test`, `CI=true pnpm typecheck`, `CI=true pnpm --filter web test`, `CI=true pnpm lint`, `docker compose config`, `docker compose build investor-flow-ingester`, `git diff --check`
 
 ## 제품 질문
 
@@ -322,4 +322,24 @@ pykrx는 폐기하지 않는다. 다만 Python 3.9에서 설치된 `pykrx==1.0.5
   - `CI=true pnpm typecheck` 통과
   - `CI=true pnpm --filter web test` 통과
   - `CI=true pnpm lint` 통과
+  - `git diff --check` 통과
+
+### 2026-07-09 — 수급 일일 수집 스케줄러 운영 연결
+
+- 상태: 완료
+- 구현:
+  - `@peak-detective/jobs`에 pykrx 수급 스케줄러 CLI를 추가했다.
+  - 기본 실행 시각은 `INVESTOR_FLOW_INGEST_RUN_AT_KST=18:30`으로 두고, 주말은 기본 skip한다.
+  - 실패 시 기본 30분 간격 3회 재시도하고, 다음 실행 때 최근 10일을 idempotent upsert해 결측을 보정한다.
+  - Local Production Compose에 `investor-flow-ingester` 서비스를 추가했다.
+  - worker image에 Python 3, pip, `pykrx==1.2.8` 설치 경계를 추가했다.
+  - 운영 runbook과 `/investor-flows` route-local README에 자동 수집 경계를 기록했다.
+- 검증:
+  - `CI=true pnpm --filter @peak-detective/jobs test` 통과
+  - `CI=true pnpm --filter @peak-detective/jobs typecheck` 통과
+  - `CI=true pnpm lint` 통과
+  - `CI=true pnpm typecheck` 통과
+  - `node scripts/harness/check-docs.mjs` 통과
+  - `docker compose config` 통과
+  - `docker compose build investor-flow-ingester` 통과
   - `git diff --check` 통과
