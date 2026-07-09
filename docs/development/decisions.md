@@ -24,6 +24,7 @@
 | D-025 | 초기 운영은 Local Production Compose로 시작한다 | 채택 | 로컬 장애 원인이 독립 인프라 요구로 반복될 때 |
 | D-026 | Runtime contract validation은 Zod를 표준으로 둔다 | 채택 | 성능 병목이 측정되거나 외부 schema 표준이 필요할 때 |
 | D-027 | KRX 수급 수집은 서버 job 전용 저빈도 adapter로 제한한다 | 채택 | 직접 호출 필요, 차단, 다중 source 전환 필요 |
+| D-028 | 초기 scheduler는 단일 컨테이너와 실행 기록까지만 직접 구현한다 | 채택 | retry/backoff, worker pool, durable queue가 필요할 때 |
 
 ## 결정 상세
 
@@ -147,6 +148,18 @@
 - 포기한 것: 사용자 요청마다 pykrx를 호출하는 실시간 화면, 브라우저 직접 KRX 호출, 원천 HTML/JSON 전체 저장.
 - 재검토 트리거: KRX login/session 정책 변경, rate limit 또는 blocking 발생, 다중 market/backfill 처리량 증가, vendor source 전환, queue 필요성이 확인될 때.
 - 검증 방법: source parser unit test, repository upsert test, job idempotency test, 실패 응답의 job run 기록, 수동 smoke에서 요청 수와 날짜 범위를 출력한다.
+
+### D-028 — 초기 scheduler는 단일 컨테이너와 실행 기록까지만 직접 구현한다
+
+- 날짜: 2026-07-09
+- 상태: 채택
+- 맥락: Local Production Compose에 `market-strip-warmer`와 `investor-flow-ingester`가 별도 컨테이너로 추가되면서, 앞으로 job이 늘어날수록 컨테이너·로그·운영 확인 지점이 job 수만큼 증가할 위험이 생겼다. 동시에 지금 단계의 job은 저빈도 수집과 cache warmup 중심이라 durable queue, worker pool, priority queue를 직접 만들 필요는 아직 없다.
+- 선택지: job별 컨테이너 유지 / 단일 scheduler 컨테이너와 얇은 실행 기록 직접 구현 / pg-boss 즉시 도입 / BullMQ 즉시 도입
+- 결정: 초기 운영은 단일 `scheduler` 컨테이너가 코드 기반 job registry를 읽고 due job을 순차 실행하는 구조로 정리한다. DB에는 pending queue를 만들지 않고 `job_runs`와 `job_status` 같은 실행 결과와 최신 상태만 저장한다. 같은 job 중복 실행은 PostgreSQL advisory lock으로 막고, 여러 job이 같은 tick에 due 되면 메모리 배열에서 priority 순으로 순차 실행한다.
+- 선택 이유: 하나의 로그 표면과 실행기로 운영 복잡도를 낮추면서, scheduler·lock·idempotency·실행 이력의 기본 문제를 직접 경험할 수 있다. Postgres MVCC와 짧은 upsert transaction을 전제로 하면 현재 읽기 요청과 저빈도 job 쓰기 부하는 충돌 가능성이 낮다. pg-boss는 이 경험 뒤에 retry/backoff, durable queue, dead letter, dashboard가 실제로 필요해질 때 비교 학습과 이행 대상으로 남긴다.
+- 포기한 것: 이번 단계에서 직접 queue table, missed-run replay, worker pool, retry/backoff engine, dead letter queue, dashboard를 구현하지 않는다. pg-boss나 BullMQ도 즉시 도입하지 않는다.
+- 재검토 트리거: job별 retry/backoff가 달라짐, 실패 job 수동 재실행이 필요함, 여러 worker가 같은 queue를 나눠 처리해야 함, missed run 보정이 필요함, dead letter가 필요함, job 상태 dashboard가 필요함, advisory lock과 수동 상태 관리가 지저분해짐.
+- 다음 이행 후보: PostgreSQL 중심 운영을 유지하면서 queue 기능이 필요해지면 pg-boss를 먼저 검토한다. Redis 기반 고처리량 병렬 queue가 필요하다는 증거가 생기기 전까지 BullMQ는 장기 분기점으로 둔다.
 
 ## 새 결정 템플릿
 
