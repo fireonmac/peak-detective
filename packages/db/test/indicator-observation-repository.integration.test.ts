@@ -231,6 +231,27 @@ test("insider transaction repository upserts source filings and transactions", a
       footnoteIds: ["F1"],
     });
 
+    const joinedRows = await repository.findInsiderTransactionsWithFilings({
+      issuerCik: "0001045810",
+      from: new Date("2026-06-20T00:00:00.000Z"),
+      to: new Date("2026-06-22T00:00:00.000Z"),
+      categories: ["eligible_sale"],
+    });
+
+    expect(joinedRows).toHaveLength(1);
+    expect(joinedRows[0]).toMatchObject({
+      filing: {
+        accessionNumber: "0001045810-26-000123",
+        sourceUrl:
+          "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000123/ownership.xml",
+        metadata: { documentType: "4", revised: true },
+      },
+      transaction: {
+        transactionCode: "S",
+        category: "eligible_sale",
+      },
+    });
+
     const remainingTransactions = await repository.findInsiderTransactions({
       issuerCik: "0001045810",
       from: new Date("2026-06-20T00:00:00.000Z"),

@@ -7,12 +7,12 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 5 |
-| 현재 목표 | Insider Trades DB Read Path |
+| 현재 목표 | Investor Flow Web Read Boundary |
 | 활성 계획 | 없음 |
-| 대기 계획 | [Phase 5 Insider Trades DB Read Path](pending/2026-07-09-insider-trades-db-read-path.md) |
-| 마지막 완료 작업 | [Phase 5 Zod Source Parser Hardening](completed/2026-07-09-zod-source-parser-hardening.md) |
+| 대기 계획 | [Phase 5 Investor Flow Web Read Boundary](pending/2026-07-09-investor-flow-web-read-boundary.md) |
+| 마지막 완료 작업 | [Phase 5 Insider Trades DB Read Path](completed/2026-07-09-insider-trades-db-read-path.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | Insider Trades DB Read Path |
+| 다음 작업 | Investor Flow Web Read Boundary |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,11 +20,11 @@
 
 ### Now
 
-- Phase 5: Insider Trades DB Read Path
+- Phase 5: Investor Flow Web Read Boundary
 
 ### Next
 
-- Phase 5: [Insider Trades DB Read Path](pending/2026-07-09-insider-trades-db-read-path.md)
+- Phase 5: [Investor Flow Web Read Boundary](pending/2026-07-09-investor-flow-web-read-boundary.md)
 
 ### Later
 

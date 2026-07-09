@@ -23,11 +23,13 @@ test("insider transaction repository contract stays framework independent", () =
     "upsertSourceFilingWithTransactions",
     "findSourceFiling",
     "findInsiderTransactions",
+    "findInsiderTransactionsWithFilings",
   ] satisfies Array<keyof InsiderTransactionRepository>;
 
   expect(requiredMethods).toEqual([
     "upsertSourceFilingWithTransactions",
     "findSourceFiling",
     "findInsiderTransactions",
+    "findInsiderTransactionsWithFilings",
   ]);
 });

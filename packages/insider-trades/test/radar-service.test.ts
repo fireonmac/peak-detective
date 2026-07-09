@@ -2,6 +2,7 @@ import type {
   InsiderTransaction,
   InsiderTransactionQuery,
   InsiderTransactionRepository,
+  InsiderTransactionWithFiling,
   SourceFiling,
   SourceFilingWithTransactions,
   UpsertSourceFilingWithTransactionsInput,
@@ -110,6 +111,38 @@ class InMemoryInsiderTransactionRepository implements InsiderTransactionReposito
         (query.categories === undefined || query.categories.includes(candidate.category)),
     );
   }
+
+  async findInsiderTransactionsWithFilings(
+    query: InsiderTransactionQuery,
+  ): Promise<InsiderTransactionWithFiling[]> {
+    return (await this.findInsiderTransactions(query)).map((candidate) => ({
+      filing: sourceFiling(candidate.sourceFilingId),
+      transaction: candidate,
+    }));
+  }
+}
+
+function sourceFiling(id: string): SourceFiling {
+  return {
+    id,
+    source: "sec-edgar",
+    issuerCik: "0001045810",
+    accessionNumber: "0001045810-26-000123",
+    formType: "4",
+    filedAt: new Date("2026-06-21T00:00:00.000Z"),
+    receivedAt: new Date("2026-06-22T03:10:00.000Z"),
+    sourceUrl:
+      "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000123/ownership.xml",
+    sourceHash: null,
+    amendedAccessionNumber: null,
+    isLatest: true,
+    parseStatus: "parsed",
+    parseError: null,
+    metadata: {
+      issuerName: "NVIDIA CORP",
+      issuerTradingSymbol: "NVDA",
+    },
+  };
 }
 
 function transaction(overrides: Partial<InsiderTransaction> = {}): InsiderTransaction {
