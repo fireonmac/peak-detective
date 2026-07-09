@@ -23,4 +23,5 @@
 - 저장 데이터는 기관 하위 주체인 연기금등을 보존하지만, 기본 화면은 기관 합계만 표시한다.
 - 데이터가 없거나 DB 조회가 실패하면 결측·실패 상태를 표시한다.
 - 수집은 `@peak-detective/jobs`의 pykrx 기반 `ingest-investor-flows` job이 담당한다.
-- Local Production Compose에서는 `investor-flow-ingester`가 KST 18:30 기본값으로 하루 한 번 실행하고, 실패 시 재시도한다.
+- Local Production Compose에서는 통합 `scheduler`의 `investor-flows:ingest-kospi` job이 KST 18:30 기본값으로 하루 한 번 실행한다.
+- 수집 실패나 휴장일 주변 결측은 다음 정상 실행 때 lookback window를 다시 upsert하는 방식으로 보정한다.

@@ -84,6 +84,28 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 
 새 외부 데이터 수집은 기본적으로 `data-ingest` job으로 추가합니다. 화면 요청에서 외부 API를 직접 호출하지 않고, job이 최근 window를 수집해 대상 저장소에 upsert한 뒤 화면은 마지막 정상 데이터를 읽습니다. 단, latest cache만 필요한 market baseline류 작업은 `cache-warm` job으로 scheduler에 남기고 저장 backend만 Valkey를 사용할 수 있습니다.
 
+### Scheduler Task Inventory
+
+반복 실행되거나 화면 데이터에 영향을 주는 태스크는 아래 상태 중 하나로 분류합니다.
+
+- `scheduler-managed`: scheduler registry에 등록되어 실행·lock·로그·최신 상태가 통합됨
+- `request-time-temporary`: 화면 요청 중 외부 source를 읽는 현재 임시 구현. 공개 배포와 반복 트래픽 전 scheduler-managed로 전환해야 함
+- `cli-only`: 수동 command 또는 fixture/backfill 용도이며 Local Production Compose scheduler에는 등록하지 않음
+- `planned`: 제품 후보이나 아직 수집·저장 계약이 없음
+
+`data-ingest`는 전체 history를 수집한다는 뜻이 아니라, 외부 source에서 제품 화면에 필요한 최근 window를 읽어 대상 저장소에 idempotent upsert하는 작업을 뜻합니다. 내부자·주요주주 전광판의 목표 운영 형태는 request-time 15분 cache가 아니라 하루 1회 수준의 scheduler-managed recent-window upsert입니다.
+
+| 태스크 | 화면·용도 | 현재 상태 | 현재 저장·cache | 목표 scheduler 분류 | 목표 저장·주기 | 다음 조치 |
+|---|---|---|---|---|---|---|
+| 상단 시장 스트립 | app shell header의 USD/KRW, JPY/KRW, WTI, NASDAQ, Gold, BTC/USD | `scheduler-managed` | Valkey latest + stale cache | `market-baselines / cache-warm / yahoo+coinbase / valkey / interval` | Valkey, 짧은 interval | 현재 구조 유지. history가 필요해질 때만 Postgres observation 검토 |
+| KOSPI 수급 | `/investor-flows` 시장 수급 chart | `scheduler-managed` | Postgres `investor_flow_observations` | `investor-flows / data-ingest / krx-pykrx / postgres / daily-kst` | Postgres, 하루 1회 + lookback upsert | KOSDAQ 등 market 확장은 같은 profile로 별도 job 추가 |
+| 한국 반도체 내부자·주요주주 | `/insider-trades` 한국 반도체 탭 | `request-time-temporary` | 현재 화면 요청 중 OpenDART 호출 + 15분 process cache | `insider-trades / data-ingest / opendart-elestock / postgres / daily-kst` | Postgres, 하루 1회 recent-window upsert | OpenDART 저장 모델과 수집 job을 별도 PR로 추가 |
+| 미국 반도체·AI 플랫폼·에너지 내부자 | `/insider-trades` SEC 테마 탭 | `request-time-temporary` | 현재 화면 요청 중 SEC 호출 + 15분 process cache. DB repository와 fixture ingest job은 존재 | `insider-trades / data-ingest / sec-edgar / postgres / daily-kst` | Postgres, 하루 1회 recent-window upsert | live SEC provider를 `ingest-insider-trades`에 연결한 뒤 scheduler 등록 |
+| `ingest-insider-trades:fixture` | 내부자 거래 fixture DB smoke | `cli-only` | Postgres `source_filings`, `insider_transactions` | 수동 fixture command | 운영 주기 없음 | 운영 scheduler에 등록하지 않음 |
+| `ingest-market-baselines:fixture` | market baseline fixture observation | `cli-only` | Postgres `indicator_observations` | 수동 fixture command | 운영 주기 없음 | 실제 source 계약 전 운영 scheduler에 등록하지 않음 |
+| `ingest-margin-supply:freesis-file` | 신용·미수·반대매매 후보 수집 | `cli-only` | Postgres `indicator_observations` | 수동 candidate command | 운영 주기 없음 | source 재표시 조건과 제품 surface가 확정되기 전 scheduler 등록 보류 |
+| `job-runs:cleanup` | job run retention 정리 | `scheduler-managed` | Postgres `job_runs` | `operations / maintenance / postgres / postgres / interval` | Postgres, interval | 현재 구조 유지 |
+
 기본 설정:
 
 - `MARKET_STRIP_WARM_INTERVAL_SECONDS=60`: market strip latest cache warmup 주기

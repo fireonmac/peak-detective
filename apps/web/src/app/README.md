@@ -30,7 +30,7 @@ Next.js App Router의 route, root layout, app-level shell 조립부만 둔다.
 - 기본 TTL은 5분이고 stale TTL은 30분이다. fresh cache가 만료되고 stale cache가 남아 있으면 마지막 정상 값을 `delayed` 상태로 표시한다.
 - 운영 cache는 `MarketStripCacheStore` Redis/Valkey adapter를 사용한다. 로컬 fallback은 새 infra 없이 동작하는 프로세스 TTL cache다.
 - 개발 환경에서 `MARKET_STRIP_CACHE_URL`이 없으면 Docker Compose의 기본 Valkey 주소 `redis://localhost:56379`를 먼저 사용한다.
-- source 갱신은 `pnpm --filter @peak-detective/jobs market-strip:warm` command가 수행한다.
+- source 갱신은 Local Production Compose의 통합 `scheduler`가 등록한 `market-strip:warm` job이 수행하며, 필요하면 `pnpm --filter @peak-detective/jobs market-strip:warm` command로 수동 실행한다.
 - PostgreSQL은 latest hot cache보다 관측 이력·감사·backfill 저장소로 사용한다.
 - `실시간`이라고 표현하지 않고 source 기준 시각, cache 정책, 실패 상태를 item별로 유지한다.
 - 테스트 환경에서는 외부 네트워크를 호출하지 않고 fallback strip을 렌더한다.
