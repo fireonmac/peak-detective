@@ -113,30 +113,30 @@ function changeClassName(value: number | null): string {
 
 export function ProductFooter() {
   return (
-    <footer aria-label="사이트 푸터" className="border-t border-border bg-foreground text-background/50 dark:bg-background dark:text-foreground/50">
+    <footer aria-label="사이트 푸터" className="border-t border-border bg-muted/30 text-muted-foreground">
       <SiteContainer className="grid gap-7 py-9 text-[13px] font-medium leading-6 sm:grid-cols-[12rem_1fr] sm:gap-10 sm:py-11">
-        <div className="flex items-start sm:border-r sm:border-background/10 sm:pr-8 dark:sm:border-foreground/10">
-          <ProductLogo className="h-7 text-background/40 hover:opacity-90 dark:text-foreground/40" />
+        <div className="flex items-start sm:border-r sm:border-border sm:pr-8">
+          <ProductLogo className="h-7 text-muted-foreground/70 hover:opacity-90" />
         </div>
         <div className="max-w-3xl space-y-5">
-          <p className="max-w-2xl text-background/50 dark:text-foreground/50">
+          <p className="max-w-2xl text-muted-foreground">
             고점탐정(peakdetective.com)의 컨텐츠는 사용자의 그 어떠한 투자 판단에 대해서도 책임을 부담하지 않습니다. 모든 판단의 최종 책임은 사용자에게 있으므로 투자 판단에 본 사이트를 참고할 시 유의하시기 바랍니다.
           </p>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-background/35 dark:text-foreground/35">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground/70">
             <span>서비스 정보</span>
-            <span aria-hidden="true" className="text-background/20 dark:text-foreground/20">
+            <span aria-hidden="true" className="text-muted-foreground/40">
               |
             </span>
             <span>개인정보처리방침</span>
-            <span aria-hidden="true" className="text-background/20 dark:text-foreground/20">
+            <span aria-hidden="true" className="text-muted-foreground/40">
               |
             </span>
             <span>문의</span>
           </p>
-          <p className="border-t border-background/10 pt-4 text-xs font-semibold text-background/50 dark:border-foreground/10 dark:text-foreground/50">
+          <p className="border-t border-border pt-4 text-xs font-semibold text-muted-foreground">
             피드백 또는 광고 문의:{" "}
             <a
-              className="text-background underline decoration-background/40 underline-offset-4 transition hover:decoration-background dark:text-foreground dark:decoration-foreground/40 dark:hover:decoration-foreground"
+              className="text-foreground underline decoration-muted-foreground/50 underline-offset-4 transition hover:decoration-foreground"
               href="https://t.me/peakdetective"
               rel="noreferrer"
               target="_blank"
