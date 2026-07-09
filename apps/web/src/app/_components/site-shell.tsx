@@ -8,6 +8,7 @@ import {
 import { getCachedMarketStripSnapshot, type MarketStripSnapshot } from "../_lib/market-strip.ts";
 import { SiteAdPlacement } from "./site-ad-placement.tsx";
 import { SiteNavigation } from "./site-navigation.tsx";
+import { ThemeModeToggle } from "./theme-mode-toggle.tsx";
 
 export async function SiteShell({ children }: { children: React.ReactNode }) {
   const marketStrip = await getCachedMarketStripSnapshot();
@@ -67,6 +68,7 @@ export function ProductHeader({ marketStrip }: { marketStrip: MarketStripSnapsho
       <SiteContainer className="flex min-h-12 items-center gap-7">
         <p className="shrink-0 text-xl font-black leading-none tracking-tight text-foreground">고점탐정</p>
         <SiteNavigation />
+        <ThemeModeToggle />
       </SiteContainer>
     </header>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SiteShell } from "./_components/site-shell.tsx";
+import { ThemeProvider } from "./_components/theme-provider.tsx";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,9 +14,11 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className="h-full font-sans antialiased">
+    <html lang="ko" className="h-full font-sans antialiased" suppressHydrationWarning>
       <body className="min-h-full">
-        <SiteShell>{children}</SiteShell>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <SiteShell>{children}</SiteShell>
+        </ThemeProvider>
       </body>
     </html>
   );
