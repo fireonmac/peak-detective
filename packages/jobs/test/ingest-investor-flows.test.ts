@@ -1,5 +1,6 @@
 import type {
   FinishJobRunInput,
+  InvestorFlowLatestObservationDateQuery,
   InvestorFlowObservation,
   InvestorFlowObservationRangeQuery,
   InvestorFlowObservationRepository,
@@ -138,6 +139,22 @@ class InMemoryInvestorFlowObservationRepository implements InvestorFlowObservati
         observation.observedOn >= query.from &&
         observation.observedOn <= query.to &&
         (query.source === undefined || observation.source === query.source),
+    );
+  }
+
+  async findLatestInvestorFlowObservationDate(
+    query: InvestorFlowLatestObservationDateQuery,
+  ): Promise<Date | null> {
+    return (
+      this.observations
+        .filter(
+          (observation) =>
+            observation.market === query.market &&
+            observation.observedOn <= query.to &&
+            (query.source === undefined || observation.source === query.source),
+        )
+        .sort((left, right) => right.observedOn.getTime() - left.observedOn.getTime())[0]
+        ?.observedOn ?? null
     );
   }
 }

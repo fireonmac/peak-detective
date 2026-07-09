@@ -1,10 +1,11 @@
 import type {
+  InvestorFlowLatestObservationDateQuery,
   InvestorFlowObservation,
   InvestorFlowObservationRangeQuery,
   InvestorFlowObservationRepository,
   UpsertInvestorFlowObservationInput,
 } from "@peak-detective/core";
-import { and, asc, eq, gte, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte } from "drizzle-orm";
 import type { DbClient } from "../connection.ts";
 import { investorFlowObservations } from "../schema.ts";
 
@@ -81,6 +82,28 @@ export class DrizzleInvestorFlowObservationRepository implements InvestorFlowObs
       );
 
     return rows.map(toCoreInvestorFlowObservation);
+  }
+
+  async findLatestInvestorFlowObservationDate(
+    query: InvestorFlowLatestObservationDateQuery,
+  ): Promise<Date | null> {
+    const filters = [
+      eq(investorFlowObservations.market, query.market),
+      lte(investorFlowObservations.observedOn, query.to),
+    ];
+
+    if (query.source !== undefined) {
+      filters.push(eq(investorFlowObservations.source, query.source));
+    }
+
+    const [row] = await this.db
+      .select({ observedOn: investorFlowObservations.observedOn })
+      .from(investorFlowObservations)
+      .where(and(...filters))
+      .orderBy(desc(investorFlowObservations.observedOn))
+      .limit(1);
+
+    return row?.observedOn ?? null;
   }
 }
 
