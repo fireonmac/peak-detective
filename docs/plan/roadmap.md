@@ -7,10 +7,10 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 5 |
-| 현재 목표 | Local Production Compose V0 완료 후 다음 작업 선택 |
+| 현재 목표 | AdSense Placement 완료 후 다음 작업 선택 |
 | 활성 계획 | 없음 |
 | 대기 계획 | [Phase 5 Zod Source Parser Hardening](pending/2026-07-09-zod-source-parser-hardening.md) |
-| 마지막 완료 작업 | [Phase 5 Local Production Compose V0](completed/2026-07-09-local-production-compose-v0.md) |
+| 마지막 완료 작업 | [Phase 5 AdSense Placement](completed/2026-07-09-adsense-placement.md) |
 | 차단 사항 | 없음 |
 | 다음 작업 | Phase 5 Zod Source Parser Hardening 착수 여부 확인 |
 
@@ -20,7 +20,7 @@
 
 ### Now
 
-- Phase 5: Local Production Compose V0 완료
+- Phase 5: AdSense Placement 완료
 
 ### Next
 

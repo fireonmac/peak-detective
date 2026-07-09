@@ -1,31 +1,33 @@
 import { cn } from "@/lib/utils.ts";
 import { formatKstDateTime, formatKstMonthDay } from "@/lib/format/date.ts";
+import {
+  getShellAdPlacementConfig,
+  googleAdSenseScriptSrc,
+  shouldLoadAdSenseScript,
+} from "../_lib/advertising.ts";
 import { getCachedMarketStripSnapshot, type MarketStripSnapshot } from "../_lib/market-strip.ts";
+import { SiteAdPlacement } from "./site-ad-placement.tsx";
 import { SiteNavigation } from "./site-navigation.tsx";
-
-export function AdSensePlaceholder() {
-  return (
-    <div
-      aria-label="광고 영역"
-      className="rounded-lg border border-border bg-muted/30 px-4 py-4 sm:px-5"
-    >
-      <div className="flex min-h-[90px] items-center justify-center rounded-md border border-dashed border-muted-foreground/40 bg-background px-4 text-xs font-semibold text-muted-foreground">
-        AdSense 광고 영역 -- 728 x 90
-      </div>
-    </div>
-  );
-}
 
 export async function SiteShell({ children }: { children: React.ReactNode }) {
   const marketStrip = await getCachedMarketStripSnapshot();
+  const adPlacement = getShellAdPlacementConfig();
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
+      {adPlacement !== null && shouldLoadAdSenseScript(adPlacement) ? (
+        <script
+          async
+          crossOrigin="anonymous"
+          id="google-adsense-loader"
+          src={googleAdSenseScriptSrc(adPlacement.client)}
+        />
+      ) : null}
       <ProductHeader marketStrip={marketStrip} />
 
       <SiteContainer className="flex-1 py-5">
         <div className="space-y-3">
-          <AdSensePlaceholder />
+          <SiteAdPlacement config={adPlacement} />
           {children}
         </div>
       </SiteContainer>
