@@ -5,6 +5,7 @@ import type {
 import type { DrizzleJobStatusRepository } from "@peak-detective/db";
 import type {
   SchedulerJobResult,
+  SchedulerJobProfile,
   SchedulerRecordExceptionInput,
   SchedulerRecordFinishedInput,
   SchedulerRecordSkippedInput,
@@ -23,6 +24,7 @@ export class DbSchedulerStatusRecorder implements SchedulerStatusRecorder {
       result: input.result,
       scheduledFor: input.scheduledFor,
       nextScheduledFor: input.nextScheduledFor,
+      jobProfile: input.job.profile,
     }));
   }
 
@@ -33,6 +35,7 @@ export class DbSchedulerStatusRecorder implements SchedulerStatusRecorder {
       metadata: {
         schedulerStatus: "skipped",
         reason: input.reason,
+        jobProfile: input.job.profile,
       },
     });
     const finished = await this.jobRunRepository.finishJobRun({
@@ -43,6 +46,7 @@ export class DbSchedulerStatusRecorder implements SchedulerStatusRecorder {
       metadata: {
         schedulerStatus: "skipped",
         reason: input.reason,
+        jobProfile: input.job.profile,
       },
       finishedAt: input.finishedAt,
     });
@@ -66,6 +70,7 @@ export class DbSchedulerStatusRecorder implements SchedulerStatusRecorder {
       metadata: {
         schedulerStatus: "failed",
         reason: "scheduler_exception",
+        jobProfile: input.job.profile,
       },
     });
     const finished = await this.jobRunRepository.finishJobRun({
@@ -77,6 +82,7 @@ export class DbSchedulerStatusRecorder implements SchedulerStatusRecorder {
         schedulerStatus: "failed",
         reason: "scheduler_exception",
         message,
+        jobProfile: input.job.profile,
       },
       finishedAt: input.finishedAt,
     });
@@ -98,6 +104,7 @@ function toJobStatusInput(input: {
   result: SchedulerJobResult;
   scheduledFor: Date;
   nextScheduledFor: Date;
+  jobProfile: SchedulerJobProfile;
 }): UpsertJobStatusInput {
   return {
     jobName: input.jobName,
@@ -109,6 +116,7 @@ function toJobStatusInput(input: {
     nextScheduledFor: input.nextScheduledFor,
     errorSummary: input.result.errorSummary,
     metadata: {
+      jobProfile: input.jobProfile,
       processedCount: input.result.processedCount,
       ...input.result.metadata,
     },

@@ -17,9 +17,34 @@ export interface SchedulerJobContext {
   startedAt: Date;
 }
 
+export type SchedulerJobCategory = "data-ingest" | "cache-warm" | "maintenance";
+export type SchedulerJobStorage = "postgres" | "valkey" | "none";
+
+export type SchedulerJobCadence =
+  | {
+      kind: "interval";
+      intervalMs: number;
+    }
+  | {
+      kind: "daily-kst";
+      hour: number;
+      minute: number;
+      skipWeekends: boolean;
+    };
+
+export interface SchedulerJobProfile {
+  domain: "market-baselines" | "investor-flows" | "insider-trades" | "operations";
+  category: SchedulerJobCategory;
+  source: string;
+  storage: SchedulerJobStorage;
+  cadence: SchedulerJobCadence;
+  freshnessPolicy: string;
+}
+
 export interface SchedulerJob {
   name: string;
   description: string;
+  profile: SchedulerJobProfile;
   priority: number;
   runImmediately?: boolean;
   nextRunAfter(after: Date): Date;
