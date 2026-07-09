@@ -36,3 +36,13 @@ Next.js App Router의 route, root layout, app-level shell 조립부만 둔다.
 - 테스트 환경에서는 외부 네트워크를 호출하지 않고 fallback strip을 렌더한다.
 - source 접근은 `MarketStripProvider` 경계 뒤에 둔다. Yahoo provider는 무료 비공식 current-ish source이며, 유료 vendor는 같은 item contract로 교체한다.
 - item 정의는 provider id, source key, formatter, optional derive function으로 구성한다. UI는 provider 이름이나 원본 응답 형식을 알지 않는다.
+
+## Advertising
+
+app-level 광고 영역은 `_components/site-ad-placement.tsx`가 소유한다. `GOOGLE_ADSENSE_CLIENT`와 `GOOGLE_ADSENSE_SHELL_SLOT`이 모두 설정된 서버 런타임에서만 Google AdSense loader와 shell top placement의 `<ins class="adsbygoogle">` 슬롯을 렌더한다.
+
+- `GOOGLE_ADSENSE_CLIENT`: AdSense가 제공하는 publisher client id. 예: `ca-pub-0000000000000000`
+- `GOOGLE_ADSENSE_SHELL_SLOT`: shell 상단 광고 단위의 slot id
+- 두 값 중 하나라도 없으면 외부 광고 script를 렌더하지 않고 개발 placeholder를 유지한다.
+- `apps/web/public/ads.txt`는 AdSense publisher id `pub-6548236332173042`를 Google direct seller로 선언한다.
+- 현재 shell 상단 광고 단위는 AdSense의 `Shell Top Banner`이며 slot id는 `1786926204`다.
