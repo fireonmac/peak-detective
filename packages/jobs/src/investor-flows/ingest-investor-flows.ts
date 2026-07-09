@@ -44,6 +44,8 @@ export interface IngestInvestorFlowsOptions {
   market?: InvestorFlowMarket;
   from: Date;
   to: Date;
+  jobKind?: string;
+  scheduledFor?: Date;
 }
 
 export interface IngestInvestorFlowsSummary {
@@ -70,12 +72,14 @@ export async function ingestInvestorFlows(
   const market = options.market ?? "KOSPI";
   const startedAt = now();
   const jobRun = await dependencies.jobRunRepository.startJobRun({
-    kind: ingestInvestorFlowsJobKind,
+    kind: options.jobKind ?? ingestInvestorFlowsJobKind,
     target: `${market}:${formatDate(options.from)}:${formatDate(options.to)}`,
+    scheduledFor: options.scheduledFor ?? null,
     metadata: {
       market,
       from: formatDate(options.from),
       to: formatDate(options.to),
+      scheduledFor: options.scheduledFor?.toISOString() ?? null,
       startedAt: startedAt.toISOString(),
     },
   });

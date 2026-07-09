@@ -107,6 +107,7 @@ class InMemoryJobRunRepository implements JobRunRepository {
       id: "job-run-1",
       kind: input.kind,
       target: input.target ?? null,
+      scheduledFor: input.scheduledFor ?? null,
       startedAt: new Date("2026-06-26T00:00:00.000Z"),
       finishedAt: null,
       status: "running",
