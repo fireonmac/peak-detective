@@ -243,6 +243,15 @@ export type InvestorFlowObservationRangeQuery = z.infer<
   typeof investorFlowObservationRangeQuerySchema
 >;
 
+export const investorFlowLatestObservationDateQuerySchema = z.object({
+  market: investorFlowMarketSchema,
+  to: z.date(),
+  source: z.string().optional(),
+});
+export type InvestorFlowLatestObservationDateQuery = z.infer<
+  typeof investorFlowLatestObservationDateQuerySchema
+>;
+
 export interface InvestorFlowObservationRepository {
   upsertInvestorFlowObservations(
     inputs: UpsertInvestorFlowObservationInput[],
@@ -250,6 +259,9 @@ export interface InvestorFlowObservationRepository {
   findInvestorFlowObservationsInRange(
     query: InvestorFlowObservationRangeQuery,
   ): Promise<InvestorFlowObservation[]>;
+  findLatestInvestorFlowObservationDate(
+    query: InvestorFlowLatestObservationDateQuery,
+  ): Promise<Date | null>;
 }
 
 export const sourceFilingParseStatusSchema = z.enum(["parsed", "failed", "skipped"]);

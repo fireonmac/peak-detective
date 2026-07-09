@@ -121,28 +121,67 @@ export function createInvestorFlowBoardService(
     async getInvestorFlowBoard({ market = "KOSPI", offset = 0, period = "daily" } = {}) {
       const normalizedOffset = Math.max(0, Math.floor(offset));
       const to = startOfUtcDay(options.now?.() ?? new Date());
-      const from = new Date(to);
-      from.setUTCDate(from.getUTCDate() - 450);
 
       try {
-        const observations = await repository.findInvestorFlowObservationsInRange({
+        const latestObservedOn = await repository.findLatestInvestorFlowObservationDate({
           market,
-          from,
           to,
         });
-        const allRows = aggregateRows(buildRows(observations), period);
-        const page = selectRowsPage(allRows, normalizedOffset, period, market);
+
+        if (latestObservedOn === null) {
+          return {
+            market,
+            status: "missing",
+            message: `저장된 ${market} 수급 데이터 없음`,
+            rows: [],
+            markets: marketConfig(period),
+            investors: [...boardInvestors],
+            receivedAt: null,
+            period: periodConfig(period, market),
+            navigation: navigationForPage({
+              rows: [],
+              offset: normalizedOffset,
+              period,
+              market,
+              hasPreviousPage: false,
+            }),
+          };
+        }
+
+        const pageRange = pageDateRange(latestObservedOn, normalizedOffset, period);
+        const previousPageRange = pageDateRange(latestObservedOn, normalizedOffset + 1, period);
+        const [observations, previousPageObservations] = await Promise.all([
+          repository.findInvestorFlowObservationsInRange({
+            market,
+            from: pageRange.from,
+            to: pageRange.to,
+          }),
+          repository.findInvestorFlowObservationsInRange({
+            market,
+            from: previousPageRange.from,
+            to: previousPageRange.to,
+          }),
+        ]);
+        const rows = aggregateRows(buildRows(observations), period).slice(-rowsPerPage[period]);
+        const hasPreviousPage = previousPageObservations.length > 0;
+        const navigation = navigationForPage({
+          rows,
+          offset: normalizedOffset,
+          period,
+          market,
+          hasPreviousPage,
+        });
 
         return {
           market,
-          status: page.rows.length === 0 ? "missing" : "fresh",
-          message: page.rows.length === 0 ? `저장된 ${market} 수급 데이터 없음` : null,
-          rows: page.rows,
+          status: rows.length === 0 ? "missing" : "fresh",
+          message: rows.length === 0 ? `저장된 ${market} 수급 데이터 없음` : null,
+          rows,
           markets: marketConfig(period),
           investors: [...boardInvestors],
           receivedAt: latestReceivedAt(observations),
           period: periodConfig(period, market),
-          navigation: page.navigation,
+          navigation,
         };
       } catch (error) {
         return createInvestorFlowBoardFailure(error, {
@@ -178,37 +217,31 @@ export function createInvestorFlowBoardFailure(
     investors: [...boardInvestors],
     receivedAt: null,
     period: periodConfig(period, market),
-    navigation: navigationFor([], normalizedOffset, 0, 0, period, market),
+    navigation: navigationForPage({
+      rows: [],
+      offset: normalizedOffset,
+      period,
+      market,
+      hasPreviousPage: false,
+    }),
   };
 }
 
-function selectRowsPage(
-  rows: InvestorFlowBoardRow[],
-  offset: number,
-  period: InvestorFlowPeriod,
-  market: InvestorFlowMarket,
-): Pick<InvestorFlowBoard, "rows" | "navigation"> {
-  const end = Math.max(0, rows.length - offset * rowsPerPage[period]);
-  const start = Math.max(0, end - rowsPerPage[period]);
-  const pageRows = rows.slice(start, end);
-
-  return {
-    rows: pageRows,
-    navigation: navigationFor(rows, offset, start, end, period, market),
-  };
-}
-
-function navigationFor(
-  rows: InvestorFlowBoardRow[],
-  offset: number,
-  start: number,
-  end: number,
-  period: InvestorFlowPeriod,
-  market: InvestorFlowMarket,
-): InvestorFlowBoard["navigation"] {
-  const visibleRows = rows.slice(start, end);
-  const firstDate = visibleRows[0]?.rangeStart;
-  const lastDate = visibleRows.at(-1)?.rangeEnd;
+function navigationForPage({
+  rows,
+  offset,
+  period,
+  market,
+  hasPreviousPage,
+}: {
+  rows: InvestorFlowBoardRow[];
+  offset: number;
+  period: InvestorFlowPeriod;
+  market: InvestorFlowMarket;
+  hasPreviousPage: boolean;
+}): InvestorFlowBoard["navigation"] {
+  const firstDate = rows[0]?.rangeStart;
+  const lastDate = rows.at(-1)?.rangeEnd;
 
   return {
     offset,
@@ -216,8 +249,42 @@ function navigationFor(
       firstDate === undefined || lastDate === undefined
         ? "표시 구간 없음"
         : navigationRangeLabel(firstDate, lastDate, period),
-    previousHref: start > 0 ? investorFlowsHref({ market, period, offset: offset + 1 }) : null,
+    previousHref: hasPreviousPage ? investorFlowsHref({ market, period, offset: offset + 1 }) : null,
     nextHref: offset > 0 ? investorFlowsHref({ market, period, offset: offset - 1 }) : null,
+  };
+}
+
+function pageDateRange(
+  to: Date,
+  offset: number,
+  period: InvestorFlowPeriod,
+): { from: Date; to: Date } {
+  if (period === "daily") {
+    const pageEnd = addUtcDays(to, -offset * rowsPerPage.daily);
+    return {
+      from: addUtcDays(pageEnd, -(rowsPerPage.daily - 1)),
+      to: pageEnd,
+    };
+  }
+
+  if (period === "weekly") {
+    const anchorWeekStart = startOfUtcWeek(to);
+    const lastWeekStart = addUtcDays(anchorWeekStart, -offset * rowsPerPage.weekly * 7);
+    const firstWeekStart = addUtcDays(lastWeekStart, -(rowsPerPage.weekly - 1) * 7);
+
+    return {
+      from: firstWeekStart,
+      to: offset === 0 ? to : addUtcDays(lastWeekStart, 6),
+    };
+  }
+
+  const anchorMonthStart = startOfUtcMonth(to);
+  const lastMonthStart = addUtcMonths(anchorMonthStart, -offset * rowsPerPage.monthly);
+  const firstMonthStart = addUtcMonths(lastMonthStart, -(rowsPerPage.monthly - 1));
+
+  return {
+    from: firstMonthStart,
+    to: offset === 0 ? to : endOfUtcMonth(lastMonthStart),
   };
 }
 
@@ -429,4 +496,32 @@ function toEokKrw(value: string | null): number | null {
 
 function startOfUtcDay(date: Date): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+}
+
+function startOfUtcWeek(date: Date): Date {
+  const weekStart = startOfUtcDay(date);
+  const day = weekStart.getUTCDay();
+  const daysSinceMonday = day === 0 ? 6 : day - 1;
+  weekStart.setUTCDate(weekStart.getUTCDate() - daysSinceMonday);
+
+  return weekStart;
+}
+
+function startOfUtcMonth(date: Date): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
+}
+
+function endOfUtcMonth(date: Date): Date {
+  return addUtcDays(addUtcMonths(startOfUtcMonth(date), 1), -1);
+}
+
+function addUtcDays(date: Date, days: number): Date {
+  const next = new Date(date);
+  next.setUTCDate(next.getUTCDate() + days);
+
+  return next;
+}
+
+function addUtcMonths(date: Date, months: number): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, 1));
 }
