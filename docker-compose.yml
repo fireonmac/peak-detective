@@ -64,58 +64,34 @@ services:
       retries: 6
       start_period: 30s
 
-  market-strip-warmer:
+  scheduler:
     build:
       context: .
       dockerfile: Dockerfile
       target: worker
-    container_name: peak-detective-market-strip-warmer
+    container_name: peak-detective-scheduler
     restart: unless-stopped
-    command:
-      - sh
-      - -c
-      - |
-        while true; do
-          pnpm --filter @peak-detective/jobs market-strip:warm
-          sleep "${MARKET_STRIP_WARM_INTERVAL_SECONDS:-60}"
-        done
-    environment:
-      NODE_ENV: production
-      MARKET_STRIP_CACHE_URL: ${COMPOSE_MARKET_STRIP_CACHE_URL:-redis://valkey:6379}
-      MARKET_STRIP_CACHE_KEY: ${MARKET_STRIP_CACHE_KEY:-market-strip:latest:v1}
-      MARKET_STRIP_WARM_INTERVAL_SECONDS: ${MARKET_STRIP_WARM_INTERVAL_SECONDS:-60}
-    depends_on:
-      valkey:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "cd /app/packages/jobs && node -e \"const { createClient } = require('redis'); const client = createClient({ url: process.env.MARKET_STRIP_CACHE_URL }); client.connect().then(async () => { const exists = await client.exists(process.env.MARKET_STRIP_CACHE_KEY || 'market-strip:latest:v1'); await client.close(); process.exit(exists ? 0 : 1); }).catch(() => process.exit(1));\""]
-      interval: 30s
-      timeout: 10s
-      retries: 6
-      start_period: 45s
-
-  investor-flow-ingester:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: worker
-    container_name: peak-detective-investor-flow-ingester
-    restart: unless-stopped
-    command: ["pnpm", "--filter", "@peak-detective/jobs", "schedule-investor-flows:pykrx"]
+    command: ["pnpm", "--filter", "@peak-detective/jobs", "scheduler"]
     environment:
       NODE_ENV: production
       DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgres://peak:peak@postgres:5432/peak_detective_dev}
+      MARKET_STRIP_CACHE_URL: ${COMPOSE_MARKET_STRIP_CACHE_URL:-redis://valkey:6379}
+      MARKET_STRIP_CACHE_KEY: ${MARKET_STRIP_CACHE_KEY:-market-strip:latest:v1}
+      MARKET_STRIP_WARM_INTERVAL_SECONDS: ${MARKET_STRIP_WARM_INTERVAL_SECONDS:-60}
       KRX_ID: ${KRX_ID:-}
       KRX_PW: ${KRX_PW:-}
       PYKRX_PYTHON: ${PYKRX_PYTHON:-python3}
       INVESTOR_FLOW_INGEST_MARKET: ${INVESTOR_FLOW_INGEST_MARKET:-KOSPI}
       INVESTOR_FLOW_INGEST_RUN_AT_KST: ${INVESTOR_FLOW_INGEST_RUN_AT_KST:-18:30}
       INVESTOR_FLOW_INGEST_LOOKBACK_DAYS: ${INVESTOR_FLOW_INGEST_LOOKBACK_DAYS:-10}
-      INVESTOR_FLOW_INGEST_RETRY_COUNT: ${INVESTOR_FLOW_INGEST_RETRY_COUNT:-3}
-      INVESTOR_FLOW_INGEST_RETRY_DELAY_SECONDS: ${INVESTOR_FLOW_INGEST_RETRY_DELAY_SECONDS:-1800}
       INVESTOR_FLOW_INGEST_SKIP_WEEKENDS: ${INVESTOR_FLOW_INGEST_SKIP_WEEKENDS:-1}
+      SCHEDULER_POLL_INTERVAL_SECONDS: ${SCHEDULER_POLL_INTERVAL_SECONDS:-30}
+      JOB_RUN_RETENTION_DAYS: ${JOB_RUN_RETENTION_DAYS:-30}
+      JOB_RUN_CLEANUP_INTERVAL_SECONDS: ${JOB_RUN_CLEANUP_INTERVAL_SECONDS:-86400}
     depends_on:
       postgres:
+        condition: service_healthy
+      valkey:
         condition: service_healthy
 
 volumes:

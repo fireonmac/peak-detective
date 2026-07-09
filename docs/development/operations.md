@@ -10,8 +10,7 @@ Compose stack은 역할별 컨테이너를 하나의 운영 단위로 묶습니�
 web                  Next.js web server
 postgres             PostgreSQL
 valkey               Redis-compatible market strip cache
-market-strip-warmer  market strip latest cache warmer
-investor-flow-ingester  KRX investor flow daily ingester
+scheduler            market strip warmer and KRX investor flow daily scheduler
 ```
 
 컨테이너 하나가 죽어도 Compose project 전체가 같이 죽는 구조가 아닙니다. `restart: unless-stopped`가 붙은 서비스는 Docker가 재시작을 시도합니다.
@@ -19,6 +18,8 @@ investor-flow-ingester  KRX investor flow daily ingester
 ## 환경변수
 
 실제 운영 값은 git에 커밋하지 않는 `.env`에 둡니다. `.env.example`은 키 이름과 로컬 기본 형태만 보여줍니다.
+
+Next.js web 전용 secret은 로컬 개발과 Compose web 컨테이너가 함께 읽는 `apps/web/.env.local`에 둘 수 있습니다. 이 파일도 `.gitignore`의 `.env*` 규칙으로 커밋하지 않습니다.
 
 필수로 점검할 값:
 
@@ -29,7 +30,7 @@ investor-flow-ingester  KRX investor flow daily ingester
 - `COMPOSE_MARKET_STRIP_CACHE_URL`
 - `KRX_ID`
 - `KRX_PW`
-- `OPENDART_API_KEY`
+- `apps/web/.env.local`의 `OPENDART_API_KEY`
 
 `POSTGRES_PASSWORD`와 외부 API key는 예시 값을 그대로 쓰지 않습니다.
 
@@ -47,15 +48,17 @@ pnpm ops:up
 
 ```bash
 git pull --ff-only
+pnpm db:migrate
 pnpm ops:up
 ```
+
+`pnpm ops:up`은 Compose 서비스 이름 변경 후 남는 이전 background job 컨테이너를 정리하기 위해 `--remove-orphans`를 포함합니다.
 
 로그 확인:
 
 ```bash
 pnpm ops:logs
-docker compose logs -f market-strip-warmer
-docker compose logs -f investor-flow-ingester
+docker compose logs -f scheduler
 ```
 
 상태 확인:
@@ -65,35 +68,40 @@ docker compose ps
 curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 ```
 
-## Market Strip Warmer
+## Scheduler
 
-`market-strip-warmer`는 같은 Compose stack 안에서 별도 컨테이너로 실행됩니다. 기본 주기는 `MARKET_STRIP_WARM_INTERVAL_SECONDS=60`입니다.
+`scheduler`는 같은 Compose stack 안에서 별도 컨테이너로 실행됩니다. market strip latest cache warmup, KOSPI 수급 일일 수집, job run retention cleanup을 하나의 실행기에서 관리합니다.
 
-warmer가 멈추면 web은 계속 뜰 수 있지만 시장 스트립 latest 값은 갱신되지 않습니다. latest TTL과 stale TTL이 모두 지나면 화면은 일반 실패 문구를 표시하고, 내부 원인은 서버 콘솔에 기록합니다.
+여러 job이 같은 tick에 due 되면 priority와 registry 등록 순서대로 순차 실행합니다. due 목록은 DB에 pending queue로 저장하지 않고 process memory에서만 다룹니다. 같은 job 중복 실행은 PostgreSQL advisory lock으로 skip하고, 결과는 `job_runs`와 `job_status`에 기록합니다.
 
-수동으로 한 번 갱신하려면:
+기본 설정:
+
+- `MARKET_STRIP_WARM_INTERVAL_SECONDS=60`: market strip latest cache warmup 주기
+- `INVESTOR_FLOW_INGEST_RUN_AT_KST=18:30`: KRX 수급 수집 실행 시각
+- `INVESTOR_FLOW_INGEST_LOOKBACK_DAYS=10`: 수급 수집 lookback 기간
+- `INVESTOR_FLOW_INGEST_SKIP_WEEKENDS=1`: 주말 수급 수집 skip
+- `SCHEDULER_POLL_INTERVAL_SECONDS=30`: 다음 due job 확인 최대 대기 간격
+- `JOB_RUN_RETENTION_DAYS=30`: 완료된 job run 보존 기간
+- `JOB_RUN_CLEANUP_INTERVAL_SECONDS=86400`: retention cleanup 실행 간격
+
+scheduler가 멈추면 web은 계속 뜰 수 있지만 market strip latest 값과 KOSPI 수급 데이터는 갱신되지 않습니다. 화면은 마지막 저장값 또는 cache 상태를 표시합니다.
+
+market strip을 수동으로 한 번 갱신하려면:
 
 ```bash
-docker compose exec market-strip-warmer pnpm --filter @peak-detective/jobs market-strip:warm
+docker compose exec scheduler pnpm --filter @peak-detective/jobs market-strip:warm
 ```
-
-## Investor Flow Ingester
-
-`investor-flow-ingester`는 같은 Compose stack 안에서 별도 컨테이너로 실행됩니다. 기본 실행 시각은 `INVESTOR_FLOW_INGEST_RUN_AT_KST=18:30`입니다.
 
 KRX 수급 데이터의 공식 갱신 시각을 문서화된 정본으로 확인하지 못했으므로, 장 마감과 시간외 거래 이후 데이터가 안정화됐을 가능성이 높은 저녁 시간대를 기본값으로 둡니다. 실제 운영에서 결측이 반복되면 이 값을 더 늦은 시각으로 조정합니다.
 
-실패 대응은 두 겹입니다.
-
-- 한 실행 안에서 `INVESTOR_FLOW_INGEST_RETRY_COUNT=3`만큼 재시도합니다. 기본 간격은 `INVESTOR_FLOW_INGEST_RETRY_DELAY_SECONDS=1800`입니다.
-- 다음 정상 실행 때 `INVESTOR_FLOW_INGEST_LOOKBACK_DAYS=10` 기간을 다시 upsert합니다. 전날 실패나 휴장일 주변 결측은 중복 row 없이 보정됩니다.
+수급 수집 실패 대응은 다음 정상 실행 때 `INVESTOR_FLOW_INGEST_LOOKBACK_DAYS=10` 기간을 다시 upsert하는 방식입니다. 전날 실패나 휴장일 주변 결측은 중복 row 없이 보정됩니다. scheduler 자체는 별도 durable retry queue를 만들지 않습니다.
 
 주말에는 기본적으로 새 실행을 건너뜁니다. 이 동작은 `INVESTOR_FLOW_INGEST_SKIP_WEEKENDS=0`으로 끌 수 있습니다.
 
-수동으로 한 번 갱신하려면:
+수급을 수동으로 한 번 갱신하려면:
 
 ```bash
-docker compose exec investor-flow-ingester pnpm --filter @peak-detective/jobs ingest-investor-flows:pykrx -- --market KOSPI
+docker compose exec scheduler pnpm --filter @peak-detective/jobs ingest-investor-flows:pykrx -- --market KOSPI
 ```
 
 ## PostgreSQL 백업과 복구 초안
@@ -126,7 +134,6 @@ docker compose exec -T postgres psql \
 | `web` down | 사용자 접속 실패 | `docker compose logs web` |
 | `postgres` down | DB 의존 화면·수집 실패 | `docker compose logs postgres` |
 | `valkey` down | 시장 스트립 latest/stale read 실패 | `docker compose logs valkey` |
-| `market-strip-warmer` down | 시장 스트립 값 갱신 중단 | `docker compose logs market-strip-warmer` |
-| `investor-flow-ingester` down | KOSPI 수급 일일 수집 중단. 화면은 마지막 저장값 표시 | `docker compose logs investor-flow-ingester` |
+| `scheduler` down | 시장 스트립 값 갱신과 KOSPI 수급 일일 수집 중단. 화면은 마지막 저장값 표시 | `docker compose logs scheduler` |
 
 로컬 서버의 전원, 디스크, 네트워크 장애는 Compose가 해결하지 못합니다. 이런 문제가 반복되면 web, DB, cache, job 중 문제가 되는 부분부터 cloud/managed service로 분리합니다.
