@@ -6,6 +6,8 @@ import type {
 import { investorFlowMarketSchema } from "@peak-detective/core";
 import { z } from "zod";
 
+export * from "./board-service.ts";
+
 export const investorFlowProvider = "pykrx" as const;
 
 export const investorFlowInvestorLabels = {
