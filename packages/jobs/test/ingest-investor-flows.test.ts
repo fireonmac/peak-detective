@@ -1,5 +1,6 @@
 import type {
   FinishJobRunInput,
+  InvestorFlowLatestObservationDateQuery,
   InvestorFlowObservation,
   InvestorFlowObservationRangeQuery,
   InvestorFlowObservationRepository,
@@ -142,7 +143,7 @@ class InMemoryInvestorFlowObservationRepository implements InvestorFlowObservati
   }
 
   async findLatestInvestorFlowObservationDate(
-    query: Pick<InvestorFlowObservationRangeQuery, "market" | "source" | "to">,
+    query: InvestorFlowLatestObservationDateQuery,
   ): Promise<Date | null> {
     return (
       this.observations

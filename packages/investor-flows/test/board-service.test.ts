@@ -1,4 +1,5 @@
 import type {
+  InvestorFlowLatestObservationDateQuery,
   InvestorFlowObservation,
   InvestorFlowObservationRangeQuery,
   InvestorFlowObservationRepository,
@@ -163,9 +164,10 @@ test("investor flow board service can page beyond the former recent-window limit
       from: query.from.toISOString().slice(0, 10),
       to: query.to.toISOString().slice(0, 10),
     })),
-  ).toEqual([
-    { from: "2025-02-01", to: "2025-07-31" },
-    { from: "2024-08-01", to: "2025-01-31" },
+  ).toEqual([{ from: "2025-02-01", to: "2025-07-31" }]);
+  expect(repository.latestDateQueries.map((query) => query.to.toISOString().slice(0, 10))).toEqual([
+    "2026-07-10",
+    "2025-01-31",
   ]);
 });
 
@@ -259,6 +261,7 @@ test("investor flow board service keeps KOSDAQ in missing and failed navigation"
 
 class InMemoryInvestorFlowObservationRepository implements InvestorFlowObservationRepository {
   readonly queries: InvestorFlowObservationRangeQuery[] = [];
+  readonly latestDateQueries: InvestorFlowLatestObservationDateQuery[] = [];
 
   constructor(private readonly observations: InvestorFlowObservation[]) {}
 
@@ -283,8 +286,10 @@ class InMemoryInvestorFlowObservationRepository implements InvestorFlowObservati
   }
 
   async findLatestInvestorFlowObservationDate(
-    query: Pick<InvestorFlowObservationRangeQuery, "market" | "source" | "to">,
+    query: InvestorFlowLatestObservationDateQuery,
   ): Promise<Date | null> {
+    this.latestDateQueries.push(query);
+
     return (
       this.observations
         .filter(

@@ -149,21 +149,19 @@ export function createInvestorFlowBoardService(
         }
 
         const pageRange = pageDateRange(latestObservedOn, normalizedOffset, period);
-        const previousPageRange = pageDateRange(latestObservedOn, normalizedOffset + 1, period);
-        const [observations, previousPageObservations] = await Promise.all([
+        const [observations, previousPageObservedOn] = await Promise.all([
           repository.findInvestorFlowObservationsInRange({
             market,
             from: pageRange.from,
             to: pageRange.to,
           }),
-          repository.findInvestorFlowObservationsInRange({
+          repository.findLatestInvestorFlowObservationDate({
             market,
-            from: previousPageRange.from,
-            to: previousPageRange.to,
+            to: addUtcDays(pageRange.from, -1),
           }),
         ]);
         const rows = aggregateRows(buildRows(observations), period).slice(-rowsPerPage[period]);
-        const hasPreviousPage = previousPageObservations.length > 0;
+        const hasPreviousPage = previousPageObservedOn !== null;
         const navigation = navigationForPage({
           rows,
           offset: normalizedOffset,
