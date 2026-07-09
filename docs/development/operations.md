@@ -80,6 +80,7 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 |---|---|---|---|---|---|
 | `market-strip:warm` | `market-baselines` | `cache-warm` | `yahoo+coinbase` | `valkey` | interval |
 | `investor-flows:ingest-kospi` | `investor-flows` | `data-ingest` | `krx-pykrx` | `postgres` | daily KST |
+| `insider-trades:ingest-sec` | `insider-trades` | `data-ingest` | `sec-edgar` | `postgres` | daily KST |
 | `job-runs:cleanup` | `operations` | `maintenance` | `postgres` | `postgres` | interval |
 
 새 외부 데이터 수집은 기본적으로 `data-ingest` job으로 추가합니다. 화면 요청에서 외부 API를 직접 호출하지 않고, job이 최근 window를 수집해 대상 저장소에 upsert한 뒤 화면은 마지막 정상 데이터를 읽습니다. 단, latest cache만 필요한 market baseline류 작업은 `cache-warm` job으로 scheduler에 남기고 저장 backend만 Valkey를 사용할 수 있습니다.
@@ -100,7 +101,8 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 | 상단 시장 스트립 | app shell header의 USD/KRW, JPY/KRW, WTI, NASDAQ, Gold, BTC/USD | `scheduler-managed` | Valkey latest + stale cache | `market-baselines / cache-warm / yahoo+coinbase / valkey / interval` | Valkey, 짧은 interval | 현재 구조 유지. history가 필요해질 때만 Postgres observation 검토 |
 | KOSPI 수급 | `/investor-flows` 시장 수급 chart | `scheduler-managed` | Postgres `investor_flow_observations` | `investor-flows / data-ingest / krx-pykrx / postgres / daily-kst` | Postgres, 하루 1회 + lookback upsert | KOSDAQ 등 market 확장은 같은 profile로 별도 job 추가 |
 | 한국 반도체 내부자·주요주주 | `/insider-trades` 한국 반도체 탭 | `request-time-temporary` | 현재 화면 요청 중 OpenDART 호출 + 15분 process cache | `insider-trades / data-ingest / opendart-elestock / postgres / daily-kst` | Postgres, 하루 1회 recent-window upsert | OpenDART 저장 모델과 수집 job을 별도 PR로 추가 |
-| 미국 반도체·AI 플랫폼·에너지 내부자 | `/insider-trades` SEC 테마 탭 | `request-time-temporary` | 현재 화면 요청 중 SEC 호출 + 15분 process cache. DB repository와 fixture ingest job은 존재 | `insider-trades / data-ingest / sec-edgar / postgres / daily-kst` | Postgres, 하루 1회 recent-window upsert | live SEC provider를 `ingest-insider-trades`에 연결한 뒤 scheduler 등록 |
+| SEC 내부자 저장 수집 | `/insider-trades` SEC 테마의 향후 DB 조회 모델 | `scheduler-managed` | Postgres `source_filings`, `insider_transactions` | `insider-trades / data-ingest / sec-edgar / postgres / daily-kst` | Postgres, 하루 1회 recent-window upsert | 화면 read path를 DB 조회로 전환 |
+| 미국 반도체·AI 플랫폼·에너지 내부자 화면 | `/insider-trades` SEC 테마 탭 | `request-time-temporary` | 현재 화면 요청 중 SEC 호출 + 15분 process cache | `insider-trades / data-ingest / sec-edgar / postgres / daily-kst` | Postgres, 하루 1회 recent-window upsert | scheduler가 저장한 SEC DB row를 읽도록 route data boundary 전환 |
 | `ingest-insider-trades:fixture` | 내부자 거래 fixture DB smoke | `cli-only` | Postgres `source_filings`, `insider_transactions` | 수동 fixture command | 운영 주기 없음 | 운영 scheduler에 등록하지 않음 |
 | `ingest-market-baselines:fixture` | market baseline fixture observation | `cli-only` | Postgres `indicator_observations` | 수동 fixture command | 운영 주기 없음 | 실제 source 계약 전 운영 scheduler에 등록하지 않음 |
 | `ingest-margin-supply:freesis-file` | 신용·미수·반대매매 후보 수집 | `cli-only` | Postgres `indicator_observations` | 수동 candidate command | 운영 주기 없음 | source 재표시 조건과 제품 surface가 확정되기 전 scheduler 등록 보류 |
@@ -112,11 +114,16 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 - `INVESTOR_FLOW_INGEST_RUN_AT_KST=18:30`: KRX 수급 수집 실행 시각
 - `INVESTOR_FLOW_INGEST_LOOKBACK_DAYS=10`: 수급 수집 lookback 기간
 - `INVESTOR_FLOW_INGEST_SKIP_WEEKENDS=1`: 주말 수급 수집 skip
+- `SEC_USER_AGENT`: SEC EDGAR 요청 식별용 User-Agent
+- `SEC_INSIDER_INGEST_RUN_AT_KST=12:30`: SEC 내부자 거래 수집 실행 시각
+- `SEC_INSIDER_INGEST_SKIP_WEEKENDS=0`: 주말 SEC 수집 skip 여부
+- `SEC_INSIDER_INGEST_MAX_FILINGS_PER_ISSUER=8`: issuer별 최근 Form 4 후보 확인 수
+- `SEC_INSIDER_INGEST_REQUEST_DELAY_MS=250`: SEC 요청 간 기본 지연
 - `SCHEDULER_POLL_INTERVAL_SECONDS=30`: 다음 due job 확인 최대 대기 간격
 - `JOB_RUN_RETENTION_DAYS=30`: 완료된 job run 보존 기간
 - `JOB_RUN_CLEANUP_INTERVAL_SECONDS=86400`: retention cleanup 실행 간격
 
-scheduler가 멈추면 web은 계속 뜰 수 있지만 market strip latest 값과 KOSPI 수급 데이터는 갱신되지 않습니다. 화면은 마지막 저장값 또는 cache 상태를 표시합니다.
+scheduler가 멈추면 web은 계속 뜰 수 있지만 market strip latest 값, KOSPI 수급 데이터, SEC 내부자 저장 데이터는 갱신되지 않습니다. 화면은 마지막 저장값 또는 cache 상태를 표시합니다. 단, `/insider-trades` SEC 화면은 DB read path 전환 전까지 request-time 임시 경로가 남아 있습니다.
 
 market strip을 수동으로 한 번 갱신하려면:
 
