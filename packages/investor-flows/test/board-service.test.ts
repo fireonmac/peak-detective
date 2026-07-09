@@ -121,6 +121,54 @@ test("investor flow board service aggregates weekly rows and preserves hrefs", a
   });
 });
 
+test("investor flow board service can page beyond the former recent-window limit", async () => {
+  const repository = new InMemoryInvestorFlowObservationRepository([
+    ...observationsForDate("2025-01-02", 1),
+    ...observationsForDate("2025-02-03", 2),
+    ...observationsForDate("2025-03-04", 3),
+    ...observationsForDate("2025-04-05", 4),
+    ...observationsForDate("2025-05-06", 5),
+    ...observationsForDate("2025-06-07", 6),
+    ...observationsForDate("2025-07-08", 7),
+    ...observationsForDate("2025-08-09", 8),
+    ...observationsForDate("2025-09-10", 9),
+    ...observationsForDate("2025-10-11", 10),
+    ...observationsForDate("2025-11-12", 11),
+    ...observationsForDate("2025-12-13", 12),
+    ...observationsForDate("2026-01-14", 13),
+    ...observationsForDate("2026-07-08", 14),
+  ]);
+  const service = createInvestorFlowBoardService(repository, {
+    now: () => new Date("2026-07-10T12:00:00.000Z"),
+  });
+
+  const board = await service.getInvestorFlowBoard({ period: "monthly", offset: 2 });
+
+  expect(board.rows.map((row) => row.observedOn)).toEqual([
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+  ]);
+  expect(board.navigation).toEqual({
+    offset: 2,
+    label: "2025-02 ~ 2025-07",
+    previousHref: "/investor-flows?period=monthly&offset=3",
+    nextHref: "/investor-flows?period=monthly&offset=1",
+  });
+  expect(
+    repository.queries.map((query) => ({
+      from: query.from.toISOString().slice(0, 10),
+      to: query.to.toISOString().slice(0, 10),
+    })),
+  ).toEqual([
+    { from: "2025-02-01", to: "2025-07-31" },
+    { from: "2024-08-01", to: "2025-01-31" },
+  ]);
+});
+
 test("investor flow board service reports repository failures", async () => {
   const service = createInvestorFlowBoardService(
     {
@@ -132,6 +180,9 @@ test("investor flow board service reports repository failures", async () => {
       async findInvestorFlowObservationsInRange(
         _query: InvestorFlowObservationRangeQuery,
       ): Promise<InvestorFlowObservation[]> {
+        throw new Error("DB unavailable");
+      },
+      async findLatestInvestorFlowObservationDate(): Promise<Date | null> {
         throw new Error("DB unavailable");
       },
     },
@@ -186,6 +237,9 @@ test("investor flow board service keeps KOSDAQ in missing and failed navigation"
       ): Promise<InvestorFlowObservation[]> {
         throw new Error("DB unavailable");
       },
+      async findLatestInvestorFlowObservationDate(): Promise<Date | null> {
+        throw new Error("DB unavailable");
+      },
     },
     {
       now: () => new Date("2026-07-10T12:00:00.000Z"),
@@ -204,6 +258,8 @@ test("investor flow board service keeps KOSDAQ in missing and failed navigation"
 });
 
 class InMemoryInvestorFlowObservationRepository implements InvestorFlowObservationRepository {
+  readonly queries: InvestorFlowObservationRangeQuery[] = [];
+
   constructor(private readonly observations: InvestorFlowObservation[]) {}
 
   async upsertInvestorFlowObservations(
@@ -215,12 +271,30 @@ class InMemoryInvestorFlowObservationRepository implements InvestorFlowObservati
   async findInvestorFlowObservationsInRange(
     query: InvestorFlowObservationRangeQuery,
   ): Promise<InvestorFlowObservation[]> {
+    this.queries.push(query);
+
     return this.observations.filter(
       (observation) =>
         observation.market === query.market &&
         observation.observedOn >= query.from &&
         observation.observedOn <= query.to &&
         (query.source === undefined || observation.source === query.source),
+    );
+  }
+
+  async findLatestInvestorFlowObservationDate(
+    query: Pick<InvestorFlowObservationRangeQuery, "market" | "source" | "to">,
+  ): Promise<Date | null> {
+    return (
+      this.observations
+        .filter(
+          (observation) =>
+            observation.market === query.market &&
+            observation.observedOn <= query.to &&
+            (query.source === undefined || observation.source === query.source),
+        )
+        .sort((left, right) => right.observedOn.getTime() - left.observedOn.getTime())[0]
+        ?.observedOn ?? null
     );
   }
 }

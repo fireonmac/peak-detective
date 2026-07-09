@@ -140,6 +140,22 @@ class InMemoryInvestorFlowObservationRepository implements InvestorFlowObservati
         (query.source === undefined || observation.source === query.source),
     );
   }
+
+  async findLatestInvestorFlowObservationDate(
+    query: Pick<InvestorFlowObservationRangeQuery, "market" | "source" | "to">,
+  ): Promise<Date | null> {
+    return (
+      this.observations
+        .filter(
+          (observation) =>
+            observation.market === query.market &&
+            observation.observedOn <= query.to &&
+            (query.source === undefined || observation.source === query.source),
+        )
+        .sort((left, right) => right.observedOn.getTime() - left.observedOn.getTime())[0]
+        ?.observedOn ?? null
+    );
+  }
 }
 
 class InMemoryJobRunRepository implements JobRunRepository {
