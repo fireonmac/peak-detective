@@ -27,7 +27,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
       ) : null}
       <ProductHeader marketStrip={marketStrip} />
 
-      <SiteContainer className="flex-1 py-5">
+      <SiteContainer className="flex-1 pb-10 pt-5 sm:pb-12">
         <div className="space-y-3">
           <SiteAdPlacement config={adPlacement} />
           {children}
@@ -113,21 +113,37 @@ function changeClassName(value: number | null): string {
 
 export function ProductFooter() {
   return (
-    <footer aria-label="사이트 푸터" className="border-t border-zinc-800 bg-zinc-950 text-zinc-400">
-      <SiteContainer className="grid gap-6 py-8 text-xs font-medium leading-relaxed sm:grid-cols-[13rem_1fr] sm:gap-8 sm:py-10">
-        <div className="flex items-center sm:border-r sm:border-zinc-800 sm:pr-8">
-          <ProductLogo className="h-auto text-zinc-500 hover:opacity-100" />
+    <footer aria-label="사이트 푸터" className="border-t border-border bg-foreground text-background/50 dark:bg-background dark:text-foreground/50">
+      <SiteContainer className="grid gap-7 py-9 text-[13px] font-medium leading-6 sm:grid-cols-[12rem_1fr] sm:gap-10 sm:py-11">
+        <div className="flex items-start sm:border-r sm:border-background/10 sm:pr-8 dark:sm:border-foreground/10">
+          <ProductLogo className="h-7 text-background/40 hover:opacity-90 dark:text-foreground/40" />
         </div>
-        <div className="max-w-3xl space-y-3">
-          <p>
-            고점탐정은 공개 시장 자료와 원천 링크를 정리해 보여주는 관찰 도구입니다. 모든
-            정보는 지연되거나 누락될 수 있으며, 투자 판단의 최종 책임은 사용자에게 있습니다.
+        <div className="max-w-3xl space-y-5">
+          <p className="max-w-2xl text-background/50 dark:text-foreground/50">
+            고점탐정(peakdetective.com)의 컨텐츠는 사용자의 그 어떠한 투자 판단에 대해서도 책임을 부담하지 않습니다. 모든 판단의 최종 책임은 사용자에게 있으므로 투자 판단에 본 사이트를 참고할 시 유의하시기 바랍니다.
           </p>
-          <p className="text-zinc-500">
-            서비스 정보 <span aria-hidden="true">|</span> 개인정보처리방침{" "}
-            <span aria-hidden="true">|</span> 문의
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-background/35 dark:text-foreground/35">
+            <span>서비스 정보</span>
+            <span aria-hidden="true" className="text-background/20 dark:text-foreground/20">
+              |
+            </span>
+            <span>개인정보처리방침</span>
+            <span aria-hidden="true" className="text-background/20 dark:text-foreground/20">
+              |
+            </span>
+            <span>문의</span>
           </p>
-          <p className="font-semibold text-zinc-300">피드백 또는 광고 문의: 채널 준비 중</p>
+          <p className="border-t border-background/10 pt-4 text-xs font-semibold text-background/50 dark:border-foreground/10 dark:text-foreground/50">
+            피드백 또는 광고 문의:{" "}
+            <a
+              className="text-background underline decoration-background/40 underline-offset-4 transition hover:decoration-background dark:text-foreground dark:decoration-foreground/40 dark:hover:decoration-foreground"
+              href="https://t.me/peakdetective"
+              rel="noreferrer"
+              target="_blank"
+            >
+              t.me/peakdetective
+            </a>
+          </p>
         </div>
       </SiteContainer>
     </footer>
