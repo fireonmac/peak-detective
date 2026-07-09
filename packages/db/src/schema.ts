@@ -26,6 +26,7 @@ export const jobRunStatus = pgEnum("job_run_status", [
   "succeeded",
   "failed",
   "partial",
+  "skipped",
 ]);
 
 export const sourceFilingParseStatus = pgEnum("source_filing_parse_status", [
@@ -126,6 +127,7 @@ export const jobRuns = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     kind: text("kind").notNull(),
     target: text("target"),
+    scheduledFor: timestamp("scheduled_for", { withTimezone: true }),
     startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
     status: jobRunStatus("status").notNull(),
@@ -135,6 +137,28 @@ export const jobRuns = pgTable(
   },
   (table) => ({
     kindStartedAtIndex: index("job_runs_kind_started_at_idx").on(table.kind, table.startedAt),
+    kindScheduledForIndex: index("job_runs_kind_scheduled_for_idx").on(table.kind, table.scheduledFor),
+  }),
+);
+
+export const jobStatuses = pgTable(
+  "job_status",
+  {
+    jobName: text("job_name").primaryKey(),
+    lastRunId: uuid("last_run_id").references(() => jobRuns.id, { onDelete: "set null" }),
+    lastStatus: jobRunStatus("last_status").notNull(),
+    lastScheduledFor: timestamp("last_scheduled_for", { withTimezone: true }),
+    lastStartedAt: timestamp("last_started_at", { withTimezone: true }),
+    lastFinishedAt: timestamp("last_finished_at", { withTimezone: true }),
+    lastSucceededAt: timestamp("last_succeeded_at", { withTimezone: true }),
+    lastFailedAt: timestamp("last_failed_at", { withTimezone: true }),
+    nextScheduledFor: timestamp("next_scheduled_for", { withTimezone: true }),
+    errorSummary: text("error_summary"),
+    metadata: jsonb("metadata").notNull().default(sql`'{}'::jsonb`),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    nextScheduledForIndex: index("job_status_next_scheduled_for_idx").on(table.nextScheduledFor),
   }),
 );
 

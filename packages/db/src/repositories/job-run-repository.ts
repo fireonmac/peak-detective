@@ -17,6 +17,7 @@ export class DrizzleJobRunRepository implements JobRunRepository {
       .values({
         kind: input.kind,
         target: input.target ?? null,
+        scheduledFor: input.scheduledFor ?? null,
         status: "running",
         metadata: input.metadata ?? {},
       })
@@ -51,6 +52,7 @@ function toCoreJobRun(row: typeof jobRuns.$inferSelect): JobRun {
     id: row.id,
     kind: row.kind,
     target: row.target,
+    scheduledFor: row.scheduledFor,
     startedAt: row.startedAt,
     finishedAt: row.finishedAt,
     status: row.status,

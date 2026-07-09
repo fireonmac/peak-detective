@@ -118,13 +118,14 @@ export interface IndicatorObservationRepository {
   findIndicatorObservationsInRange(query: IndicatorObservationRangeQuery): Promise<IndicatorObservation[]>;
 }
 
-export const jobRunStatusSchema = z.enum(["running", "succeeded", "failed", "partial"]);
+export const jobRunStatusSchema = z.enum(["running", "succeeded", "failed", "partial", "skipped"]);
 export type JobRunStatus = z.infer<typeof jobRunStatusSchema>;
 
 export const jobRunSchema = z.object({
   id: z.string(),
   kind: z.string(),
   target: z.string().nullable(),
+  scheduledFor: z.date().nullable(),
   startedAt: z.date(),
   finishedAt: z.date().nullable(),
   status: jobRunStatusSchema,
@@ -137,6 +138,7 @@ export type JobRun = z.infer<typeof jobRunSchema>;
 export const startJobRunInputSchema = z.object({
   kind: z.string(),
   target: z.string().nullable().optional(),
+  scheduledFor: z.date().nullable().optional(),
   metadata: sourceMetadataSchema.optional(),
 });
 export type StartJobRunInput = z.infer<typeof startJobRunInputSchema>;
@@ -155,6 +157,35 @@ export interface JobRunRepository {
   startJobRun(input: StartJobRunInput): Promise<JobRun>;
   finishJobRun(input: FinishJobRunInput): Promise<JobRun>;
 }
+
+export const jobStatusSchema = z.object({
+  jobName: z.string(),
+  lastRunId: z.string().nullable(),
+  lastStatus: jobRunStatusSchema.exclude(["running"]),
+  lastScheduledFor: z.date().nullable(),
+  lastStartedAt: z.date().nullable(),
+  lastFinishedAt: z.date().nullable(),
+  lastSucceededAt: z.date().nullable(),
+  lastFailedAt: z.date().nullable(),
+  nextScheduledFor: z.date().nullable(),
+  errorSummary: z.string().nullable(),
+  metadata: sourceMetadataSchema,
+  updatedAt: z.date(),
+});
+export type JobStatus = z.infer<typeof jobStatusSchema>;
+
+export const upsertJobStatusInputSchema = z.object({
+  jobName: z.string(),
+  lastRunId: z.string().nullable().optional(),
+  lastStatus: jobRunStatusSchema.exclude(["running"]),
+  lastScheduledFor: z.date().nullable().optional(),
+  lastStartedAt: z.date().nullable().optional(),
+  lastFinishedAt: z.date().nullable().optional(),
+  nextScheduledFor: z.date().nullable().optional(),
+  errorSummary: z.string().nullable().optional(),
+  metadata: sourceMetadataSchema.optional(),
+});
+export type UpsertJobStatusInput = z.infer<typeof upsertJobStatusInputSchema>;
 
 export const investorFlowMarketSchema = z.enum(["KOSPI", "KOSDAQ"]);
 export type InvestorFlowMarket = z.infer<typeof investorFlowMarketSchema>;

@@ -67,4 +67,4 @@ RUN apt-get update \
   && python3 -m pip install --break-system-packages --no-cache-dir -r packages/jobs/requirements.txt \
   && rm -rf /var/lib/apt/lists/*
 
-CMD ["pnpm", "--filter", "@peak-detective/jobs", "market-strip:warm"]
+CMD ["pnpm", "--filter", "@peak-detective/jobs", "scheduler"]

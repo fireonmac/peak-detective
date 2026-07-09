@@ -10,7 +10,7 @@
 | 현재 목표 | Zod Source Parser Hardening |
 | 활성 계획 | 없음 |
 | 대기 계획 | [Phase 5 Zod Source Parser Hardening](pending/2026-07-09-zod-source-parser-hardening.md) |
-| 마지막 완료 작업 | [Phase 5 수급 손바뀜 계약 확정과 pykrx 검증 V0](completed/2026-07-09-investor-flow-v0.md) |
+| 마지막 완료 작업 | [Phase 5 Unified Job Scheduler](completed/2026-07-09-unified-job-scheduler.md) |
 | 차단 사항 | 없음 |
 | 다음 작업 | Zod Source Parser Hardening |
 
