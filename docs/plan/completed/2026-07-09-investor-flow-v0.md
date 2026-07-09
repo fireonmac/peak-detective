@@ -1,8 +1,9 @@
 ---
 id: 2026-07-09-investor-flow-v0
 phase: 5
-status: pending
+status: completed
 updated: 2026-07-09
+completed: 2026-07-09
 ---
 
 # Phase 5 — 수급 손바뀜 계약 확정과 pykrx 검증 V0
@@ -13,10 +14,10 @@ updated: 2026-07-09
 - 현재 Phase: Phase 5
 - 목표: 개인·외국인·기관·연기금의 매수·매도 흐름을 `/investor-flows` 전용 페이지에서 보여주는 제품·저장·UI·코드 경계를 확정하고, pykrx를 1차 수집 후보로 검증한다.
 - 관련 컨텍스트: [지표와 점수화 원칙](../../product/README.md#지표와-점수화-원칙), [시장 기준선](../../product/README.md#시장-기준선), [화면과 페이지 후보](../../product/surfaces.md#정보-구조), [데이터 모델](../../development/architecture.md#데이터-모델), [데이터 신뢰도 표현](../../development/design.md#데이터-신뢰도-표현), [디자인 시스템 기준](../../development/design.md#디자인-시스템-기준), [홈 README](../../../apps/web/src/app/README.md), [무료 공개 지표 전환 V0](../completed/phase-5-free-public-signals-v0.md)
-- 허용 변경 범위: 이 실행 계획, `docs/plan/roadmap.md`, `docs/product/surfaces.md`, source 후보 조사 기록, 수급 전용 domain/package 경계 초안
-- 변경 금지 범위: `packages/market-baselines`에 수급 계약 추가, KRX live HTTP 수집 구현, DB migration, ingestion job, Redis/Valkey cache 구현, 홈 chart surface 구현, 투자 추천·매수·매도 신호화
-- 완료 조건: 확정된 수급 손바뀜 제품 계약과 남은 pykrx 검증 항목이 분리되고, pykrx의 데이터 shape·운영 안정성·source 리스크 guardrail에 따라 다음 구현 범위가 결정된다.
-- 실행할 검증: `node scripts/harness/check-docs.mjs`, 문서 diff self-review. 하네스가 바뀌면 `pnpm test:harness`를 추가한다.
+- 허용 변경 범위: 이 실행 계획, `docs/plan/roadmap.md`, `docs/product/surfaces.md`, 제품·개발 결정 기록, 수급 전용 package, Postgres schema와 migration, 수집 job, `/investor-flows` route-local README와 page
+- 변경 금지 범위: `packages/market-baselines`에 수급 계약 추가, 브라우저 직접 KRX 호출, 사용자 요청 중 KRX/pykrx 호출, Redis/Valkey 원천 cache 구현, 홈 chart surface 구현, 투자 추천·매수·매도 신호화
+- 완료 조건: 수급 손바뀜 제품 계약과 pykrx source guardrail이 확정되고, 수급 전용 package, Postgres 저장, 수집 job, `/investor-flows` 첫 화면이 구현되어 검증된다.
+- 실행한 검증: `node scripts/harness/check-docs.mjs`, `CI=true pnpm --filter @peak-detective/investor-flows test`, `CI=true pnpm --filter @peak-detective/investor-flows typecheck`, `CI=true pnpm --dir packages/jobs exec vitest run test/ingest-investor-flows.test.ts`, `CI=true pnpm --filter @peak-detective/db test`, `CI=true pnpm --filter @peak-detective/jobs test`, `CI=true pnpm typecheck`, `CI=true pnpm --filter web test`, `CI=true pnpm lint`, `git diff --check`
 
 ## 제품 질문
 
@@ -144,23 +145,23 @@ interface InvestorFlowSource {
 }
 ```
 
-연기금은 제품 범위에서 기관의 하위 주체다. 화면에서는 기관합계와 별도 트랙으로 비교하되, 기관이 아닌 독립 대분류처럼 설명하지 않는다.
+연기금은 제품 범위에서 기관의 하위 주체다. 저장 데이터에는 별도 트랙으로 보존하지만, 첫 화면에서는 기관 합계 안에 포함해 개인·외국인·기관 3개 트랙만 노출한다.
 
 ## Page와 UI 계약
 
 shadcn `Chart`는 이 계획에 넣을 수 있다. 다만 새 디자인 결정이 아니라 이미 승인된 UI primitive를 수급 surface에서 사용할지의 구현 선택으로 기록한다.
 
-수급 손바뀜은 `/insider-trades`와 같은 레벨의 전용 페이지인 `/investor-flows`에서 보여준다. 이 페이지는 개인·외국인·기관·연기금의 매수·매도·순매수 흐름을 정리하는 수급 보드이며, `/indicators`의 넓은 후보 지표 목록 안에 묻지 않는다.
+수급 손바뀜은 `/insider-trades`와 같은 레벨의 전용 페이지인 `/investor-flows`에서 보여준다. 이 페이지는 개인·외국인·기관의 매수·매도·순매수 흐름을 정리하는 수급 보드이며, `/indicators`의 넓은 후보 지표 목록 안에 묻지 않는다.
 
 `/investor-flows`는 source·저장 Gate 통과 전에는 공개 구현하지 않는다. V0 구현 시 route-local README가 화면 계약을 소유한다.
 
-첫 화면에서 가장 먼저 보여줄 것은 일간 KOSPI 수급이다. 사용자는 최소 최근 1주일의 거래일을 가로 흐름으로 한눈에 보고, 각 날짜에서 개인·외국인·기관합계·연기금이 순매수였는지 순매도였는지 즉시 비교할 수 있어야 한다.
+첫 화면에서 가장 먼저 보여줄 것은 일간 KOSPI 수급이다. 사용자는 최소 최근 1주일의 거래일을 가로 흐름으로 한눈에 보고, 각 날짜에서 개인·외국인·기관이 순매수였는지 순매도였는지 즉시 비교할 수 있어야 한다.
 
 초기 UI 우선순위:
 
 1. KOSPI 일간 순매수 흐름: 최근 1주일 이상을 기본 표시한다.
-2. 투자자 트랙: 개인, 외국인, 기관합계, 연기금을 같은 날짜축에 둔다.
-3. 상세 값: tooltip 또는 보조 표에서 매수대금, 매도대금, 순매수대금을 함께 확인한다.
+2. 투자자 트랙: 개인, 외국인, 기관을 같은 날짜축에 둔다.
+3. 상세 값: hover tooltip에서 매수대금, 매도대금, 순매수대금을 함께 확인한다.
 4. 집계 전환: 일간이 기본이고, 주간·월간·연간은 일간 원천값을 묶은 view로 제공한다.
 5. KOSDAQ과 종목별·업종별 drill-down은 V0 이후 확장으로 둔다.
 
@@ -173,7 +174,7 @@ shadcn `Chart`는 이 계획에 넣을 수 있다. 다만 새 디자인 결정�
 주의할 점:
 
 - Chart 선택이 source·저장 계약보다 앞서면 안 된다.
-- 색상만으로 개인·외국인·기관·연기금을 구분하지 않고 label과 tooltip을 함께 둔다.
+- 색상만으로 개인·외국인·기관을 구분하지 않고 label과 tooltip을 함께 둔다.
 - 모바일에서는 한 화면에 모든 값을 우겨 넣지 않고 누적/일별, 투자자 그룹을 분리할 수 있어야 한다.
 
 ## 작업 순서
@@ -223,7 +224,7 @@ pykrx는 폐기하지 않는다. 다만 Python 3.9에서 설치된 `pykrx==1.0.5
 - [x] KRX 법적고지를 확인해 사전 동의 없는 재표시 금지 위험을 기록함
 - [x] KRX 원천 데이터의 제한적 스크래핑 리스크를 accepted-risk source 결정으로 기록함
 - [x] 브라우저 직접 요청 금지, 서버 job 저빈도 수집, Postgres-only UI 조회 guardrail을 기록함
-- [ ] 수급 전용 package, Postgres schema, ingestion job, `/investor-flows` page를 구현함
+- [x] 수급 전용 package, Postgres schema, ingestion job, `/investor-flows` page를 구현함
 
 ## 진행 로그
 
@@ -297,3 +298,28 @@ pykrx는 폐기하지 않는다. 다만 Python 3.9에서 설치된 `pykrx==1.0.5
   - 사용자는 수급 데이터의 공공적 성격과 초기 제품 검증 범위를 고려해 제한적 스크래핑 리스크를 감수하기로 했다.
   - `/investor-flows` V0는 브라우저 직접 요청 없이, 서버 job의 저빈도 수집과 Postgres 저장값 재표시 방식으로 진행한다.
   - 사용자 요청 중 KRX 호출, 브라우저 직접 KRX 호출, 원천 응답 전체 재배포는 금지한다.
+
+### 2026-07-09 — `/investor-flows` V0 구현
+
+- 상태: 완료
+- 구현:
+  - `packages/investor-flows`를 추가해 pykrx 상세 수급 응답을 provider 독립 observation input으로 정규화한다.
+  - `investor_flow_observations` migration과 Drizzle repository를 추가했다.
+  - `@peak-detective/jobs`에 `ingest-investor-flows` service, fixture provider, pykrx Python adapter, CLI를 추가했다.
+  - `/investor-flows` route-local README, DB 기반 data loader, shadcn Chart 기반 3트랙 순매수 bar chart, 날짜별 hover tooltip, 7거래일 단위 이전/다음 이동을 추가했다.
+  - 사이트 navigation에 `/investor-flows`를 추가했다.
+- Guardrail:
+  - 웹 route는 KRX나 pykrx를 직접 호출하지 않는다.
+  - 사용자 요청 중 외부 수집을 하지 않고 Postgres 저장값만 조회한다.
+  - pykrx 호출은 job CLI 경계에만 둔다.
+- 검증:
+  - `node scripts/harness/check-docs.mjs` 통과
+  - `CI=true pnpm --filter @peak-detective/investor-flows test` 통과
+  - `CI=true pnpm --filter @peak-detective/investor-flows typecheck` 통과
+  - `CI=true pnpm --dir packages/jobs exec vitest run test/ingest-investor-flows.test.ts` 통과
+  - `CI=true pnpm --filter @peak-detective/db test` 통과
+  - `CI=true pnpm --filter @peak-detective/jobs test` 통과
+  - `CI=true pnpm typecheck` 통과
+  - `CI=true pnpm --filter web test` 통과
+  - `CI=true pnpm lint` 통과
+  - `git diff --check` 통과
