@@ -2,6 +2,7 @@ export { getStoredInvestorFlowBoard as getInvestorFlowBoard } from "../../_lib/i
 export type {
   InvestorFlowBoard,
   InvestorFlowBoardInvestorKey,
+  InvestorFlowMarket,
   InvestorFlowBoardRow,
   InvestorFlowBoardStatus,
   InvestorFlowPeriod,

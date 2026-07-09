@@ -7,13 +7,16 @@ import {
   createInvestorFlowBoardFailure,
   createInvestorFlowBoardService,
   type InvestorFlowBoard,
+  type InvestorFlowMarket,
   type InvestorFlowPeriod,
 } from "@peak-detective/investor-flows";
 
 export async function getStoredInvestorFlowBoard({
+  market = "KOSPI",
   offset = 0,
   period = "daily",
 }: {
+  market?: InvestorFlowMarket;
   offset?: number;
   period?: InvestorFlowPeriod;
 } = {}): Promise<InvestorFlowBoard> {
@@ -25,9 +28,9 @@ export async function getStoredInvestorFlowBoard({
       new DrizzleInvestorFlowObservationRepository(createDbClient(pool)),
     );
 
-    return await service.getInvestorFlowBoard({ offset, period });
+    return await service.getInvestorFlowBoard({ market, offset, period });
   } catch (error) {
-    return createInvestorFlowBoardFailure(error, { offset, period });
+    return createInvestorFlowBoardFailure(error, { market, offset, period });
   } finally {
     await pool?.end();
   }

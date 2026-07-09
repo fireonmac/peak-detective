@@ -17,7 +17,7 @@ export class FixtureInvestorFlowProviderClient implements InvestorFlowProviderCl
     const payload = {
       market: query.market,
       receivedAt: query.receivedAt,
-      sourceUrl: "fixture://investor-flows/kospi",
+      sourceUrl: `fixture://investor-flows/${query.market.toLowerCase()}`,
       sections: defaultSections(),
       ...this.payload,
     } satisfies PykrxTradingValuePayload;

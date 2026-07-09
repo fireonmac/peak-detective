@@ -29,18 +29,22 @@ export function InvestorFlowBoard({ board }: { board: InvestorFlowBoardModel }) 
 
 function MarketTabs({ board }: { board: InvestorFlowBoardModel }) {
   return (
-    <Tabs value={board.market.toLowerCase()} className="overflow-visible">
+    <Tabs value={board.market} className="overflow-visible">
       <TabsList
         aria-label="시장 선택"
         className="h-9 w-fit justify-start gap-5 overflow-visible bg-transparent p-0"
         variant="line"
       >
-        <TabsTrigger
-          className="h-9 flex-none! shrink-0 rounded-none px-0 text-sm font-semibold text-muted-foreground after:!bottom-0 after:!h-0.5 after:bg-foreground data-[state=active]:text-foreground data-[state=active]:after:opacity-100"
-          value="kospi"
-        >
-          코스피
-        </TabsTrigger>
+        {board.markets.map((market) => (
+          <TabsTrigger
+            asChild
+            className="h-9 flex-none! shrink-0 rounded-none px-0 text-sm font-semibold text-muted-foreground after:!bottom-0 after:!h-0.5 after:bg-foreground data-[state=active]:text-foreground data-[state=active]:after:opacity-100"
+            key={market.value}
+            value={market.value}
+          >
+            <a href={market.href}>{market.label}</a>
+          </TabsTrigger>
+        ))}
       </TabsList>
     </Tabs>
   );

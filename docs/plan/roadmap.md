@@ -10,7 +10,7 @@
 | 현재 목표 | 다음 작업 선정 |
 | 활성 계획 | 없음 |
 | 대기 계획 | 없음 |
-| 마지막 완료 작업 | [Phase 5 Market Strip Web Read Boundary](completed/2026-07-09-market-strip-web-read-boundary.md) |
+| 마지막 완료 작업 | [Phase 5 KOSDAQ Investor Flows](completed/2026-07-10-investor-flow-kosdaq.md) |
 | 차단 사항 | 없음 |
 | 다음 작업 | 미정 |
 

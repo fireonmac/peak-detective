@@ -21,7 +21,7 @@ test("scheduler job factory includes the SEC insider trade ingest job", () => {
       intervalMs: 60_000,
     },
     investorFlow: {
-      market: "KOSPI",
+      markets: ["KOSPI", "KOSDAQ"],
       runAtKst: { hour: 18, minute: 30 },
       lookbackDays: 10,
       skipWeekends: true,
@@ -41,6 +41,7 @@ test("scheduler job factory includes the SEC insider trade ingest job", () => {
   expect(jobs.map((job) => job.name)).toEqual([
     "market-strip:warm",
     "investor-flows:ingest-kospi",
+    "investor-flows:ingest-kosdaq",
     "insider-trades:ingest-sec",
     "job-runs:cleanup",
   ]);
