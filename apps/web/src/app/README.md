@@ -26,16 +26,16 @@ Next.js App Router의 route, root layout, app-level shell 조립부만 둔다.
 
 - shell 렌더링은 `getCachedMarketStripSnapshot`을 사용해 TTL cache를 먼저 조회한다.
 - shell 렌더링 경로는 cache read-only다. cache miss에서 Yahoo나 Coinbase를 직접 호출하지 않는다.
-- 기본 source는 Yahoo Finance chart 계열의 yfinance-compatible symbol이다: `KRW=X`, `JPYKRW=X`, `CL=F`, `^IXIC`, `GC=F`. `BTC/USD` warm job은 Coinbase public ticker를 우선 사용한다.
+- 표시 source와 source key 계약은 `market-baselines`와 jobs의 warm job이 소유한다.
 - 기본 TTL은 5분이고 stale TTL은 30분이다. fresh cache가 만료되고 stale cache가 남아 있으면 마지막 정상 값을 `delayed` 상태로 표시한다.
-- 운영 cache는 `MarketStripCacheStore` Redis/Valkey adapter를 사용한다. 로컬 fallback은 새 infra 없이 동작하는 프로세스 TTL cache다.
+- 운영 cache는 Redis/Valkey reader adapter를 사용한다. cache URL이 없으면 외부 source를 호출하지 않고 missing 상태를 렌더한다.
 - 개발 환경에서 `MARKET_STRIP_CACHE_URL`이 없으면 Docker Compose의 기본 Valkey 주소 `redis://localhost:56379`를 먼저 사용한다.
 - source 갱신은 Local Production Compose의 통합 `scheduler`가 등록한 `market-strip:warm` job이 수행하며, 필요하면 `pnpm --filter @peak-detective/jobs market-strip:warm` command로 수동 실행한다.
 - PostgreSQL은 latest hot cache보다 관측 이력·감사·backfill 저장소로 사용한다.
 - `실시간`이라고 표현하지 않고 source 기준 시각, cache 정책, 실패 상태를 item별로 유지한다.
 - 테스트 환경에서는 외부 네트워크를 호출하지 않고 fallback strip을 렌더한다.
-- source 접근은 `MarketStripProvider` 경계 뒤에 둔다. Yahoo provider는 무료 비공식 current-ish source이며, 유료 vendor는 같은 item contract로 교체한다.
-- item 정의는 provider id, source key, formatter, optional derive function으로 구성한다. UI는 provider 이름이나 원본 응답 형식을 알지 않는다.
+- source 접근과 provider 조립은 jobs의 `market-strip:warm` 경계에 둔다. 웹은 provider 이름이나 원본 응답 형식을 알지 않는다.
+- UI는 provider 이름이나 원본 응답 형식을 알지 않는다.
 
 ## Advertising
 
