@@ -10,7 +10,7 @@ import type {
   SchedulerRecordFinishedInput,
   SchedulerRecordSkippedInput,
   SchedulerStatusRecorder,
-} from "./scheduler.js";
+} from "../scheduler/scheduler.js";
 
 export class DbSchedulerStatusRecorder implements SchedulerStatusRecorder {
   constructor(
