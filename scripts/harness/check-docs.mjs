@@ -438,16 +438,17 @@ function gitChangedFilesAgainstBase(baseRef = "origin/main") {
   return [...files].sort();
 }
 
-export function branchChangesRequirePlanRecord(changedFiles) {
+export function branchChangesRequireCompletedPlanRecord(changedFiles) {
   const hasImplementationOrOpsChange = changedFiles.some((file) =>
     PLAN_RECORD_REQUIRED_CHANGE_PATTERNS.some((pattern) => pattern.test(file)),
   );
 
   if (!hasImplementationOrOpsChange) return false;
 
-  return !changedFiles.some((file) =>
-    file.startsWith("docs/plan/active/") || file.startsWith("docs/plan/completed/"),
-  );
+  const hasCompletedPlanRecord = changedFiles.some((file) => file.startsWith("docs/plan/completed/"));
+  const hasActivePlanRecord = changedFiles.some((file) => file.startsWith("docs/plan/active/"));
+
+  return !hasCompletedPlanRecord || hasActivePlanRecord;
 }
 
 function isActiveMarkdown(file) {
@@ -837,12 +838,12 @@ const rules = [
     },
   },
   {
-    name: "Implementation branches carry an active or completed plan record",
+    name: "Implementation branches carry a completed plan record",
     run(ctx) {
-      if (!branchChangesRequirePlanRecord(ctx.changedFilesAgainstMain)) return;
+      if (!branchChangesRequireCompletedPlanRecord(ctx.changedFilesAgainstMain)) return;
 
       fail(
-        "docs/plan: branch changes implementation or operations files but does not add/update docs/plan/active or docs/plan/completed. Current PR work needs an active/completed plan record; pending is only for future candidates.",
+        "docs/plan: branch changes implementation or operations files but does not have exactly a completed plan record for PR completion. Add/update docs/plan/completed and do not leave docs/plan/active changes; pending is only for future candidates.",
       );
     },
   },
