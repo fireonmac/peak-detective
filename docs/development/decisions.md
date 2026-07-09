@@ -155,7 +155,7 @@
 - 상태: 채택
 - 맥락: Local Production Compose에 `market-strip-warmer`와 `investor-flow-ingester`가 별도 컨테이너로 추가되면서, 앞으로 job이 늘어날수록 컨테이너·로그·운영 확인 지점이 job 수만큼 증가할 위험이 생겼다. 동시에 지금 단계의 job은 저빈도 수집과 cache warmup 중심이라 durable queue, worker pool, priority queue를 직접 만들 필요는 아직 없다.
 - 선택지: job별 컨테이너 유지 / 단일 scheduler 컨테이너와 얇은 실행 기록 직접 구현 / pg-boss 즉시 도입 / BullMQ 즉시 도입
-- 결정: 초기 운영은 단일 `scheduler` 컨테이너가 코드 기반 job registry를 읽고 due job을 순차 실행하는 구조로 정리한다. DB에는 pending queue를 만들지 않고 `job_runs`와 `job_status` 같은 실행 결과와 최신 상태만 저장한다. 같은 job 중복 실행은 PostgreSQL advisory lock으로 막고, 여러 job이 같은 tick에 due 되면 메모리 배열에서 priority 순으로 순차 실행한다.
+- 결정: 초기 운영은 단일 `scheduler` 컨테이너가 코드 기반 job registry를 읽고 due job을 순차 실행하는 구조로 정리한다. DB에는 pending queue를 만들지 않고 `job_runs`와 `job_status` 같은 실행 결과와 최신 상태만 저장한다. 같은 job 중복 실행은 PostgreSQL advisory lock으로 막고, 여러 job이 같은 tick에 due 되면 메모리 배열에서 priority 순으로 순차 실행한다. 반복 background 작업은 저장 backend가 Postgres든 Valkey든 scheduler registry에 등록하고, job profile에 domain, category, source, storage, cadence, freshness policy를 명시한다.
 - 선택 이유: 하나의 로그 표면과 실행기로 운영 복잡도를 낮추면서, scheduler·lock·idempotency·실행 이력의 기본 문제를 직접 경험할 수 있다. Postgres MVCC와 짧은 upsert transaction을 전제로 하면 현재 읽기 요청과 저빈도 job 쓰기 부하는 충돌 가능성이 낮다. pg-boss는 이 경험 뒤에 retry/backoff, durable queue, dead letter, dashboard가 실제로 필요해질 때 비교 학습과 이행 대상으로 남긴다.
 - 포기한 것: 이번 단계에서 직접 queue table, missed-run replay, worker pool, retry/backoff engine, dead letter queue, dashboard를 구현하지 않는다. pg-boss나 BullMQ도 즉시 도입하지 않는다.
 - 재검토 트리거: job별 retry/backoff가 달라짐, 실패 job 수동 재실행이 필요함, 여러 worker가 같은 queue를 나눠 처리해야 함, missed run 보정이 필요함, dead letter가 필요함, job 상태 dashboard가 필요함, advisory lock과 수동 상태 관리가 지저분해짐.

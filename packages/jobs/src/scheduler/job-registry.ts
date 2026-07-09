@@ -69,6 +69,17 @@ function createMarketStripWarmJob(
   return {
     name: "market-strip:warm",
     description: "Warm market strip latest cache",
+    profile: {
+      domain: "market-baselines",
+      category: "cache-warm",
+      source: "yahoo+coinbase",
+      storage: "valkey",
+      cadence: {
+        kind: "interval",
+        intervalMs: config.marketStrip.intervalMs,
+      },
+      freshnessPolicy: "latest-cache-with-stale-fallback",
+    },
     priority: 10,
     runImmediately: true,
     nextRunAfter: (after) => new Date(after.getTime() + config.marketStrip.intervalMs),
@@ -158,6 +169,19 @@ function createInvestorFlowJob(
   return {
     name: jobName,
     description: `Ingest ${config.investorFlow.market} investor flows`,
+    profile: {
+      domain: "investor-flows",
+      category: "data-ingest",
+      source: "krx-pykrx",
+      storage: "postgres",
+      cadence: {
+        kind: "daily-kst",
+        hour: config.investorFlow.runAtKst.hour,
+        minute: config.investorFlow.runAtKst.minute,
+        skipWeekends: config.investorFlow.skipWeekends,
+      },
+      freshnessPolicy: "daily-after-market-close",
+    },
     priority: 20,
     nextRunAfter: (after) => nextInvestorFlowScheduledRun(after, config.investorFlow),
     run: async (context) => {
@@ -204,6 +228,17 @@ function createJobRunCleanupJob(
   return {
     name: "job-runs:cleanup",
     description: "Delete expired job run history",
+    profile: {
+      domain: "operations",
+      category: "maintenance",
+      source: "postgres",
+      storage: "postgres",
+      cadence: {
+        kind: "interval",
+        intervalMs: config.retention.cleanupIntervalMs,
+      },
+      freshnessPolicy: "retention-window",
+    },
     priority: 90,
     runImmediately: true,
     nextRunAfter: (after) => new Date(after.getTime() + config.retention.cleanupIntervalMs),

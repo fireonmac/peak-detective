@@ -74,6 +74,16 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 
 여러 job이 같은 tick에 due 되면 priority와 registry 등록 순서대로 순차 실행합니다. due 목록은 DB에 pending queue로 저장하지 않고 process memory에서만 다룹니다. 같은 job 중복 실행은 PostgreSQL advisory lock으로 skip하고, 결과는 `job_runs`와 `job_status`에 기록합니다.
 
+반복 background 작업은 저장소가 달라도 scheduler registry에 등록합니다. scheduler는 실행·lock·로그·최신 상태를 통합하고, 각 job은 `profile`로 domain, category, source, storage, cadence, freshness policy를 드러냅니다.
+
+| job | domain | category | source | storage | cadence |
+|---|---|---|---|---|---|
+| `market-strip:warm` | `market-baselines` | `cache-warm` | `yahoo+coinbase` | `valkey` | interval |
+| `investor-flows:ingest-kospi` | `investor-flows` | `data-ingest` | `krx-pykrx` | `postgres` | daily KST |
+| `job-runs:cleanup` | `operations` | `maintenance` | `postgres` | `postgres` | interval |
+
+새 외부 데이터 수집은 기본적으로 `data-ingest` job으로 추가합니다. 화면 요청에서 외부 API를 직접 호출하지 않고, job이 최근 window를 수집해 대상 저장소에 upsert한 뒤 화면은 마지막 정상 데이터를 읽습니다. 단, latest cache만 필요한 market baseline류 작업은 `cache-warm` job으로 scheduler에 남기고 저장 backend만 Valkey를 사용할 수 있습니다.
+
 기본 설정:
 
 - `MARKET_STRIP_WARM_INTERVAL_SECONDS=60`: market strip latest cache warmup 주기

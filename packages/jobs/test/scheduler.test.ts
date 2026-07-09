@@ -3,6 +3,7 @@ import {
   createSchedulerState,
   runDueJobsOnce,
   type SchedulerJob,
+  type SchedulerJobProfile,
   type SchedulerJobResult,
   type SchedulerLockStore,
   type SchedulerRecordExceptionInput,
@@ -33,6 +34,7 @@ test("runs due jobs sequentially by priority and records next schedules", async 
   expect(summaries.map((summary) => summary.jobName)).toEqual(["first", "second"]);
   expect(state.nextRuns.get("first")?.toISOString()).toBe("2026-07-09T00:01:00.000Z");
   expect(recorder.finished.map((entry) => entry.job.name)).toEqual(["first", "second"]);
+  expect(recorder.finished[0]?.job.profile).toEqual(fakeJobProfile);
 });
 
 test("records skipped run when a due job lock is held elsewhere", async () => {
@@ -60,6 +62,7 @@ function createFakeJob(name: string, priority: number, calls: string[]): Schedul
   return {
     name,
     description: name,
+    profile: fakeJobProfile,
     priority,
     runImmediately: true,
     nextRunAfter: (after) => new Date(after.getTime() + 60_000),
@@ -76,6 +79,18 @@ function createFakeJob(name: string, priority: number, calls: string[]): Schedul
     },
   };
 }
+
+const fakeJobProfile: SchedulerJobProfile = {
+  domain: "operations",
+  category: "maintenance",
+  source: "test",
+  storage: "none",
+  cadence: {
+    kind: "interval",
+    intervalMs: 60_000,
+  },
+  freshnessPolicy: "test",
+};
 
 class AlwaysLockedStore implements SchedulerLockStore {
   async runExclusive<T>(_key: string, run: () => Promise<T>) {

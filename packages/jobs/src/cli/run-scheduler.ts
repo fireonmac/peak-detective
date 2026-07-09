@@ -53,6 +53,7 @@ console.log(JSON.stringify({
   jobs: jobs.map((job) => ({
     name: job.name,
     description: job.description,
+    profile: job.profile,
     nextRunAt: state.nextRuns.get(job.name)?.toISOString() ?? null,
   })),
   pollIntervalSeconds: config.pollIntervalMs / 1000,
@@ -75,6 +76,7 @@ try {
         service: "scheduler",
         job: summary.jobName,
         status: summary.result.status,
+        profile: jobs.find((job) => job.name === summary.jobName)?.profile ?? null,
         scheduledFor: summary.scheduledFor.toISOString(),
         startedAt: summary.result.startedAt.toISOString(),
         finishedAt: summary.result.finishedAt.toISOString(),
