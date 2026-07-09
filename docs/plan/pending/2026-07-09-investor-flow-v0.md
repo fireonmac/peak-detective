@@ -15,7 +15,7 @@ updated: 2026-07-09
 - 관련 컨텍스트: [지표와 점수화 원칙](../../product/README.md#지표와-점수화-원칙), [시장 기준선](../../product/README.md#시장-기준선), [화면과 페이지 후보](../../product/surfaces.md#정보-구조), [데이터 모델](../../development/architecture.md#데이터-모델), [데이터 신뢰도 표현](../../development/design.md#데이터-신뢰도-표현), [디자인 시스템 기준](../../development/design.md#디자인-시스템-기준), [홈 README](../../../apps/web/src/app/README.md), [무료 공개 지표 전환 V0](../completed/phase-5-free-public-signals-v0.md)
 - 허용 변경 범위: 이 실행 계획, `docs/plan/roadmap.md`, `docs/product/surfaces.md`, source 후보 조사 기록, 수급 전용 domain/package 경계 초안
 - 변경 금지 범위: `packages/market-baselines`에 수급 계약 추가, KRX live HTTP 수집 구현, DB migration, ingestion job, Redis/Valkey cache 구현, 홈 chart surface 구현, 투자 추천·매수·매도 신호화
-- 완료 조건: 확정된 수급 손바뀜 제품 계약과 남은 pykrx 검증 항목이 분리되고, pykrx의 데이터 shape·운영 안정성·source 권한 Gate 통과 여부에 따라 다음 구현 범위가 결정된다.
+- 완료 조건: 확정된 수급 손바뀜 제품 계약과 남은 pykrx 검증 항목이 분리되고, pykrx의 데이터 shape·운영 안정성·source 리스크 guardrail에 따라 다음 구현 범위가 결정된다.
 - 실행할 검증: `node scripts/harness/check-docs.mjs`, 문서 diff self-review. 하네스가 바뀌면 `pnpm test:harness`를 추가한다.
 
 ## 제품 질문
@@ -52,7 +52,7 @@ updated: 2026-07-09
 - 후보 job namespace: `investor-flow`
 - 후보 DB table prefix: `investor_flow_*`
 
-수급 데이터는 시장 기준선의 보조 값이 아니라 별도 해석 단서다. provider 응답 정규화, 투자자 구분, 매수·매도·순매수 저장, source 권한 Gate는 수급 전용 경계가 소유한다.
+수급 데이터는 시장 기준선의 보조 값이 아니라 별도 해석 단서다. provider 응답 정규화, 투자자 구분, 매수·매도·순매수 저장, source 리스크 guardrail은 수급 전용 경계가 소유한다.
 
 ## Source 후보 판단
 
@@ -64,13 +64,13 @@ pykrx는 KRX 데이터를 Python에서 다루는 데 널리 쓰이는 후보라�
 - 연기금은 기관합계와 별도 트랙으로 분리 가능한가?
 - KOSPI/KOSDAQ 시장 단위와 개별 종목 단위를 구분할 수 있는가?
 - 호출 안정성, rate limit, blocking, 장 종료 후 갱신 지연이 운영 가능한가?
-- KRX 원천 데이터의 저장·재표시·상업 이용 조건을 충족하는가?
+- KRX 원천 데이터의 저장·재표시·상업 이용 리스크를 어떤 경계로 감수할 것인가?
 
 확정 판단:
 
 - pykrx는 1차 검증 후보로 적절하다. 제품 질문과 데이터 형태가 맞는지 빠르게 확인하기 좋다.
-- 운영 source로는 확정하지 않는다. pykrx는 source 권한을 대신 보장하지 않으며, KRX 원천 데이터의 자동 접근·저장·재표시 조건은 별도 Gate다.
-- 현재 확인 결과만으로는 pykrx를 `/investor-flows` V0의 단독 source로 채택하거나 폐기하지 않는다. 최소 1주일 일간 KOSPI 수급과 연기금 트랙을 안정적으로 받을 수 있어야 구현 Gate를 통과한다.
+- pykrx는 `/investor-flows` V0의 accepted-risk source로 진행한다.
+- pykrx는 source 권한을 대신 보장하지 않는다. 다만 수급 데이터의 공공적 성격과 초기 제품 검증 범위를 고려해, 서버 side 저빈도 수집과 트래픽 제한 guardrail 안에서 운영 리스크를 감수한다.
 
 확인 결과:
 
@@ -82,17 +82,21 @@ pykrx는 KRX 데이터를 Python에서 다루는 데 널리 쓰이는 후보라�
 - 이 로컬 확인은 Python 3.9.6 환경에서 pip가 설치한 `pykrx==1.0.51` 기준이다. 현재 pykrx GitHub README는 Python `>=3.10`을 요구하고, KRX 로그인이 필요한 API를 위해 `KRX_ID`, `KRX_PW` 환경변수를 요구한다고 안내한다.
 - pykrx issue #244는 KRX Data Marketplace 전환으로 로그인이 필수화된 상황을 다루며, 해당 이슈는 `KRX 로그인 방식 변경 대응` milestone에 묶여 있다.
 - Python 3.12.13 임시 venv에 GitHub master 기준 `pykrx==1.2.8`을 설치했고, 로컬 `.env.local`의 `KRX_ID`, `KRX_PW` 환경변수로 최신 로그인 경로를 검증했다.
-- 최신 pykrx는 로그인 시도까지 수행했지만 `KRX 로그인 실패: 자격 증명을 확인하세요.`를 반환했다. 환경변수 로딩과 비밀번호 길이는 정상 확인했으므로 shell quoting 문제로 보지 않는다.
-- KRX 로그인 endpoint는 `CD007`과 `패스워드 오류수에 의한 잠금`을 반환했다. 추가 자동 재시도는 하지 않는다.
+- 정정된 로컬 자격 증명으로 KRX 로그인 endpoint는 `CD001`, `정상`을 반환했다.
+- 최신 pykrx 로그인 세션에서 `get_market_trading_value_by_date("20260701", "20260708", "KOSPI", detail=True)`는 6거래일의 KOSPI 일별 수급을 반환했다.
+- `순매수`, `매수`, `매도` 모두 `개인`, `외국인`, `연기금` 컬럼을 포함한다.
+- `detail=True` 응답에는 `기관합계` 원천 컬럼이 없고, `금융투자`, `보험`, `투신`, `사모`, `은행`, `기타금융`, `연기금` 합산으로 `기관합계`를 계산할 수 있다.
 - raw KRX `MDCSTAT02202`, `MDCSTAT02203` 호출은 `LOGOUT` 400을 반환했다. pykrx의 빈 DataFrame은 이 실패가 `dataframe_empty_handler`에 의해 숨겨진 결과로 보인다.
 - KRX `mdiLoader`로 `MDC0201020301` 화면을 열면 로그인 또는 회원가입 필요 alert가 반환된다.
 - KRX 메인 화면의 `dbms/MDC/MAIN/MDCMAIN00103` endpoint는 공개 응답을 반환한다. 다만 직전영업일의 `기관`, `외국인`, `개인` 3개 트랙만 제공하고, 일주일 이력과 연기금 트랙을 제공하지 않는다.
 - KRX Open API 공식 서비스 목록에는 `유가증권 일별매매정보`, `코스닥 일별매매정보` 등 주식 매매정보 API는 있지만, 현재 공개 목록에서 `투자자별 거래실적` 또는 `투자자별 매매동향` API 명은 확인하지 못했다.
-- 따라서 pykrx의 함수 계약은 제품 질문에 맞지만, 현재 제공된 KRX 계정으로는 최신 pykrx 로그인 Gate를 통과하지 못했다. 구현 전 KRX Data Marketplace에서 해당 계정 로그인이 실제로 가능한지 확인하고, 가능하면 같은 `KRX_ID`, `KRX_PW` 환경변수로 수급 endpoint를 재검증한다. 동시에 KRX 이용 조건상 자동 수집·저장·재표시가 가능한지 확인한다.
+- KRX Data Marketplace 메뉴에는 `마켓데이터 이용약관`, `데이터 구입`, `데이터 분배`, `데이터 라이센스` 경로가 있다.
+- KRX 법적고지는 KRX가 제공하는 서비스의 저작권과 기타 지식재산권이 KRX에 있으며, 사전 동의 없는 복제, 전송, 출판, 배포, 방송, 제3자 배포를 금지한다고 안내한다.
+- 따라서 pykrx의 함수 계약은 제품 질문에 맞고 최신 pykrx 로그인 Gate와 데이터 availability Gate도 통과했다. KRX 법적고지 리스크는 인지하되, `/investor-flows` V0는 브라우저 직접 요청 없이 서버 job이 저빈도로 수집하고 Postgres 저장값만 화면에 재표시하는 방식으로 진행한다.
 
 ### 보류 후보 — KRX 화면 직접 호출
 
-KRX Data Marketplace 화면은 제품 의미 확인에는 가장 직접적이다. 하지만 내부 endpoint 호출, session cookie, submission parameter에 의존하는 방식은 운영 계약으로 확정하지 않는다.
+KRX Data Marketplace 화면은 제품 의미 확인에는 가장 직접적이다. 하지만 브라우저나 웹 요청에서 직접 호출하지 않는다. 내부 endpoint 호출, session cookie, submission parameter 의존은 Python 기반 source adapter와 독립 job 경계 안에 둔다.
 
 ### 보류 후보 — 증권사·포털 scraping
 
@@ -176,26 +180,28 @@ shadcn `Chart`는 이 계획에 넣을 수 있다. 다만 새 디자인 결정�
 
 1. pykrx가 투자자별 시장 수급에 필요한 필드를 제공하는지 확인한다.
 2. Python 3.10+ 환경에서 최신 pykrx 로그인 경로를 검증한다. KRX 자격 증명은 대화에 남기지 않고 로컬 환경변수 `KRX_ID`, `KRX_PW`로만 주입한다.
-3. KRX 원천 데이터의 저장·재표시·상업 이용 Gate를 분리해 기록한다.
-4. 최신 pykrx 로그인 경로가 부적합하거나 이용 조건을 충족하지 못하면 KRX 승인형 API 또는 vendor source로 넘어갈 기준을 기록한다.
-5. 권한 Gate가 통과되면 다음 작업에서 Postgres schema, ingestion job, `/investor-flows` route-local README와 page 구현으로 이동한다.
+3. KRX 원천 데이터의 저장·재표시·상업 이용 리스크와 accepted-risk 경계를 기록한다.
+4. pykrx 기반 source adapter를 브라우저 직접 요청 없이 서버 job 전용으로 제한한다.
+5. 다음 작업에서 수급 전용 package, Postgres schema, ingestion job, `/investor-flows` route-local README와 page 구현으로 이동한다.
 
 ## 구현 Gate
 
-다음 조건이 충족되기 전에는 DB schema, ingestion job, 공개 `/investor-flows` page를 구현하지 않는다.
+다음 조건이 충족되면 DB schema, ingestion job, 공개 `/investor-flows` page 구현으로 진행한다.
 
 - KRX 계정 로그인이 성공한다.
 - 최소 최근 1주일 KOSPI 일별 수급을 안정적으로 받을 수 있다.
 - 개인, 외국인, 기관합계, 연기금 트랙을 구분할 수 있다.
 - 매수대금, 매도대금, 순매수대금을 모두 받을 수 있다.
-- source의 자동 접근, 저장, 재표시, 상업 이용 조건을 설명할 수 있다.
+- KRX 법적고지 리스크를 인지하고 accepted-risk source 결정이 기록되어 있다.
+- 브라우저 직접 요청과 사용자 요청 중 KRX 호출을 금지한다.
+- 서버 job의 장마감 이후 저빈도 수집, backfill throttle, Postgres-only UI 조회 경계가 기록되어 있다.
 - 실패·지연·결측 상태를 숨기지 않고 기록할 수 있다.
 
 KRX 메인 공개 endpoint는 직전영업일 3개 트랙만 제공하므로 이 Gate를 통과하지 못한다. 이 endpoint는 수급 화면의 운영 source가 아니라, KRX 공개 화면에 투자자별 매매동향이 존재한다는 참고 증거로만 둔다.
 
 pykrx는 폐기하지 않는다. 다만 Python 3.9에서 설치된 `pykrx==1.0.51`의 비로그인 호출 결과만으로는 구현 Gate를 통과하지 못했으므로, 다음 확인은 Python 3.10+ 최신 pykrx와 KRX 로그인 환경변수 기반으로 진행한다.
 
-2026-07-09 추가 확인 결과, Python 3.12.13과 `pykrx==1.2.8`의 로그인 경로는 실행됐지만 제공된 KRX 계정은 `CD007` 계정 잠금 상태다. 따라서 현재 차단은 pykrx 폐기가 아니라 KRX 계정 잠금 해제와 로그인 성공 여부다.
+2026-07-09 추가 확인 결과, Python 3.12.13과 `pykrx==1.2.8` 환경에서 정정된 로컬 자격 증명은 KRX 로그인 endpoint의 `CD001` 정상 응답을 반환했다. 같은 로그인 세션으로 최소 1주일 KOSPI 일별 수급, 연기금, 매수·매도·순매수 availability도 확인했다. KRX 법적고지 리스크는 제품 결정 D-025와 개발 결정 D-027의 guardrail 안에서 감수한다. 따라서 다음 차단은 source 리스크가 아니라 실제 수급 전용 package, Postgres schema, ingestion job, `/investor-flows` page 구현이다.
 
 ## Acceptance
 
@@ -207,13 +213,17 @@ pykrx는 폐기하지 않는다. 다만 Python 3.9에서 설치된 `pykrx==1.0.5
 - [x] pykrx가 개인·외국인·기관·연기금등 수급 확인에 적절한 1차 검증 후보인지 판단함
 - [x] `/investor-flows` 첫 화면의 최우선 정보가 일간 KOSPI 수급 최소 1주일 표시로 기록됨
 - [x] Postgres 일별 원천값 저장과 주간·월간·연간 집계 방식이 기록됨
-- [x] pykrx를 운영 source로 확정하기 전 필요한 KRX 권한 Gate를 기록함
+- [x] pykrx를 accepted-risk source로 쓰기 위한 KRX 리스크 guardrail을 기록함
 - [x] pykrx 샘플 호출 결과와 현재 실패 원인을 기록함
 - [x] pykrx 최신 로그인 지원 경로를 별도 검증 대상으로 기록함
 - [x] Python 3.12 + pykrx 1.2.8 로그인 경로 실행 결과를 기록함
 - [x] 다음 구현 작업의 허용 변경 범위와 금지 범위가 분명함
-- [ ] KRX 계정 잠금이 해제되고 로그인이 성공함
-- [ ] 최소 1주일 KOSPI 일별 수급과 연기금 트랙을 제공하는 source를 확보함
+- [x] KRX 계정 로그인이 성공함
+- [x] 최소 1주일 KOSPI 일별 수급과 연기금 트랙 availability를 확인함
+- [x] KRX 법적고지를 확인해 사전 동의 없는 재표시 금지 위험을 기록함
+- [x] KRX 원천 데이터의 제한적 스크래핑 리스크를 accepted-risk source 결정으로 기록함
+- [x] 브라우저 직접 요청 금지, 서버 job 저빈도 수집, Postgres-only UI 조회 guardrail을 기록함
+- [ ] 수급 전용 package, Postgres schema, ingestion job, `/investor-flows` page를 구현함
 
 ## 진행 로그
 
@@ -241,7 +251,7 @@ pykrx는 폐기하지 않는다. 다만 Python 3.9에서 설치된 `pykrx==1.0.5
 
 ### 2026-07-09 — 최신 pykrx 로그인 경로 확인
 
-- 상태: KRX 계정 잠금
+- 상태: 로그인 Gate 통과
 - 임시 환경: `/private/tmp/pykrx-latest`
 - Python: `3.12.13`
 - pykrx: GitHub master `fb0d9b3`, package version `1.2.8`
@@ -249,10 +259,41 @@ pykrx는 폐기하지 않는다. 다만 Python 3.9에서 설치된 `pykrx==1.0.5
 - 확인:
   - pykrx 최신 README와 소스는 KRX 로그인이 필요한 API를 위해 `KRX_ID`, `KRX_PW`를 사용한다.
   - 로컬 환경변수는 정상 로드됐고 비밀번호 길이도 보존됐다.
-  - 최신 pykrx는 로그인 시도 후 `KRX 로그인 실패: 자격 증명을 확인하세요.`를 반환했다.
-  - KRX 로그인 endpoint는 `CD007`, `패스워드 오류수에 의한 잠금`을 반환했다.
-  - `get_market_ohlcv`는 계속 정상 응답하지만, 투자자별 수급 상세 호출은 로그인 실패 뒤 빈 DataFrame을 반환했다.
+  - 정정된 로컬 자격 증명으로 KRX 로그인 endpoint는 `CD001`, `정상`을 반환했다.
+  - 이 로그인 확인 단계에서는 추가 수급 데이터 호출을 수행하지 않았다.
 - 판단:
   - pykrx는 폐기하지 않는다.
-  - 현재 차단은 최신 pykrx 기능 부재가 아니라 KRX 계정 잠금 해제와 로그인 성공 여부다.
-  - 사용자가 브라우저에서 같은 계정의 잠금을 해제하고 KRX Data Marketplace 로그인이 되는지 먼저 확인해야 한다.
+  - 현재 차단은 최신 pykrx 기능 부재나 KRX 계정 인증이 아니라, 로그인 세션에서 수급 데이터가 제품 Gate를 충족하는지 확인하는 것이다.
+  - 다음 검증은 자동 재시도 없이 최소 1주일 KOSPI 일별 수급, 연기금 트랙, 매수·매도·순매수 availability만 확인한다.
+
+### 2026-07-09 — 최신 pykrx 수급 availability 확인
+
+- 상태: 데이터 availability Gate 통과
+- 임시 환경: `/private/tmp/pykrx-latest`
+- Python: `3.12.13`
+- pykrx: GitHub master `fb0d9b3`, package version `1.2.8`
+- 확인 범위: `20260701`부터 `20260708`까지 KOSPI 시장
+- 확인:
+  - `get_market_trading_value_by_date(..., on="순매수", detail=True)`는 6거래일, 12개 투자자 컬럼을 반환했다.
+  - `get_market_trading_value_by_date(..., on="매수", detail=True)`는 같은 날짜축과 컬럼을 반환했다.
+  - `get_market_trading_value_by_date(..., on="매도", detail=True)`는 같은 날짜축과 컬럼을 반환했다.
+  - 상세 컬럼은 `금융투자`, `보험`, `투신`, `사모`, `은행`, `기타금융`, `연기금`, `기타법인`, `개인`, `외국인`, `기타외국인`, `전체`다.
+  - `기관합계`는 상세 응답의 원천 컬럼이 아니며, 기관 하위 컬럼 합산으로 계산한다.
+- 판단:
+  - `/investor-flows` 첫 화면의 최소 데이터 shape는 pykrx 최신 로그인 세션으로 만들 수 있다.
+  - source 리스크는 accepted-risk 결정과 guardrail로 관리하고, 다음 작업은 실제 구현이다.
+
+### 2026-07-09 — KRX 권한 리스크 확인과 accepted-risk 결정
+
+- 상태: accepted-risk source로 진행
+- 확인 source:
+  - KRX Data Marketplace 메인: `https://data.krx.co.kr/contents/MDC/MAIN/main/index.cmd`
+  - KRX 법적고지: `https://info.krx.co.kr/contents/KRX/06/06070200/KRX06070200.jsp`
+- 확인:
+  - Data Marketplace에는 `마켓데이터 이용약관`, `데이터 구입`, `데이터 분배`, `데이터 라이센스` 경로가 있다.
+  - KRX 법적고지는 KRX 제공 서비스의 저작권과 기타 지식재산권이 KRX에 있고, 사전 동의 없는 복제, 전송, 출판, 배포, 방송, 제3자 배포를 금지한다고 안내한다.
+- 판단:
+  - pykrx 사용만으로 KRX 데이터의 저장·재표시 권한이 risk-free로 확보되지는 않는다.
+  - 사용자는 수급 데이터의 공공적 성격과 초기 제품 검증 범위를 고려해 제한적 스크래핑 리스크를 감수하기로 했다.
+  - `/investor-flows` V0는 브라우저 직접 요청 없이, 서버 job의 저빈도 수집과 Postgres 저장값 재표시 방식으로 진행한다.
+  - 사용자 요청 중 KRX 호출, 브라우저 직접 KRX 호출, 원천 응답 전체 재배포는 금지한다.

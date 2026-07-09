@@ -23,6 +23,7 @@
 | D-024 | 시장 스트립 latest 값은 TTL cache 경계로 둔다 | 채택 | Redis 도입 또는 유료 market data provider 전환 시 |
 | D-025 | 초기 운영은 Local Production Compose로 시작한다 | 채택 | 로컬 장애 원인이 독립 인프라 요구로 반복될 때 |
 | D-026 | Runtime contract validation은 Zod를 표준으로 둔다 | 채택 | 성능 병목이 측정되거나 외부 schema 표준이 필요할 때 |
+| D-027 | KRX 수급 수집은 서버 job 전용 저빈도 adapter로 제한한다 | 채택 | 직접 호출 필요, 차단, 다중 source 전환 필요 |
 
 ## 결정 상세
 
@@ -133,6 +134,19 @@
 - 포기한 것: 모든 기존 parser를 한 번에 재작성하는 것. 기존 SEC/OpenDART/XML parser는 후속 작업에서 경계별로 전환한다.
 - 재검토 트리거: schema parse가 hot path 병목으로 측정될 때, OpenAPI/JSON Schema 생성이 주 계약이 될 때, 더 작은 runtime validator가 명확한 이점을 보일 때.
 - 검증 방법: 새 contract는 schema export와 `z.infer` 타입을 함께 제공하고, 외부/cache 경계 테스트에서 invalid payload가 실패 상태로 변환되는지 확인한다.
+
+### D-027 — KRX 수급 수집은 서버 job 전용 저빈도 adapter로 제한한다
+
+- 날짜: 2026-07-09
+- 상태: 채택
+- 맥락: pykrx 최신 로그인 세션으로 KOSPI 투자자별 일별 수급 availability가 확인됐다. 다만 source가 Python 기반 KRX scraping이므로 사용자 트래픽과 결합하면 차단과 운영 리스크가 커진다.
+- 선택지: 웹 요청에서 직접 조회 / Next.js 서버 cache live slice / 독립 job이 수집하고 웹은 DB만 조회
+- 결정: KRX 수급 데이터는 Python 기반 source adapter를 독립 job에서만 호출한다. 웹 RSC, Server Action, Route Handler, Client Component는 KRX나 pykrx를 직접 호출하지 않고 Postgres repository만 읽는다.
+- 선택 이유: 수집 트래픽을 장마감 이후 저빈도 batch로 제한할 수 있고, 실패·지연·결측을 job run으로 기록할 수 있다. 외부 source 변경 시 web UI와 domain 계약을 유지한 채 adapter만 교체할 수 있다.
+- 경계: 기본 수집은 KOSPI 일별 시장 수급부터 시작한다. `순매수`, `매수`, `매도`를 각각 가져와 Postgres에 idempotent upsert한다. `기관합계`는 source 원천 컬럼이 아니라 기관 하위 컬럼 합산으로 계산한다. backfill은 날짜 범위와 sleep/throttle을 명시한 command로만 수행한다.
+- 포기한 것: 사용자 요청마다 pykrx를 호출하는 실시간 화면, 브라우저 직접 KRX 호출, 원천 HTML/JSON 전체 저장.
+- 재검토 트리거: KRX login/session 정책 변경, rate limit 또는 blocking 발생, 다중 market/backfill 처리량 증가, vendor source 전환, queue 필요성이 확인될 때.
+- 검증 방법: source parser unit test, repository upsert test, job idempotency test, 실패 응답의 job run 기록, 수동 smoke에서 요청 수와 날짜 범위를 출력한다.
 
 ## 새 결정 템플릿
 
