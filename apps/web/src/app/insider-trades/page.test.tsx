@@ -39,6 +39,7 @@ test("insider trades content renders Korean semiconductor rows by default", asyn
   expect(html).toContain("고점탐정");
   expect(html).toContain('aria-label="사이트 내비게이션"');
   expect(headerHtml).toContain("내부자 매수·매도");
+  expect(headerHtml).toContain('aria-label="다크 모드 전환"');
   expect(headerHtml).not.toContain("테마");
   expect(headerHtml).not.toContain("데이터");
   expect(html.indexOf("<header")).toBeLessThan(html.indexOf("<section"));
