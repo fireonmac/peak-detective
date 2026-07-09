@@ -65,8 +65,9 @@ test("insider trades content renders Korean semiconductor rows by default", asyn
   expect(headerHtml).not.toContain("정유/에너지");
   expect(html.indexOf("<footer")).toBeGreaterThan(html.indexOf("</section>"));
   expect(footerHtml).toContain('aria-label="사이트 푸터"');
-  expect(footerHtml).toContain("서비스 정보 --");
-  expect(footerHtml).toContain("문의 --");
+  expect(footerHtml).toContain("투자 판단의 최종 책임은 사용자에게 있습니다.");
+  expect(footerHtml).toContain("서비스 정보");
+  expect(footerHtml).toContain("문의");
   expect(footerHtml).not.toContain("한국 반도체");
   expect(footerHtml).not.toContain("인텔");
   expect(html).not.toContain("OpenDART 연결됨");

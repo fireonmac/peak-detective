@@ -6,6 +6,12 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "고점탐정",
   description: "시장 과열 단서를 근거와 함께 추적합니다.",
+  icons: {
+    icon: [
+      { url: "/logo.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+  },
 };
 
 export default async function RootLayout({

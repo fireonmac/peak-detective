@@ -6,6 +6,7 @@ import {
   shouldLoadAdSenseScript,
 } from "../_lib/advertising.ts";
 import { getCachedMarketStripSnapshot, type MarketStripSnapshot } from "../_lib/market-strip.ts";
+import { ProductLogo } from "./product-logo.tsx";
 import { SiteAdPlacement } from "./site-ad-placement.tsx";
 import { SiteNavigation } from "./site-navigation.tsx";
 import { ThemeModeToggle } from "./theme-mode-toggle.tsx";
@@ -65,8 +66,8 @@ export function ProductHeader({ marketStrip }: { marketStrip: MarketStripSnapsho
         </SiteContainer>
       </div>
 
-      <SiteContainer className="flex min-h-12 items-center gap-7">
-        <p className="shrink-0 text-xl font-black leading-none tracking-tight text-foreground">고점탐정</p>
+      <SiteContainer className="flex min-h-12 items-center gap-8 overflow-x-auto">
+        <ProductLogo />
         <SiteNavigation />
         <ThemeModeToggle />
       </SiteContainer>
@@ -112,12 +113,21 @@ function changeClassName(value: number | null): string {
 
 export function ProductFooter() {
   return (
-    <footer aria-label="사이트 푸터" className="border-t border-border bg-background text-muted-foreground">
-      <SiteContainer className="flex min-h-12 items-center justify-between gap-4 text-[11px] font-medium">
-        <span className="shrink-0 text-foreground">고점탐정</span>
-        <div className="flex min-w-0 items-center gap-4 overflow-hidden">
-          <span className="shrink-0">서비스 정보 --</span>
-          <span className="shrink-0">문의 --</span>
+    <footer aria-label="사이트 푸터" className="border-t border-zinc-800 bg-zinc-950 text-zinc-400">
+      <SiteContainer className="grid gap-6 py-8 text-xs font-medium leading-relaxed sm:grid-cols-[13rem_1fr] sm:gap-8 sm:py-10">
+        <div className="flex items-center sm:border-r sm:border-zinc-800 sm:pr-8">
+          <ProductLogo className="h-auto text-zinc-500 hover:opacity-100" />
+        </div>
+        <div className="max-w-3xl space-y-3">
+          <p>
+            고점탐정은 공개 시장 자료와 원천 링크를 정리해 보여주는 관찰 도구입니다. 모든
+            정보는 지연되거나 누락될 수 있으며, 투자 판단의 최종 책임은 사용자에게 있습니다.
+          </p>
+          <p className="text-zinc-500">
+            서비스 정보 <span aria-hidden="true">|</span> 개인정보처리방침{" "}
+            <span aria-hidden="true">|</span> 문의
+          </p>
+          <p className="font-semibold text-zinc-300">피드백 또는 광고 문의: 채널 준비 중</p>
         </div>
       </SiteContainer>
     </footer>
