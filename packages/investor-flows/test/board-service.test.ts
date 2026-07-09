@@ -43,6 +43,48 @@ test("investor flow board service returns the latest daily page and navigation",
   });
 });
 
+test("investor flow board service can read the KOSDAQ market with matching hrefs", async () => {
+  const repository = new InMemoryInvestorFlowObservationRepository([
+    ...observationsForDate("2026-07-07", 7, "KOSPI"),
+    ...observationsForDate("2026-07-08", 8, "KOSDAQ"),
+    ...observationsForDate("2026-07-09", 9, "KOSDAQ"),
+  ]);
+  const service = createInvestorFlowBoardService(repository, {
+    now: () => new Date("2026-07-10T12:00:00.000Z"),
+  });
+
+  const board = await service.getInvestorFlowBoard({ market: "KOSDAQ", period: "weekly" });
+
+  expect(board).toMatchObject({
+    market: "KOSDAQ",
+    status: "fresh",
+    message: null,
+  });
+  expect(board.markets).toEqual([
+    { value: "KOSPI", label: "코스피", href: "/investor-flows?period=weekly" },
+    {
+      value: "KOSDAQ",
+      label: "코스닥",
+      href: "/investor-flows?market=KOSDAQ&period=weekly",
+    },
+  ]);
+  expect(board.period.options).toEqual([
+    { value: "daily", label: "일간", href: "/investor-flows?market=KOSDAQ" },
+    {
+      value: "weekly",
+      label: "주간",
+      href: "/investor-flows?market=KOSDAQ&period=weekly",
+    },
+    {
+      value: "monthly",
+      label: "월간",
+      href: "/investor-flows?market=KOSDAQ&period=monthly",
+    },
+  ]);
+  expect(board.rows.map((row) => row.rangeLabel)).toEqual(["2026-07-08 ~ 2026-07-09"]);
+  expect(board.rows[0]?.values.individual.netBuyAmountEokKrw).toBe(17);
+});
+
 test("investor flow board service aggregates weekly rows and preserves hrefs", async () => {
   const repository = new InMemoryInvestorFlowObservationRepository([
     ...observationsForDate("2026-07-01", 1),
@@ -101,6 +143,7 @@ test("investor flow board service reports repository failures", async () => {
   const board = await service.getInvestorFlowBoard({ offset: 2, period: "monthly" });
 
   expect(board).toMatchObject({
+    market: "KOSPI",
     status: "failed",
     message: "DB unavailable",
     rows: [],
@@ -111,6 +154,53 @@ test("investor flow board service reports repository failures", async () => {
       nextHref: "/investor-flows?period=monthly&offset=1",
     },
   });
+});
+
+test("investor flow board service keeps KOSDAQ in missing and failed navigation", async () => {
+  const repository = new InMemoryInvestorFlowObservationRepository([]);
+  const service = createInvestorFlowBoardService(repository, {
+    now: () => new Date("2026-07-10T12:00:00.000Z"),
+  });
+
+  const board = await service.getInvestorFlowBoard({ market: "KOSDAQ" });
+
+  expect(board).toMatchObject({
+    market: "KOSDAQ",
+    status: "missing",
+    message: "저장된 KOSDAQ 수급 데이터 없음",
+    navigation: {
+      previousHref: null,
+      nextHref: null,
+    },
+  });
+
+  const failed = createInvestorFlowBoardService(
+    {
+      async upsertInvestorFlowObservations(
+        _inputs: UpsertInvestorFlowObservationInput[],
+      ): Promise<InvestorFlowObservation[]> {
+        throw new Error("Not needed in board service tests");
+      },
+      async findInvestorFlowObservationsInRange(
+        _query: InvestorFlowObservationRangeQuery,
+      ): Promise<InvestorFlowObservation[]> {
+        throw new Error("DB unavailable");
+      },
+    },
+    {
+      now: () => new Date("2026-07-10T12:00:00.000Z"),
+    },
+  );
+
+  const failedBoard = await failed.getInvestorFlowBoard({
+    market: "KOSDAQ",
+    offset: 2,
+    period: "monthly",
+  });
+
+  expect(failedBoard.navigation.nextHref).toBe(
+    "/investor-flows?market=KOSDAQ&period=monthly&offset=1",
+  );
 });
 
 class InMemoryInvestorFlowObservationRepository implements InvestorFlowObservationRepository {
@@ -135,12 +225,16 @@ class InMemoryInvestorFlowObservationRepository implements InvestorFlowObservati
   }
 }
 
-function observationsForDate(observedOn: string, value: number): InvestorFlowObservation[] {
+function observationsForDate(
+  observedOn: string,
+  value: number,
+  market: InvestorFlowObservation["market"] = "KOSPI",
+): InvestorFlowObservation[] {
   return [
-    observation(observedOn, "individual", value),
-    observation(observedOn, "foreign", -value),
-    observation(observedOn, "institution_total", value / 2),
-    observation(observedOn, "pension", value / 10),
+    observation(observedOn, "individual", value, market),
+    observation(observedOn, "foreign", -value, market),
+    observation(observedOn, "institution_total", value / 2, market),
+    observation(observedOn, "pension", value / 10, market),
   ];
 }
 
@@ -148,10 +242,11 @@ function observation(
   observedOn: string,
   investorType: InvestorFlowObservation["investorType"],
   netBuyAmountEokKrw: number,
+  market: InvestorFlowObservation["market"],
 ): InvestorFlowObservation {
   return {
-    id: `${observedOn}-${investorType}`,
-    market: "KOSPI",
+    id: `${market}-${observedOn}-${investorType}`,
+    market,
     observedOn: new Date(`${observedOn}T00:00:00.000Z`),
     investorType,
     source: "pykrx",

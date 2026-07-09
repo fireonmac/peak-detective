@@ -121,10 +121,9 @@ function readConfig(env: NodeJS.ProcessEnv): SchedulerJobsConfig & {
     throw new Error("MARKET_STRIP_CACHE_URL or REDIS_URL is required.");
   }
 
-  const market = env.INVESTOR_FLOW_INGEST_MARKET ?? "KOSPI";
-  if (market !== "KOSPI" && market !== "KOSDAQ") {
-    throw new Error("INVESTOR_FLOW_INGEST_MARKET must be KOSPI or KOSDAQ.");
-  }
+  const investorFlowMarkets = parseInvestorFlowMarkets(
+    env.INVESTOR_FLOW_INGEST_MARKETS ?? env.INVESTOR_FLOW_INGEST_MARKET ?? "KOSPI,KOSDAQ",
+  );
 
   return {
     pollIntervalMs: parsePositiveInteger(env.SCHEDULER_POLL_INTERVAL_SECONDS ?? "30", "SCHEDULER_POLL_INTERVAL_SECONDS") * 1000,
@@ -134,7 +133,7 @@ function readConfig(env: NodeJS.ProcessEnv): SchedulerJobsConfig & {
       intervalMs: parsePositiveInteger(env.MARKET_STRIP_WARM_INTERVAL_SECONDS ?? "60", "MARKET_STRIP_WARM_INTERVAL_SECONDS") * 1000,
     },
     investorFlow: {
-      market: market satisfies InvestorFlowMarket,
+      markets: investorFlowMarkets,
       runAtKst: parseRunAtKst(
         env.INVESTOR_FLOW_INGEST_RUN_AT_KST ?? "18:30",
         "INVESTOR_FLOW_INGEST_RUN_AT_KST",
@@ -157,6 +156,26 @@ function readConfig(env: NodeJS.ProcessEnv): SchedulerJobsConfig & {
       cleanupIntervalMs: parsePositiveInteger(env.JOB_RUN_CLEANUP_INTERVAL_SECONDS ?? "86400", "JOB_RUN_CLEANUP_INTERVAL_SECONDS") * 1000,
     },
   };
+}
+
+function parseInvestorFlowMarkets(value: string): InvestorFlowMarket[] {
+  const markets = value
+    .split(",")
+    .map((market) => market.trim().toUpperCase())
+    .filter((market) => market.length > 0);
+
+  if (markets.length === 0) {
+    throw new Error("INVESTOR_FLOW_INGEST_MARKETS must include KOSPI or KOSDAQ.");
+  }
+
+  const uniqueMarkets = [...new Set(markets)];
+  for (const market of uniqueMarkets) {
+    if (market !== "KOSPI" && market !== "KOSDAQ") {
+      throw new Error("INVESTOR_FLOW_INGEST_MARKETS must include only KOSPI or KOSDAQ.");
+    }
+  }
+
+  return uniqueMarkets as InvestorFlowMarket[];
 }
 
 function nextSleepMs(state: ReturnType<typeof createSchedulerState>, now: Date, pollIntervalMs: number): number {

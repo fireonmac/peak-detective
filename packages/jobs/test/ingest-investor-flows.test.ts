@@ -58,6 +58,42 @@ test("ingest-investor-flows stores fixture observations and records job metadata
   });
 });
 
+test("ingest-investor-flows stores KOSDAQ fixture observations with market metadata", async () => {
+  const investorFlowObservationRepository = new InMemoryInvestorFlowObservationRepository();
+  const jobRunRepository = new InMemoryJobRunRepository();
+
+  const summary = await ingestInvestorFlows(
+    {
+      investorFlowObservationRepository,
+      jobRunRepository,
+      providerClient: new FixtureInvestorFlowProviderClient(),
+      now: () => new Date("2026-07-09T01:00:00.000Z"),
+    },
+    {
+      market: "KOSDAQ",
+      from: new Date("2026-07-01T00:00:00.000Z"),
+      to: new Date("2026-07-08T00:00:00.000Z"),
+    },
+  );
+
+  expect(summary).toMatchObject({
+    status: "succeeded",
+    market: "KOSDAQ",
+    processedCount: 8,
+  });
+  expect(investorFlowObservationRepository.observations[0]).toMatchObject({
+    market: "KOSDAQ",
+    sourceUrl: "fixture://investor-flows/kosdaq",
+    sourceMetadata: {
+      market: "KOSDAQ",
+    },
+  });
+  expect(jobRunRepository.finishedRuns[0]?.metadata).toMatchObject({
+    market: "KOSDAQ",
+    processedCount: 8,
+  });
+});
+
 class InMemoryInvestorFlowObservationRepository implements InvestorFlowObservationRepository {
   readonly observations: InvestorFlowObservation[] = [];
 
