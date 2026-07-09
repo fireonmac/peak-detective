@@ -3,6 +3,7 @@ import type {
   InsiderTransaction,
   InsiderTransactionQuery,
   InsiderTransactionRepository,
+  InsiderTransactionWithFiling,
   JobRun,
   JobRunRepository,
   SourceFiling,
@@ -233,6 +234,17 @@ class InMemoryInsiderTransactionRepository implements InsiderTransactionReposito
         transaction.transactionDate <= query.to &&
         (query.categories === undefined || query.categories.includes(transaction.category)),
     );
+  }
+
+  async findInsiderTransactionsWithFilings(
+    query: InsiderTransactionQuery,
+  ): Promise<InsiderTransactionWithFiling[]> {
+    const filingById = new Map(this.filings.map((filing) => [filing.id, filing]));
+
+    return (await this.findInsiderTransactions(query)).flatMap((transaction) => {
+      const filing = filingById.get(transaction.sourceFilingId);
+      return filing === undefined ? [] : [{ filing, transaction }];
+    });
   }
 }
 

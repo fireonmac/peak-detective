@@ -2,6 +2,7 @@ import type {
   InsiderTransaction,
   InsiderTransactionQuery,
   InsiderTransactionRepository,
+  InsiderTransactionWithFiling,
   SourceFiling,
   SourceFilingWithTransactions,
   UpsertSourceFilingWithTransactionsInput,
@@ -96,24 +97,30 @@ export class DrizzleInsiderTransactionRepository implements InsiderTransactionRe
   }
 
   async findInsiderTransactions(query: InsiderTransactionQuery): Promise<InsiderTransaction[]> {
-    const filters = [
-      eq(sourceFilings.issuerCik, query.issuerCik),
-      gte(insiderTransactions.transactionDate, query.from),
-      lte(insiderTransactions.transactionDate, query.to),
-    ];
-
-    if (query.categories !== undefined && query.categories.length > 0) {
-      filters.push(inArray(insiderTransactions.category, query.categories));
-    }
-
     const rows = await this.db
       .select()
       .from(insiderTransactions)
       .innerJoin(sourceFilings, eq(insiderTransactions.sourceFilingId, sourceFilings.id))
-      .where(and(...filters))
+      .where(and(...filtersForQuery(query)))
       .orderBy(insiderTransactions.transactionDate);
 
     return rows.map((row) => toCoreInsiderTransaction(row.insider_transactions));
+  }
+
+  async findInsiderTransactionsWithFilings(
+    query: InsiderTransactionQuery,
+  ): Promise<InsiderTransactionWithFiling[]> {
+    const rows = await this.db
+      .select()
+      .from(insiderTransactions)
+      .innerJoin(sourceFilings, eq(insiderTransactions.sourceFilingId, sourceFilings.id))
+      .where(and(...filtersForQuery(query)))
+      .orderBy(insiderTransactions.transactionDate);
+
+    return rows.map((row) => ({
+      filing: toCoreSourceFiling(row.source_filings),
+      transaction: toCoreInsiderTransaction(row.insider_transactions),
+    }));
   }
 
   private async upsertSourceFiling(
@@ -183,6 +190,20 @@ export class DrizzleInsiderTransactionRepository implements InsiderTransactionRe
         ),
       );
   }
+}
+
+function filtersForQuery(query: InsiderTransactionQuery) {
+  const filters = [
+    eq(sourceFilings.issuerCik, query.issuerCik),
+    gte(insiderTransactions.transactionDate, query.from),
+    lte(insiderTransactions.transactionDate, query.to),
+  ];
+
+  if (query.categories !== undefined && query.categories.length > 0) {
+    filters.push(inArray(insiderTransactions.category, query.categories));
+  }
+
+  return filters;
 }
 
 function toCoreSourceFiling(row: typeof sourceFilings.$inferSelect): SourceFiling {

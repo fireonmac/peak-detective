@@ -319,6 +319,12 @@ export const sourceFilingWithTransactionsSchema = z.object({
 });
 export type SourceFilingWithTransactions = z.infer<typeof sourceFilingWithTransactionsSchema>;
 
+export const insiderTransactionWithFilingSchema = z.object({
+  filing: sourceFilingSchema,
+  transaction: insiderTransactionSchema,
+});
+export type InsiderTransactionWithFiling = z.infer<typeof insiderTransactionWithFilingSchema>;
+
 export const upsertSourceFilingWithTransactionsInputSchema = z.object({
   filing: sourceFilingSchema.omit({ id: true }),
   transactions: z.array(insiderTransactionSchema.omit({ id: true, sourceFilingId: true })),
@@ -346,4 +352,7 @@ export interface InsiderTransactionRepository {
   ): Promise<SourceFilingWithTransactions>;
   findSourceFiling(source: string, accessionNumber: string): Promise<SourceFiling | null>;
   findInsiderTransactions(query: InsiderTransactionQuery): Promise<InsiderTransaction[]>;
+  findInsiderTransactionsWithFilings(
+    query: InsiderTransactionQuery,
+  ): Promise<InsiderTransactionWithFiling[]>;
 }
