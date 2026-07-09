@@ -8,8 +8,8 @@ import {
   FreeSisHttpMarginSupplyProvider,
   FreeSisRowsFileMarginSupplyProvider,
   FreeSisTextFilesMarginSupplyProvider,
-} from "../margin-supply/freesis-file-provider.js";
-import { ingestMarginSupply } from "../margin-supply/ingest-margin-supply.js";
+} from "../job-handlers/margin-supply/freesis-file-provider.js";
+import { ingestMarginSupply } from "../job-handlers/margin-supply/ingest-margin-supply.js";
 
 const rowsFilePath = process.env.FREESIS_MARGIN_SUPPLY_ROWS_PATH;
 const stockFundsTextPath = process.env.FREESIS_STOCK_FUNDS_TEXT_PATH;

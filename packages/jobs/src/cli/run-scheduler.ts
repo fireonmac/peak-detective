@@ -1,4 +1,5 @@
 import {
+  DrizzleInsiderTransactionRepository,
   DrizzleInvestorFlowObservationRepository,
   DrizzleJobRunRepository,
   DrizzleJobStatusRepository,
@@ -6,14 +7,16 @@ import {
   createPool,
 } from "@peak-detective/db";
 import type { InvestorFlowMarket } from "@peak-detective/core";
+import { SecEdgarFilingProvider } from "@peak-detective/insider-trades";
 import {
   createRedisMarketStripCacheWriter,
   defaultMarketStripCacheKey,
-} from "../market-strip/warm-market-strip.js";
-import { PykrxInvestorFlowProviderClient } from "../investor-flows/pykrx-provider.js";
-import { createSchedulerJobs, type UnifiedSchedulerConfig } from "../scheduler/job-registry.js";
-import { DbSchedulerStatusRecorder } from "../scheduler/job-status-recorder.js";
-import { PgSchedulerLockStore } from "../scheduler/pg-lock-store.js";
+} from "../job-handlers/market-strip/warm-market-strip.js";
+import { PykrxInvestorFlowProviderClient } from "../job-handlers/investor-flows/pykrx-provider.js";
+import { createSchedulerJobs, type SchedulerJobsConfig } from "../job-handlers/create-scheduler-jobs.js";
+import { DbSchedulerStatusRecorder } from "../scheduler-adapters/db-scheduler-status-recorder.js";
+import { PgSchedulerLockStore } from "../scheduler-adapters/pg-lock-store.js";
+import type { DailyKstScheduleConfig } from "../scheduler/daily-kst-schedule.js";
 import {
   createSchedulerState,
   getNextScheduledFor,
@@ -30,10 +33,16 @@ const jobRunRepository = new DrizzleJobRunRepository(db);
 const jobStatusRepository = new DrizzleJobStatusRepository(db);
 const jobs = createSchedulerJobs({
   cacheWriter,
+  insiderTradeFilingProvider: new SecEdgarFilingProvider({
+    maxFilingsPerIssuer: config.secInsiderTrades.maxFilingsPerIssuer,
+    requestDelayMs: config.secInsiderTrades.requestDelayMs,
+    userAgent: config.secInsiderTrades.userAgent,
+  }),
+  insiderTransactionRepository: new DrizzleInsiderTransactionRepository(db),
   investorFlowObservationRepository: new DrizzleInvestorFlowObservationRepository(db),
   investorFlowProviderClient: new PykrxInvestorFlowProviderClient(),
   jobRunRepository,
-  jobStatusRepository,
+  jobRunRetentionRepository: jobStatusRepository,
 }, config);
 const state = createSchedulerState(jobs, new Date());
 const lockStore = new PgSchedulerLockStore(pool);
@@ -93,10 +102,15 @@ try {
   await pool.end();
 }
 
-function readConfig(env: NodeJS.ProcessEnv): UnifiedSchedulerConfig & {
+function readConfig(env: NodeJS.ProcessEnv): SchedulerJobsConfig & {
   pollIntervalMs: number;
-  marketStrip: UnifiedSchedulerConfig["marketStrip"] & {
+  marketStrip: SchedulerJobsConfig["marketStrip"] & {
     cacheUrl: string;
+  };
+  secInsiderTrades: SchedulerJobsConfig["secInsiderTrades"] & {
+    maxFilingsPerIssuer: number;
+    requestDelayMs: number;
+    userAgent: string | undefined;
   };
 } {
   const cacheUrl =
@@ -121,9 +135,22 @@ function readConfig(env: NodeJS.ProcessEnv): UnifiedSchedulerConfig & {
     },
     investorFlow: {
       market: market satisfies InvestorFlowMarket,
-      runAtKst: parseRunAtKst(env.INVESTOR_FLOW_INGEST_RUN_AT_KST ?? "18:30"),
+      runAtKst: parseRunAtKst(
+        env.INVESTOR_FLOW_INGEST_RUN_AT_KST ?? "18:30",
+        "INVESTOR_FLOW_INGEST_RUN_AT_KST",
+      ),
       lookbackDays: parsePositiveInteger(env.INVESTOR_FLOW_INGEST_LOOKBACK_DAYS ?? "10", "INVESTOR_FLOW_INGEST_LOOKBACK_DAYS"),
       skipWeekends: (env.INVESTOR_FLOW_INGEST_SKIP_WEEKENDS ?? "1") !== "0",
+    },
+    secInsiderTrades: {
+      runAtKst: parseRunAtKst(
+        env.SEC_INSIDER_INGEST_RUN_AT_KST ?? "12:30",
+        "SEC_INSIDER_INGEST_RUN_AT_KST",
+      ),
+      skipWeekends: (env.SEC_INSIDER_INGEST_SKIP_WEEKENDS ?? "0") !== "0",
+      maxFilingsPerIssuer: parsePositiveInteger(env.SEC_INSIDER_INGEST_MAX_FILINGS_PER_ISSUER ?? "8", "SEC_INSIDER_INGEST_MAX_FILINGS_PER_ISSUER"),
+      requestDelayMs: parsePositiveInteger(env.SEC_INSIDER_INGEST_REQUEST_DELAY_MS ?? "250", "SEC_INSIDER_INGEST_REQUEST_DELAY_MS"),
+      userAgent: emptyToUndefined(env.SEC_USER_AGENT),
     },
     retention: {
       jobRunRetentionDays: parsePositiveInteger(env.JOB_RUN_RETENTION_DAYS ?? "30", "JOB_RUN_RETENTION_DAYS"),
@@ -141,16 +168,16 @@ function nextSleepMs(state: ReturnType<typeof createSchedulerState>, now: Date, 
   return Math.max(1000, Math.min(pollIntervalMs, nextScheduledFor.getTime() - now.getTime()));
 }
 
-function parseRunAtKst(value: string): UnifiedSchedulerConfig["investorFlow"]["runAtKst"] {
+function parseRunAtKst(value: string, name: string): DailyKstScheduleConfig["runAtKst"] {
   const match = /^(\d{2}):(\d{2})$/.exec(value);
   if (match === null) {
-    throw new Error(`INVESTOR_FLOW_INGEST_RUN_AT_KST must be HH:MM: ${value}`);
+    throw new Error(`${name} must be HH:MM: ${value}`);
   }
 
   const hour = Number(match[1]);
   const minute = Number(match[2]);
   if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
-    throw new Error(`INVESTOR_FLOW_INGEST_RUN_AT_KST is out of range: ${value}`);
+    throw new Error(`${name} is out of range: ${value}`);
   }
 
   return { hour, minute };
@@ -163,6 +190,14 @@ function parsePositiveInteger(value: string, name: string): number {
   }
 
   return parsed;
+}
+
+function emptyToUndefined(value: string | undefined): string | undefined {
+  if (value === undefined || value.trim().length === 0) {
+    return undefined;
+  }
+
+  return value;
 }
 
 function sleep(ms: number): Promise<void> {

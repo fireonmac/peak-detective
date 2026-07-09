@@ -11,8 +11,8 @@ import { twelveDataBaselineMappings } from "@peak-detective/market-baselines";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { sql } from "drizzle-orm";
 import { expect, test } from "vitest";
-import { FixtureMarketBaselineProviderClient } from "../src/market-baselines/fixture-provider.js";
-import { ingestMarketBaselines } from "../src/market-baselines/ingest-market-baselines.js";
+import { FixtureMarketBaselineProviderClient } from "../src/job-handlers/market-baselines/fixture-provider.js";
+import { ingestMarketBaselines } from "../src/job-handlers/market-baselines/ingest-market-baselines.js";
 
 const connectionString =
   process.env.TEST_DATABASE_URL ?? "postgres://peak:peak@localhost:55432/peak_detective_test";

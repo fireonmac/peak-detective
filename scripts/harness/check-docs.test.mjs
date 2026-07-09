@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   acceptanceCheckboxes,
+  branchChangesRequireCompletedPlanRecord,
   githubHeadingSlug,
   markdownSectionContent,
   missingTerms,
@@ -174,5 +175,43 @@ describe("planLifecycleErrors", () => {
     expect(planLifecycleErrors("docs/plan/active/work.md", "active", body)).toEqual([
       "docs/plan/active/work.md: active plan must not keep more than one progress log entry as 진행 중",
     ]);
+  });
+});
+
+describe("branchChangesRequireCompletedPlanRecord", () => {
+  test("does not require a plan record for docs-only changes", () => {
+    expect(branchChangesRequireCompletedPlanRecord([
+      "docs/development/code.md",
+      "docs/plan/pending/2026-07-09-next.md",
+    ])).toBe(false);
+  });
+
+  test("requires a completed plan record for implementation changes", () => {
+    expect(branchChangesRequireCompletedPlanRecord([
+      "packages/jobs/src/cli/run-scheduler.ts",
+      "docs/plan/pending/2026-07-09-next.md",
+    ])).toBe(true);
+  });
+
+  test("accepts implementation changes with a completed plan record", () => {
+    expect(branchChangesRequireCompletedPlanRecord([
+      "docker-compose.yml",
+      "docs/plan/completed/2026-07-09-sec-insider-scheduler.md",
+    ])).toBe(false);
+  });
+
+  test("does not accept an active plan as PR completion record", () => {
+    expect(branchChangesRequireCompletedPlanRecord([
+      "apps/web/src/app/page.tsx",
+      "docs/plan/active/2026-07-09-work.md",
+    ])).toBe(true);
+  });
+
+  test("does not accept an active plan even when a completed plan is present", () => {
+    expect(branchChangesRequireCompletedPlanRecord([
+      "packages/jobs/src/cli/run-scheduler.ts",
+      "docs/plan/active/2026-07-09-work.md",
+      "docs/plan/completed/2026-07-09-work.md",
+    ])).toBe(true);
   });
 });

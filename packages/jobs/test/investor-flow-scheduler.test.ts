@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import {
   formatKstDateTime,
   nextInvestorFlowScheduledRun,
-} from "../src/investor-flows/investor-flow-scheduler.js";
+} from "../src/job-handlers/investor-flows/investor-flow-scheduler.js";
 
 const defaultConfig = {
   runAtKst: {

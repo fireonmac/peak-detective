@@ -1,4 +1,4 @@
-export interface InvestorFlowScheduleClockConfig {
+export interface DailyKstScheduleConfig {
   runAtKst: {
     hour: number;
     minute: number;
@@ -8,9 +8,9 @@ export interface InvestorFlowScheduleClockConfig {
 
 const kstOffsetMs = 9 * 60 * 60 * 1000;
 
-export function nextInvestorFlowScheduledRun(
+export function nextDailyKstScheduledRun(
   now: Date,
-  config: InvestorFlowScheduleClockConfig,
+  config: DailyKstScheduleConfig,
 ): Date {
   const today = kstDateParts(now);
   let candidate = utcDateFromKstParts({

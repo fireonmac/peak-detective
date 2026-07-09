@@ -4,8 +4,8 @@ import {
   createDbClient,
   createPool,
 } from "@peak-detective/db";
-import { FixtureMarketBaselineProviderClient as FixtureProvider } from "../market-baselines/fixture-provider.js";
-import { ingestMarketBaselines } from "../market-baselines/ingest-market-baselines.js";
+import { FixtureMarketBaselineProviderClient as FixtureProvider } from "../job-handlers/market-baselines/fixture-provider.js";
+import { ingestMarketBaselines } from "../job-handlers/market-baselines/ingest-market-baselines.js";
 
 const pool = createPool();
 const db = createDbClient(pool);

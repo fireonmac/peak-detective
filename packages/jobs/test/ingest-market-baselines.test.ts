@@ -8,8 +8,8 @@ import type {
   UpsertIndicatorObservationInput,
 } from "@peak-detective/core";
 import { expect, test } from "vitest";
-import { FixtureMarketBaselineProviderClient } from "../src/market-baselines/fixture-provider.js";
-import { ingestMarketBaselines } from "../src/market-baselines/ingest-market-baselines.js";
+import { FixtureMarketBaselineProviderClient } from "../src/job-handlers/market-baselines/fixture-provider.js";
+import { ingestMarketBaselines } from "../src/job-handlers/market-baselines/ingest-market-baselines.js";
 
 test("ingest-market-baselines records partial success when one baseline fails", async () => {
   const observationRepository = new InMemoryIndicatorObservationRepository();

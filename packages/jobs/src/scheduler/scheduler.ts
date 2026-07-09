@@ -1,6 +1,4 @@
-import type { JobRunStatus } from "@peak-detective/core";
-
-export type SchedulerJobStatus = Exclude<JobRunStatus, "running">;
+export type SchedulerJobStatus = "succeeded" | "failed" | "partial" | "skipped";
 
 export interface SchedulerJobResult {
   jobRunId: string | null;
@@ -33,7 +31,7 @@ export type SchedulerJobCadence =
     };
 
 export interface SchedulerJobProfile {
-  domain: "market-baselines" | "investor-flows" | "insider-trades" | "operations";
+  domain: string;
   category: SchedulerJobCategory;
   source: string;
   storage: SchedulerJobStorage;

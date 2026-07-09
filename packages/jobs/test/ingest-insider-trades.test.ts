@@ -14,8 +14,8 @@ import { expect, test } from "vitest";
 import {
   FixtureInsiderTradeFilingProvider,
   defaultInsiderTradeOwnershipXmlFilings,
-} from "../src/insider-trades/fixture-provider.js";
-import { ingestInsiderTrades } from "../src/insider-trades/ingest-insider-trades.js";
+} from "../src/job-handlers/insider-trades/fixture-provider.js";
+import { ingestInsiderTrades } from "../src/job-handlers/insider-trades/ingest-insider-trades.js";
 
 test("ingest-insider-trades stores parsed fixture filings and records job metadata", async () => {
   const insiderTransactionRepository = new InMemoryInsiderTransactionRepository();
@@ -60,6 +60,32 @@ test("ingest-insider-trades stores parsed fixture filings and records job metada
       processedFilingCount: 1,
       storedTransactionCount: 4,
       failureCount: 0,
+    },
+  });
+});
+
+test("ingest-insider-trades accepts scheduler job metadata", async () => {
+  const insiderTransactionRepository = new InMemoryInsiderTransactionRepository();
+  const jobRunRepository = new InMemoryJobRunRepository();
+  const scheduledFor = new Date("2026-07-09T03:30:00.000Z");
+
+  await ingestInsiderTrades({
+    insiderTransactionRepository,
+    jobRunRepository,
+    filingProvider: new FixtureInsiderTradeFilingProvider(),
+    now: () => new Date("2026-07-09T03:31:00.000Z"),
+  }, {
+    jobKind: "insider-trades:ingest-sec",
+    scheduledFor,
+  });
+
+  expect(jobRunRepository.finishedRuns[0]).toMatchObject({
+    kind: "insider-trades:ingest-sec",
+    scheduledFor,
+    status: "succeeded",
+    metadata: {
+      attemptedFilingCount: 1,
+      processedFilingCount: 1,
     },
   });
 });

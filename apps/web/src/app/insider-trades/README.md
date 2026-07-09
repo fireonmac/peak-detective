@@ -41,7 +41,7 @@ V0는 [D-023]과 [D-024]에 따라 Next.js 서버에서 OpenDART와 SEC EDGAR를
 - 빈 상태는 짧은 상태명만 표시한다.
 - 개별 Ownership XML 조회가 실패한 filing은 제외하고, submissions 조회 자체가 실패한 경우에만 전광판 실패 상태를 표시한다.
 - source attribution과 조회 건수 meta는 전광판 V0 화면에 노출하지 않는다.
-- production 전환 조건: 공개 배포와 반복 트래픽 전에는 `ingest-insider-trades` Job이 PostgreSQL에 저장한 값을 RSC가 조회하도록 되돌린다.
+- production 전환 조건: `insider-trades:ingest-sec` scheduler job은 SEC Form 4를 PostgreSQL에 저장한다. 공개 배포와 반복 트래픽 전에는 `/insider-trades` RSC가 request-time SEC 조회 대신 저장된 DB row를 읽도록 전환한다.
 
 가격 source를 아직 붙이지 않았으므로 `고점 근접도`는 이번 화면에 표시하지 않는다.
 

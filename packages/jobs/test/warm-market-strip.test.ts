@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import {
   type MarketStripCacheWriter,
   warmMarketStrip,
-} from "../src/market-strip/warm-market-strip.js";
+} from "../src/job-handlers/market-strip/warm-market-strip.js";
 
 test("warmMarketStrip writes a snapshot with Yahoo sources and Coinbase BTC", async () => {
   const cacheWriter = new InMemoryMarketStripCacheWriter();

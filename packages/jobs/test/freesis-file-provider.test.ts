@@ -5,7 +5,7 @@ import {
   FreeSisHttpMarginSupplyProvider,
   FreeSisRowsFileMarginSupplyProvider,
   FreeSisTextFilesMarginSupplyProvider,
-} from "../src/margin-supply/freesis-file-provider.js";
+} from "../src/job-handlers/margin-supply/freesis-file-provider.js";
 
 const fixturesDir = fileURLToPath(new URL("../fixtures/", import.meta.url));
 

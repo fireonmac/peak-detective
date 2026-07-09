@@ -5,9 +5,9 @@ import {
   createPool,
 } from "@peak-detective/db";
 import type { InvestorFlowMarket } from "@peak-detective/core";
-import type { IngestInvestorFlowsOptions } from "../investor-flows/ingest-investor-flows.js";
-import { ingestInvestorFlows } from "../investor-flows/ingest-investor-flows.js";
-import { PykrxInvestorFlowProviderClient } from "../investor-flows/pykrx-provider.js";
+import type { IngestInvestorFlowsOptions } from "../job-handlers/investor-flows/ingest-investor-flows.js";
+import { ingestInvestorFlows } from "../job-handlers/investor-flows/ingest-investor-flows.js";
+import { PykrxInvestorFlowProviderClient } from "../job-handlers/investor-flows/pykrx-provider.js";
 
 const pool = createPool();
 const db = createDbClient(pool);

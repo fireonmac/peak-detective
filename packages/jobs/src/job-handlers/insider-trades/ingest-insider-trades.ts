@@ -23,6 +23,12 @@ export interface IngestInsiderTradesDependencies {
   now?: () => Date;
 }
 
+export interface IngestInsiderTradesOptions {
+  jobKind?: string;
+  scheduledFor?: Date;
+  target?: string;
+}
+
 export interface IngestInsiderTradesSummary {
   jobRunId: string;
   status: "succeeded" | "partial" | "failed";
@@ -49,14 +55,17 @@ export type InsiderTradeIngestFailure =
 
 export async function ingestInsiderTrades(
   dependencies: IngestInsiderTradesDependencies,
+  options: IngestInsiderTradesOptions = {},
 ): Promise<IngestInsiderTradesSummary> {
   const now = dependencies.now ?? (() => new Date());
   const startedAt = now();
   const jobRun = await dependencies.jobRunRepository.startJobRun({
-    kind: ingestInsiderTradesJobKind,
-    target: "insider-trades",
+    kind: options.jobKind ?? ingestInsiderTradesJobKind,
+    target: options.target ?? "insider-trades",
+    scheduledFor: options.scheduledFor,
     metadata: {
       startedAt: startedAt.toISOString(),
+      scheduledFor: options.scheduledFor?.toISOString() ?? null,
     },
   });
 

@@ -2,7 +2,7 @@ import {
   createRedisMarketStripCacheWriter,
   defaultMarketStripCacheKey,
   warmMarketStrip,
-} from "../market-strip/warm-market-strip.js";
+} from "../job-handlers/market-strip/warm-market-strip.js";
 
 const defaultLocalMarketStripCacheUrl = "redis://localhost:56379";
 const redisUrl =
