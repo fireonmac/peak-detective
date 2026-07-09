@@ -10,7 +10,7 @@ Compose stack은 역할별 컨테이너를 하나의 운영 단위로 묶습니�
 web                  Next.js web server
 postgres             PostgreSQL
 valkey               Redis-compatible market strip cache
-scheduler            market strip warmer and KRX investor flow daily scheduler
+scheduler            unified recurring job runner for cache warmup, data ingest, and retention cleanup
 ```
 
 컨테이너 하나가 죽어도 Compose project 전체가 같이 죽는 구조가 아닙니다. `restart: unless-stopped`가 붙은 서비스는 Docker가 재시작을 시도합니다.
@@ -30,7 +30,8 @@ Next.js web 전용 secret은 로컬 개발과 Compose web 컨테이너가 함께
 - `COMPOSE_MARKET_STRIP_CACHE_URL`
 - `KRX_ID`
 - `KRX_PW`
-- `apps/web/.env.local`의 `OPENDART_API_KEY`
+- `OPENDART_API_KEY`
+- DB read path 전환 전까지 `apps/web/.env.local`의 `OPENDART_API_KEY`
 
 `POSTGRES_PASSWORD`와 외부 API key는 예시 값을 그대로 쓰지 않습니다.
 
@@ -70,7 +71,7 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 
 ## Scheduler
 
-`scheduler`는 같은 Compose stack 안에서 별도 컨테이너로 실행됩니다. market strip latest cache warmup, KOSPI 수급 일일 수집, job run retention cleanup을 하나의 실행기에서 관리합니다.
+`scheduler`는 같은 Compose stack 안에서 별도 컨테이너로 실행됩니다. market strip latest cache warmup, KOSPI 수급 일일 수집, SEC 내부자 거래 수집, OpenDART 임원·주요주주 소유보고 수집, job run retention cleanup을 하나의 실행기에서 관리합니다.
 
 여러 job이 같은 tick에 due 되면 priority와 registry 등록 순서대로 순차 실행합니다. due 목록은 DB에 pending queue로 저장하지 않고 process memory에서만 다룹니다. 같은 job 중복 실행은 PostgreSQL advisory lock으로 skip하고, 결과는 `job_runs`와 `job_status`에 기록합니다.
 
@@ -81,6 +82,7 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 | `market-strip:warm` | `market-baselines` | `cache-warm` | `yahoo+coinbase` | `valkey` | interval |
 | `investor-flows:ingest-kospi` | `investor-flows` | `data-ingest` | `krx-pykrx` | `postgres` | daily KST |
 | `insider-trades:ingest-sec` | `insider-trades` | `data-ingest` | `sec-edgar` | `postgres` | daily KST |
+| `insider-trades:ingest-opendart-elestock` | `insider-trades` | `data-ingest` | `opendart-elestock` | `postgres` | daily KST |
 | `job-runs:cleanup` | `operations` | `maintenance` | `postgres` | `postgres` | interval |
 
 새 외부 데이터 수집은 기본적으로 `data-ingest` job으로 추가합니다. 화면 요청에서 외부 API를 직접 호출하지 않고, job이 최근 window를 수집해 대상 저장소에 upsert한 뒤 화면은 마지막 정상 데이터를 읽습니다. 단, latest cache만 필요한 market baseline류 작업은 `cache-warm` job으로 scheduler에 남기고 저장 backend만 Valkey를 사용할 수 있습니다.
@@ -100,9 +102,10 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 |---|---|---|---|---|---|---|
 | 상단 시장 스트립 | app shell header의 USD/KRW, JPY/KRW, WTI, NASDAQ, Gold, BTC/USD | `scheduler-managed` | Valkey latest + stale cache | `market-baselines / cache-warm / yahoo+coinbase / valkey / interval` | Valkey, 짧은 interval | 현재 구조 유지. history가 필요해질 때만 Postgres observation 검토 |
 | KOSPI 수급 | `/investor-flows` 시장 수급 chart | `scheduler-managed` | Postgres `investor_flow_observations` | `investor-flows / data-ingest / krx-pykrx / postgres / daily-kst` | Postgres, 하루 1회 + lookback upsert | KOSDAQ 등 market 확장은 같은 profile로 별도 job 추가 |
-| 한국 반도체 내부자·주요주주 | `/insider-trades` 한국 반도체 탭 | `request-time-temporary` | 현재 화면 요청 중 OpenDART 호출 + 15분 process cache | `insider-trades / data-ingest / opendart-elestock / postgres / daily-kst` | Postgres, 하루 1회 recent-window upsert | OpenDART 저장 모델과 수집 job을 별도 PR로 추가 |
-| SEC 내부자 저장 수집 | `/insider-trades` SEC 테마의 향후 DB 조회 모델 | `scheduler-managed` | Postgres `source_filings`, `insider_transactions` | `insider-trades / data-ingest / sec-edgar / postgres / daily-kst` | Postgres, 하루 1회 recent-window upsert | 화면 read path를 DB 조회로 전환 |
-| 미국 반도체·AI 플랫폼·에너지 내부자 화면 | `/insider-trades` SEC 테마 탭 | `request-time-temporary` | 현재 화면 요청 중 SEC 호출 + 15분 process cache | `insider-trades / data-ingest / sec-edgar / postgres / daily-kst` | Postgres, 하루 1회 recent-window upsert | scheduler가 저장한 SEC DB row를 읽도록 route data boundary 전환 |
+| 한국 반도체 내부자·주요주주 저장 수집 | `/insider-trades` 한국 반도체 탭의 향후 DB 조회 모델 | `scheduler-managed` | Postgres `source_filings`, `insider_transactions` | `insider-trades / data-ingest / opendart-elestock / postgres / daily-kst` | Postgres, 하루 1회 recent-window upsert | 화면 read path를 DB 조회로 전환 |
+| 한국 반도체 내부자·주요주주 화면 | `/insider-trades` 한국 반도체 탭 | `request-time-temporary` | 현재 화면 요청 중 OpenDART 호출 + 15분 process cache | `insider-trades / web-read / opendart-stored-db / postgres` | scheduler 저장 row 조회 | 다음 PR에서 request-time OpenDART 호출 제거 |
+| SEC 내부자 저장 수집 | `/insider-trades` SEC 테마 DB 조회 모델 | `scheduler-managed` | Postgres `source_filings`, `insider_transactions` | `insider-trades / data-ingest / sec-edgar / postgres / daily-kst` | Postgres, 하루 1회 recent-window upsert | 현재 구조 유지 |
+| 미국 반도체·AI 플랫폼·에너지 내부자 화면 | `/insider-trades` SEC 테마 탭 | `scheduler-managed` | Postgres `source_filings`, `insider_transactions` | `insider-trades / web-read / sec-stored-db / postgres` | scheduler 저장 row 조회 | 현재 구조 유지 |
 | `ingest-insider-trades:fixture` | 내부자 거래 fixture DB smoke | `cli-only` | Postgres `source_filings`, `insider_transactions` | 수동 fixture command | 운영 주기 없음 | 운영 scheduler에 등록하지 않음 |
 | `ingest-market-baselines:fixture` | market baseline fixture observation | `cli-only` | Postgres `indicator_observations` | 수동 fixture command | 운영 주기 없음 | 실제 source 계약 전 운영 scheduler에 등록하지 않음 |
 | `ingest-margin-supply:freesis-file` | 신용·미수·반대매매 후보 수집 | `cli-only` | Postgres `indicator_observations` | 수동 candidate command | 운영 주기 없음 | source 재표시 조건과 제품 surface가 확정되기 전 scheduler 등록 보류 |
@@ -119,11 +122,14 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 - `SEC_INSIDER_INGEST_SKIP_WEEKENDS=0`: 주말 SEC 수집 skip 여부
 - `SEC_INSIDER_INGEST_MAX_FILINGS_PER_ISSUER=8`: issuer별 최근 Form 4 후보 확인 수
 - `SEC_INSIDER_INGEST_REQUEST_DELAY_MS=250`: SEC 요청 간 기본 지연
+- `OPENDART_API_KEY`: OpenDART `elestock.json` 요청 인증키
+- `OPENDART_ELESTOCK_INGEST_RUN_AT_KST=20:00`: OpenDART 임원·주요주주 소유보고 수집 실행 시각
+- `OPENDART_ELESTOCK_INGEST_SKIP_WEEKENDS=0`: 주말 OpenDART 수집 skip 여부
 - `SCHEDULER_POLL_INTERVAL_SECONDS=30`: 다음 due job 확인 최대 대기 간격
 - `JOB_RUN_RETENTION_DAYS=30`: 완료된 job run 보존 기간
 - `JOB_RUN_CLEANUP_INTERVAL_SECONDS=86400`: retention cleanup 실행 간격
 
-scheduler가 멈추면 web은 계속 뜰 수 있지만 market strip latest 값, KOSPI 수급 데이터, SEC 내부자 저장 데이터는 갱신되지 않습니다. 화면은 마지막 저장값 또는 cache 상태를 표시합니다. 단, `/insider-trades` SEC 화면은 DB read path 전환 전까지 request-time 임시 경로가 남아 있습니다.
+scheduler가 멈추면 web은 계속 뜰 수 있지만 market strip latest 값, KOSPI 수급 데이터, SEC 내부자 저장 데이터, OpenDART 내부자 저장 데이터는 갱신되지 않습니다. 화면은 마지막 저장값 또는 cache 상태를 표시합니다. 단, `/insider-trades` 한국 OpenDART 화면은 DB read path 전환 전까지 request-time 임시 경로가 남아 있습니다.
 
 market strip을 수동으로 한 번 갱신하려면:
 
@@ -141,6 +147,12 @@ KRX 수급 데이터의 공식 갱신 시각을 문서화된 정본으로 확인
 
 ```bash
 docker compose exec scheduler pnpm --filter @peak-detective/jobs ingest-investor-flows:pykrx -- --market KOSPI
+```
+
+OpenDART 임원·주요주주 소유보고를 수동으로 한 번 수집하려면:
+
+```bash
+docker compose exec scheduler pnpm --filter @peak-detective/jobs ingest-opendart-elestock
 ```
 
 ## PostgreSQL 백업과 복구 초안
@@ -173,6 +185,6 @@ docker compose exec -T postgres psql \
 | `web` down | 사용자 접속 실패 | `docker compose logs web` |
 | `postgres` down | DB 의존 화면·수집 실패 | `docker compose logs postgres` |
 | `valkey` down | 시장 스트립 latest/stale read 실패 | `docker compose logs valkey` |
-| `scheduler` down | 시장 스트립 값 갱신과 KOSPI 수급 일일 수집 중단. 화면은 마지막 저장값 표시 | `docker compose logs scheduler` |
+| `scheduler` down | 시장 스트립 값, KOSPI 수급, SEC 내부자 거래, OpenDART 내부자 저장 데이터 갱신 중단. 화면은 마지막 저장값 또는 임시 read path 표시 | `docker compose logs scheduler` |
 
 로컬 서버의 전원, 디스크, 네트워크 장애는 Compose가 해결하지 못합니다. 이런 문제가 반복되면 web, DB, cache, job 중 문제가 되는 부분부터 cloud/managed service로 분리합니다.

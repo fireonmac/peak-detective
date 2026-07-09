@@ -26,7 +26,7 @@ V0는 [D-024]에 따라 한국 OpenDART 임원·주요주주 소유 증감과 �
 
 운영 read path에서 미국 SEC EDGAR는 직접 호출하지 않는다. `insider-trades:ingest-sec` scheduler job이 PostgreSQL에 저장한 `source_filings`와 `insider_transactions`를 읽고, 저장 데이터가 없으면 외부 SEC fallback 없이 빈 상태를 표시한다.
 
-한국 OpenDART 경로는 아직 request-time `elestock.json` 조회와 15분 프로세스 캐시를 사용하는 임시 경로다. OpenDART 저장 수집은 별도 작업 범위로 분리한다.
+한국 OpenDART 화면 경로는 아직 request-time `elestock.json` 조회와 15분 프로세스 캐시를 사용하는 임시 경로다. OpenDART 저장 수집은 `insider-trades:ingest-opendart-elestock` scheduler job이 맡고, 화면 DB read path 전환은 별도 작업 범위로 분리한다.
 
 - 한국 source: OpenDART `elestock.json`
   - 대상 issuer: `한국 반도체` 탭의 삼성전자, SK하이닉스

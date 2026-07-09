@@ -1,5 +1,8 @@
 import { expect, test } from "vitest";
-import { createOpenDartElestockBoardService } from "../src/index.ts";
+import {
+  createOpenDartElestockBoardService,
+  toOpenDartElestockRepositoryInputs,
+} from "../src/index.ts";
 
 const issuers = [
   { corpCode: "00126380", stockCode: "005930", displayName: "삼성전자" },
@@ -98,6 +101,84 @@ test("OpenDART elestock board service maps ownership changes into board rows", a
     excludedTransactions: 1,
     filingsScanned: 2,
     transactionsScanned: 3,
+  });
+});
+
+test("OpenDART elestock reports can be converted into repository inputs", async () => {
+  const service = createOpenDartElestockBoardService({
+    apiKey: "test-key",
+    issuers,
+    now: () => new Date("2026-07-05T00:00:00.000Z"),
+    fetch: async (url) => {
+      const corpCode = new URL(String(url)).searchParams.get("corp_code");
+
+      return jsonResponse({
+        status: "000",
+        message: "정상",
+        list: [
+          {
+            rcept_no: "20260705000001",
+            rcept_dt: "20260704",
+            corp_code: corpCode,
+            corp_name: "삼성전자",
+            repror: "홍길동",
+            isu_exctv_rgist_at: "등기임원",
+            isu_exctv_ofcps: "대표이사",
+            isu_main_shrholdr: "-",
+            sp_stock_lmp_cnt: "10,000",
+            sp_stock_lmp_irds_cnt: "-1,200",
+            sp_stock_lmp_rate: "0.01",
+            sp_stock_lmp_irds_rate: "-0.01",
+          },
+        ],
+      });
+    },
+  });
+  const board = await service.getInsiderSaleBoard();
+  const inputs = toOpenDartElestockRepositoryInputs(
+    board.rows.map((row) => ({
+      receiptNumber: row.accessionNumber,
+      receiptDate: row.filedAt,
+      issuer: issuers[0],
+      issuerName: row.issuerName,
+      ownerName: row.ownerName,
+      ownerRole: row.ownerRole,
+      ownerRelationship: {
+        isRegisteredExecutive: true,
+        officerTitle: "대표이사",
+        isMajorShareholder: false,
+      },
+      shareCount: 10_000,
+      shareChangeCount: -1_200,
+      shareRate: "0.01",
+      shareChangeRate: "-0.01",
+      sourceUrl: row.sourceUrl,
+      raw: { rcept_no: row.accessionNumber },
+    })),
+    { receivedAt: new Date("2026-07-05T00:00:00.000Z") },
+  );
+
+  expect(inputs).toHaveLength(1);
+  expect(inputs[0].filing).toMatchObject({
+    source: "opendart-elestock",
+    issuerCik: "00126380",
+    accessionNumber: "20260705000001",
+    formType: "DART_ELESTOCK",
+    parseStatus: "parsed",
+    metadata: {
+      issuerName: "삼성전자",
+      issuerTradingSymbol: "005930",
+      issuerCorpCode: "00126380",
+    },
+  });
+  expect(inputs[0].transactions[0]).toMatchObject({
+    reportingOwnerName: "홍길동",
+    transactionCode: "DART_DECREASE",
+    acquiredDisposedCode: "D",
+    shares: "1200.00000000",
+    postTransactionShares: "10000.00000000",
+    category: "eligible_sale",
+    plannedStatus: "unknown",
   });
 });
 

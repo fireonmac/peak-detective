@@ -7,7 +7,11 @@ import {
   createPool,
 } from "@peak-detective/db";
 import type { InvestorFlowMarket } from "@peak-detective/core";
-import { SecEdgarFilingProvider } from "@peak-detective/insider-trades";
+import {
+  SecEdgarFilingProvider,
+  createOpenDartElestockProviderClient,
+  defaultOpenDartSemiconductorIssuers,
+} from "@peak-detective/insider-trades";
 import {
   createRedisMarketStripCacheWriter,
   defaultMarketStripCacheKey,
@@ -37,6 +41,9 @@ const jobs = createSchedulerJobs({
     maxFilingsPerIssuer: config.secInsiderTrades.maxFilingsPerIssuer,
     requestDelayMs: config.secInsiderTrades.requestDelayMs,
     userAgent: config.secInsiderTrades.userAgent,
+  }),
+  openDartElestockProviderClient: createOpenDartElestockProviderClient({
+    apiKey: config.openDartElestock.apiKey,
   }),
   insiderTransactionRepository: new DrizzleInsiderTransactionRepository(db),
   investorFlowObservationRepository: new DrizzleInvestorFlowObservationRepository(db),
@@ -112,6 +119,9 @@ function readConfig(env: NodeJS.ProcessEnv): SchedulerJobsConfig & {
     requestDelayMs: number;
     userAgent: string | undefined;
   };
+  openDartElestock: SchedulerJobsConfig["openDartElestock"] & {
+    apiKey: string | undefined;
+  };
 } {
   const cacheUrl =
     env.MARKET_STRIP_CACHE_URL ??
@@ -151,6 +161,15 @@ function readConfig(env: NodeJS.ProcessEnv): SchedulerJobsConfig & {
       maxFilingsPerIssuer: parsePositiveInteger(env.SEC_INSIDER_INGEST_MAX_FILINGS_PER_ISSUER ?? "8", "SEC_INSIDER_INGEST_MAX_FILINGS_PER_ISSUER"),
       requestDelayMs: parsePositiveInteger(env.SEC_INSIDER_INGEST_REQUEST_DELAY_MS ?? "250", "SEC_INSIDER_INGEST_REQUEST_DELAY_MS"),
       userAgent: emptyToUndefined(env.SEC_USER_AGENT),
+    },
+    openDartElestock: {
+      runAtKst: parseRunAtKst(
+        env.OPENDART_ELESTOCK_INGEST_RUN_AT_KST ?? "20:00",
+        "OPENDART_ELESTOCK_INGEST_RUN_AT_KST",
+      ),
+      skipWeekends: (env.OPENDART_ELESTOCK_INGEST_SKIP_WEEKENDS ?? "0") !== "0",
+      issuers: defaultOpenDartSemiconductorIssuers,
+      apiKey: emptyToUndefined(env.OPENDART_API_KEY),
     },
     retention: {
       jobRunRetentionDays: parsePositiveInteger(env.JOB_RUN_RETENTION_DAYS ?? "30", "JOB_RUN_RETENTION_DAYS"),

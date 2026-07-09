@@ -6,6 +6,7 @@ export * from "./job-handlers/margin-supply/freesis-grid-text.js";
 export * from "./job-handlers/margin-supply/ingest-margin-supply.js";
 export * from "./job-handlers/insider-trades/fixture-provider.js";
 export * from "./job-handlers/insider-trades/ingest-insider-trades.js";
+export * from "./job-handlers/insider-trades/ingest-opendart-elestock.js";
 export * from "./job-handlers/investor-flows/fixture-provider.js";
 export * from "./job-handlers/investor-flows/ingest-investor-flows.js";
 export * from "./job-handlers/investor-flows/pykrx-provider.js";
