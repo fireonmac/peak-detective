@@ -19,7 +19,9 @@
 ## 데이터 경계
 
 - 이 route는 KRX 또는 pykrx를 직접 호출하지 않는다.
-- RSC는 Postgres repository에서 저장된 `investor_flow_observations`만 읽는다.
+- RSC와 route-local data facade는 수급 board를 요청하며 Drizzle 구현체를 직접 조립하지 않는다.
+- `@peak-detective/investor-flows`의 board service가 `InvestorFlowObservationRepository` contract로 저장된 `investor_flow_observations`를 읽어 집계와 navigation model을 만든다.
+- web app-level adapter가 Postgres pool과 Drizzle repository 구현체를 조립한다.
 - 저장 데이터는 기관 하위 주체인 연기금등을 보존하지만, 기본 화면은 기관 합계만 표시한다.
 - 데이터가 없거나 DB 조회가 실패하면 결측·실패 상태를 표시한다.
 - 수집은 `@peak-detective/jobs`의 pykrx 기반 `ingest-investor-flows` job이 담당한다.
