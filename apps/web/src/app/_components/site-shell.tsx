@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils.ts";
 import { formatKstDateTime, formatKstMonthDay } from "@/lib/format/date.ts";
-import Script from "next/script";
 import {
   getShellAdPlacementConfig,
   googleAdSenseScriptSrc,
@@ -17,12 +16,11 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       {adPlacement !== null && shouldLoadAdSenseScript(adPlacement) ? (
-        <Script
+        <script
           async
           crossOrigin="anonymous"
           id="google-adsense-loader"
           src={googleAdSenseScriptSrc(adPlacement.client)}
-          strategy="afterInteractive"
         />
       ) : null}
       <ProductHeader marketStrip={marketStrip} />
