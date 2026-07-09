@@ -22,15 +22,19 @@ OpenDART + SEC 내부자·주요주주 보유 증감 전광판 route다.
 
 ## 데이터 경계
 
-V0는 [D-023]과 [D-024]에 따라 Next.js 서버에서 OpenDART와 SEC EDGAR를 읽고 15분 프로세스 캐시로 표시한다.
+V0는 [D-024]에 따라 한국 OpenDART 임원·주요주주 소유 증감과 미국 SEC Form 4 내부자 거래를 한 전광판에 표시한다.
+
+운영 read path에서 미국 SEC EDGAR는 직접 호출하지 않는다. `insider-trades:ingest-sec` scheduler job이 PostgreSQL에 저장한 `source_filings`와 `insider_transactions`를 읽고, 저장 데이터가 없으면 외부 SEC fallback 없이 빈 상태를 표시한다.
+
+한국 OpenDART 경로는 아직 request-time `elestock.json` 조회와 15분 프로세스 캐시를 사용하는 임시 경로다. OpenDART 저장 수집은 별도 작업 범위로 분리한다.
 
 - 한국 source: OpenDART `elestock.json`
   - 대상 issuer: `한국 반도체` 탭의 삼성전자, SK하이닉스
   - 표시 값: 임원·주요주주 특정증권등 소유 증감 수
   - 사유 라벨: 화면에서는 SEC 행과 맞춰 `매수`, `매도`, `변동 없음`으로 통일한다.
   - 주의: OpenDART 소유 증감은 내부자·주요주주의 매수·매도 흐름으로 표시하되, 실제 장내 체결 방식까지 단정하지 않는다.
-- source: SEC `data.sec.gov/submissions/CIK##########.json`와 Ownership XML
-- 대상 issuer: `미국 반도체`, `AI 플랫폼`, `정유/에너지` 탭의 감시 universe로 한정한다.
+- 미국 source: scheduler가 저장한 SEC Form 4 DB read model
+- 미국 대상 issuer: `미국 반도체`, `AI 플랫폼`, `정유/에너지` 탭의 감시 universe로 한정한다.
   - 미국 반도체: NVIDIA, AMD, Broadcom, Micron, Intel
   - AI 플랫폼: Microsoft, Alphabet, Meta, Amazon
   - 정유/에너지: Exxon Mobil, Chevron, ConocoPhillips, Occidental Petroleum, Valero Energy
@@ -39,9 +43,8 @@ V0는 [D-023]과 [D-024]에 따라 Next.js 서버에서 OpenDART와 SEC EDGAR를
 - 제외 거래: `F`, `A`, `G`, `M` 등 세금 원천징수, 보상, 증여, 행사 맥락. 행에는 짧은 제외 사유 라벨만 표시한다.
 - 거래일은 `오늘`, `N일 전`, `N년 전`처럼 상대 시간으로 표시하고 hover/focus에서 정확한 날짜를 표시한다.
 - 빈 상태는 짧은 상태명만 표시한다.
-- 개별 Ownership XML 조회가 실패한 filing은 제외하고, submissions 조회 자체가 실패한 경우에만 전광판 실패 상태를 표시한다.
+- scheduler 수집 중 개별 Ownership XML 조회가 실패한 filing은 저장 단계에서 제외되며, 화면은 저장된 행만 표시한다.
 - source attribution과 조회 건수 meta는 전광판 V0 화면에 노출하지 않는다.
-- production 전환 조건: `insider-trades:ingest-sec` scheduler job은 SEC Form 4를 PostgreSQL에 저장한다. 공개 배포와 반복 트래픽 전에는 `/insider-trades` RSC가 request-time SEC 조회 대신 저장된 DB row를 읽도록 전환한다.
 
 가격 source를 아직 붙이지 않았으므로 `고점 근접도`는 이번 화면에 표시하지 않는다.
 
@@ -63,7 +66,7 @@ V0는 [D-023]과 [D-024]에 따라 Next.js 서버에서 OpenDART와 SEC EDGAR를
 - 테마 탭은 전체 시장 탐색이 아니라 의도적으로 감시하는 universe 선택이다.
 - 각 테마 아래에는 현재 감시 대상 issuer를 짧은 회사명으로 표시한다. 상장 시장 라벨은 표의 종목 보조 정보에서만 표시한다.
 - 회사 로고와 외부 favicon은 표시하지 않는다. 로고가 필요한 경우 별도 provider의 표시·재배포·캐싱 조건을 확인한 뒤 다시 결정한다.
-- 테마 탭과 감시 대상 issuer 칩은 모두 단일 issuer 조회로 동작한다. live direct 조회 단계에서는 테마 전체 조회를 제공하지 않는다.
+- 테마 탭과 감시 대상 issuer 칩은 모두 단일 issuer 조회로 동작한다.
 - 새 데이터 연결은 OpenDART/SEC adapter와 화면 DTO를 분리해 붙인다.
 - visible page shell, hero, 설명 카드 없이 전광판 자체가 `/insider-trades`의 첫 화면이 된다.
 
@@ -75,10 +78,9 @@ V0는 [D-023]과 [D-024]에 따라 Next.js 서버에서 OpenDART와 SEC EDGAR를
 - `_components/insider-trades-board-table.tsx`: 전광판 table, empty state, skeleton
 - `_components/insider-trades-board-row.tsx`: 전광판 row와 거래일 tooltip
 - `_lib/config.ts`: 테마, issuer, URL 선택 계약
-- `_lib/data.ts`: OpenDART/SEC 조회와 프로세스 캐시
+- `_lib/data.ts`: OpenDART 임시 조회/cache와 미국 SEC 저장 DB read model 조립
 - `_lib/view-model.ts`: 행 표시 라벨, 상장 시장, 날짜·금액 포맷
 - `_lib/test-fixtures.ts`: route 테스트용 외부 source fixture
 - `*.test.tsx`: route/component 옆에 둔 colocated test
 
-[D-023]: ../../../../../docs/development/decisions.md#d-023-sec-전광판-v0는-서버-캐시-live-slice로-먼저-검증한다
 [D-024]: ../../../../../docs/product/decisions.md#d-024-한국-반도체-전광판은-opendart-임원주요주주-소유보고로-시작한다
