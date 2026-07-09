@@ -93,5 +93,5 @@ src/cli/
 ## 남은 후속 작업
 
 - [Insider Trades DB Read Path](2026-07-09-insider-trades-db-read-path.md)
-- [Investor Flow Web Read Boundary](../pending/2026-07-09-investor-flow-web-read-boundary.md)
+- [Investor Flow Web Read Boundary](2026-07-09-investor-flow-web-read-boundary.md)
 - [Market Strip Web Read Boundary](../pending/2026-07-09-market-strip-web-read-boundary.md)
