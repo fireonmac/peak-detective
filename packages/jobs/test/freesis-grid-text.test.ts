@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { parseFreeSisGridText } from "../src/margin-supply/freesis-grid-text.js";
+import { parseFreeSisGridText } from "../src/job-handlers/margin-supply/freesis-grid-text.js";
 
 test("parseFreeSisGridText extracts stock funds rows from copied FreeSIS grid text", () => {
   const rows = parseFreeSisGridText(

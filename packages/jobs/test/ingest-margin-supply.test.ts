@@ -9,7 +9,7 @@ import type {
   UpsertIndicatorObservationInput,
 } from "@peak-detective/core";
 import { expect, test } from "vitest";
-import { ingestMarginSupply, type MarginSupplyLeverageProvider } from "../src/margin-supply/ingest-margin-supply.js";
+import { ingestMarginSupply, type MarginSupplyLeverageProvider } from "../src/job-handlers/margin-supply/ingest-margin-supply.js";
 
 test("ingest-margin-supply stores FreeSIS leverage observations", async () => {
   const observationRepository = new InMemoryIndicatorObservationRepository();

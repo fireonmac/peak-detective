@@ -9,8 +9,8 @@ import type {
   UpsertInvestorFlowObservationInput,
 } from "@peak-detective/core";
 import { expect, test } from "vitest";
-import { FixtureInvestorFlowProviderClient } from "../src/investor-flows/fixture-provider.js";
-import { ingestInvestorFlows } from "../src/investor-flows/ingest-investor-flows.js";
+import { FixtureInvestorFlowProviderClient } from "../src/job-handlers/investor-flows/fixture-provider.js";
+import { ingestInvestorFlows } from "../src/job-handlers/investor-flows/ingest-investor-flows.js";
 
 test("ingest-investor-flows stores fixture observations and records job metadata", async () => {
   const investorFlowObservationRepository = new InMemoryInvestorFlowObservationRepository();

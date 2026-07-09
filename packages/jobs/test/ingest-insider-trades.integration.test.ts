@@ -11,8 +11,8 @@ import {
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { sql } from "drizzle-orm";
 import { expect, test } from "vitest";
-import { FixtureInsiderTradeFilingProvider } from "../src/insider-trades/fixture-provider.js";
-import { ingestInsiderTrades } from "../src/insider-trades/ingest-insider-trades.js";
+import { FixtureInsiderTradeFilingProvider } from "../src/job-handlers/insider-trades/fixture-provider.js";
+import { ingestInsiderTrades } from "../src/job-handlers/insider-trades/ingest-insider-trades.js";
 
 const connectionString =
   process.env.TEST_DATABASE_URL ?? "postgres://peak:peak@localhost:55432/peak_detective_test";

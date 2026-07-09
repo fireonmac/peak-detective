@@ -4,8 +4,8 @@ import {
   createDbClient,
   createPool,
 } from "@peak-detective/db";
-import { FixtureInsiderTradeFilingProvider as FixtureProvider } from "../insider-trades/fixture-provider.js";
-import { ingestInsiderTrades } from "../insider-trades/ingest-insider-trades.js";
+import { FixtureInsiderTradeFilingProvider as FixtureProvider } from "../job-handlers/insider-trades/fixture-provider.js";
+import { ingestInsiderTrades } from "../job-handlers/insider-trades/ingest-insider-trades.js";
 
 const pool = createPool();
 const db = createDbClient(pool);
