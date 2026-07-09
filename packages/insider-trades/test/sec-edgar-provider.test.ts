@@ -118,6 +118,24 @@ test("SEC EDGAR provider skips unavailable ownership XML files", async () => {
   expect(filings[0]?.accessionNumber).toBe("0001045810-26-000123");
 });
 
+test("SEC EDGAR provider rejects submissions JSON that does not match schema", async () => {
+  const provider = new SecEdgarFilingProvider({
+    issuers: [{ issuerCik: "0001045810", symbol: "NVDA", displayName: "NVIDIA" }],
+    requestDelayMs: 0,
+    fetch: async () => jsonResponse({
+      filings: {
+        recent: {
+          accessionNumber: "0001045810-26-000123",
+        },
+      },
+    }),
+  });
+
+  await expect(provider.listOwnershipXmlFilings()).rejects.toThrow(
+    "SEC EDGAR submissions JSON did not match schema",
+  );
+});
+
 function jsonResponse(value: unknown): Response {
   return new Response(JSON.stringify(value), {
     headers: { "content-type": "application/json" },

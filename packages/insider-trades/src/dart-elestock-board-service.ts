@@ -6,6 +6,7 @@ import type {
   InsiderSaleBoardSummary,
 } from "./sale-board-service.ts";
 import type { SecForm4ExcludedReason } from "./sec-form-4-ownership-xml.ts";
+import { z } from "zod";
 
 export interface DartElestockIssuer {
   corpCode: string;
@@ -21,26 +22,15 @@ export interface OpenDartElestockBoardServiceOptions {
   now?: () => Date;
 }
 
-interface OpenDartElestockResponse {
-  status?: unknown;
-  message?: unknown;
-  list?: unknown;
-}
+const openDartElestockItemSchema = z.record(z.string(), z.unknown());
 
-interface OpenDartElestockItem {
-  rcept_no?: unknown;
-  rcept_dt?: unknown;
-  corp_code?: unknown;
-  corp_name?: unknown;
-  repror?: unknown;
-  isu_exctv_rgist_at?: unknown;
-  isu_exctv_ofcps?: unknown;
-  isu_main_shrholdr?: unknown;
-  sp_stock_lmp_cnt?: unknown;
-  sp_stock_lmp_irds_cnt?: unknown;
-  sp_stock_lmp_rate?: unknown;
-  sp_stock_lmp_irds_rate?: unknown;
-}
+const openDartElestockResponseSchema = z.looseObject({
+  status: z.string().optional(),
+  message: z.string().optional(),
+  list: z.array(openDartElestockItemSchema).optional(),
+});
+
+type OpenDartElestockItem = z.infer<typeof openDartElestockItemSchema>;
 
 export function createOpenDartElestockBoardService(
   options: OpenDartElestockBoardServiceOptions,
@@ -120,7 +110,12 @@ async function fetchElestockIssuer(
     throw new Error(`OpenDART request failed: ${response.status}`);
   }
 
-  const payload = (await response.json()) as OpenDartElestockResponse;
+  const parsed = openDartElestockResponseSchema.safeParse(await response.json());
+  if (!parsed.success) {
+    throw new Error(`OpenDART elestock JSON did not match schema: ${parsed.error.issues[0]?.message ?? "unknown schema error"}`);
+  }
+
+  const payload = parsed.data;
   const status = readText(payload.status);
 
   if (status === "013") {
@@ -131,7 +126,7 @@ async function fetchElestockIssuer(
     throw new Error(`OpenDART ${status ?? "unknown"}: ${readText(payload.message) ?? "unknown error"}`);
   }
 
-  return Array.isArray(payload.list) ? payload.list.filter(isRecord) : [];
+  return payload.list ?? [];
 }
 
 function toBoardRow(
@@ -226,10 +221,6 @@ function countExcludedReasons(
   return Array.from(reasonCounts.entries())
     .map(([reason, count]) => ({ reason, count }))
     .sort((left, right) => right.count - left.count || left.reason.localeCompare(right.reason));
-}
-
-function isRecord(value: unknown): value is OpenDartElestockItem {
-  return value !== null && typeof value === "object";
 }
 
 function readText(value: unknown): string | null {

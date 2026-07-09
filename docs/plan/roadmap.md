@@ -7,12 +7,12 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 5 |
-| 현재 목표 | Zod Source Parser Hardening |
+| 현재 목표 | Insider Trades DB Read Path |
 | 활성 계획 | 없음 |
-| 대기 계획 | [Phase 5 Zod Source Parser Hardening](pending/2026-07-09-zod-source-parser-hardening.md) |
-| 마지막 완료 작업 | [Phase 5 SEC Insider Scheduler](completed/2026-07-09-sec-insider-scheduler.md) |
+| 대기 계획 | [Phase 5 Insider Trades DB Read Path](pending/2026-07-09-insider-trades-db-read-path.md) |
+| 마지막 완료 작업 | [Phase 5 Zod Source Parser Hardening](completed/2026-07-09-zod-source-parser-hardening.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | Zod Source Parser Hardening |
+| 다음 작업 | Insider Trades DB Read Path |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,11 +20,11 @@
 
 ### Now
 
-- Phase 5: Zod Source Parser Hardening
+- Phase 5: Insider Trades DB Read Path
 
 ### Next
 
-- Phase 5: [Zod Source Parser Hardening](pending/2026-07-09-zod-source-parser-hardening.md)
+- Phase 5: [Insider Trades DB Read Path](pending/2026-07-09-insider-trades-db-read-path.md)
 
 ### Later
 
