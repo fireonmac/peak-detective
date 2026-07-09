@@ -118,6 +118,27 @@ test("OpenDART elestock board service reports missing API key", async () => {
   });
 });
 
+test("OpenDART elestock board service reports schema failure", async () => {
+  const service = createOpenDartElestockBoardService({
+    apiKey: "test-key",
+    issuers,
+    now: () => new Date("2026-07-05T00:00:00.000Z"),
+    fetch: async () => jsonResponse({
+      status: "000",
+      message: "정상",
+      list: "not-a-list",
+    }),
+  });
+
+  const board = await service.getInsiderSaleBoard();
+
+  expect(board).toMatchObject({
+    status: "failed",
+    statusLabel: "OpenDART 확인 실패",
+  });
+  expect(board.failureMessage).toContain("OpenDART elestock JSON did not match schema");
+});
+
 function jsonResponse(value: unknown): Response {
   return new Response(JSON.stringify(value), {
     headers: { "content-type": "application/json" },

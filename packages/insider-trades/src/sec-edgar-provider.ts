@@ -4,6 +4,7 @@ import {
   type InsiderTradeOwnershipXmlFiling,
 } from "./filing-provider.ts";
 import type { InsiderTradeRadarIssuer } from "./radar-service.ts";
+import { z } from "zod";
 
 export interface SecEdgarFilingProviderOptions {
   issuers?: readonly InsiderTradeRadarIssuer[];
@@ -13,17 +14,21 @@ export interface SecEdgarFilingProviderOptions {
   userAgent?: string;
 }
 
-interface SecCompanySubmissionsResponse {
-  filings?: {
-    recent?: {
-      accessionNumber?: unknown;
-      acceptanceDateTime?: unknown;
-      filingDate?: unknown;
-      form?: unknown;
-      primaryDocument?: unknown;
-    };
-  };
-}
+const secRecentFilingsSchema = z.looseObject({
+  accessionNumber: z.array(z.string()).optional(),
+  acceptanceDateTime: z.array(z.string()).optional(),
+  filingDate: z.array(z.string()).optional(),
+  form: z.array(z.string()).optional(),
+  primaryDocument: z.array(z.string()).optional(),
+});
+
+const secCompanySubmissionsResponseSchema = z.looseObject({
+  filings: z.looseObject({
+    recent: secRecentFilingsSchema.optional(),
+  }).optional(),
+});
+
+type SecCompanySubmissionsResponse = z.infer<typeof secCompanySubmissionsResponseSchema>;
 
 interface SecFilingCandidate {
   accessionNumber: string;
@@ -61,7 +66,7 @@ export class SecEdgarFilingProvider implements InsiderTradeFilingProvider {
     const filings: InsiderTradeOwnershipXmlFiling[] = [];
 
     for (const issuer of this.issuers) {
-      const submissions = await this.fetchJson<SecCompanySubmissionsResponse>(
+      const submissions = await this.fetchCompanySubmissions(
         `https://data.sec.gov/submissions/CIK${toTenDigitCik(issuer.issuerCik)}.json`,
       );
       const candidates = readRecentOwnershipCandidates(
@@ -94,7 +99,7 @@ export class SecEdgarFilingProvider implements InsiderTradeFilingProvider {
     return filings;
   }
 
-  private async fetchJson<T>(url: string): Promise<T> {
+  private async fetchCompanySubmissions(url: string): Promise<SecCompanySubmissionsResponse> {
     const response = await this.fetcher(url, {
       headers: this.headersFor(),
     });
@@ -103,7 +108,12 @@ export class SecEdgarFilingProvider implements InsiderTradeFilingProvider {
       throw new Error(`SEC EDGAR JSON request failed: ${response.status} ${url}`);
     }
 
-    return response.json() as Promise<T>;
+    const parsed = secCompanySubmissionsResponseSchema.safeParse(await response.json());
+    if (!parsed.success) {
+      throw new Error(`SEC EDGAR submissions JSON did not match schema: ${parsed.error.issues[0]?.message ?? "unknown schema error"}`);
+    }
+
+    return parsed.data;
   }
 
   private async fetchText(url: string): Promise<string> {
@@ -138,7 +148,9 @@ export class SecEdgarFilingProvider implements InsiderTradeFilingProvider {
       return;
     }
 
-    await new Promise((resolve) => setTimeout(resolve, this.requestDelayMs));
+    await new Promise((resolve) => {
+      setTimeout(resolve, this.requestDelayMs);
+    });
   }
 }
 
