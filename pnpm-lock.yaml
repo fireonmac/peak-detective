@@ -20,6 +20,9 @@ importers:
       '@peak-detective/insider-trades':
         specifier: workspace:*
         version: link:../../packages/insider-trades
+      '@peak-detective/investor-flows':
+        specifier: workspace:*
+        version: link:../../packages/investor-flows
       '@peak-detective/market-baselines':
         specifier: workspace:*
         version: link:../../packages/market-baselines
@@ -151,6 +154,25 @@ importers:
         specifier: ^5
         version: 5.9.3
 
+  packages/investor-flows:
+    dependencies:
+      '@peak-detective/core':
+        specifier: workspace:*
+        version: link:../core
+      zod:
+        specifier: ^4.4.3
+        version: 4.4.3
+    devDependencies:
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+      vitest:
+        specifier: 4.1.9
+        version: 4.1.9(@types/node@20.19.43)(vite@8.1.0(@types/node@20.19.43)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4))
+
   packages/jobs:
     dependencies:
       '@peak-detective/core':
@@ -162,6 +184,9 @@ importers:
       '@peak-detective/insider-trades':
         specifier: workspace:*
         version: link:../insider-trades
+      '@peak-detective/investor-flows':
+        specifier: workspace:*
+        version: link:../investor-flows
       '@peak-detective/market-baselines':
         specifier: workspace:*
         version: link:../market-baselines

@@ -15,6 +15,13 @@
       "when": 1782381600000,
       "tag": "0001_insider_transactions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1783594800000,
+      "tag": "0002_investor_flow_observations",
+      "breakpoints": true
     }
   ]
 }

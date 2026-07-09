@@ -1,0 +1,23 @@
+{
+  "name": "@peak-detective/investor-flows",
+  "version": "0.1.0",
+  "description": "Investor flow source contracts and provider-independent normalization.",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@peak-detective/core": "workspace:*",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5",
+    "vitest": "4.1.9"
+  }
+}
