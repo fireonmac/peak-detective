@@ -8,7 +8,10 @@ import type {
   UpsertSourceFilingWithTransactionsInput,
 } from "@peak-detective/core";
 import { expect, test } from "vitest";
-import { createStoredInsiderSaleBoardService } from "../src/index.ts";
+import {
+  createStoredInsiderSaleBoardService,
+  openDartElestockSource,
+} from "../src/index.ts";
 
 test("stored insider sale board service maps DB rows to board rows", async () => {
   const repository = new InMemoryInsiderTransactionRepository([
@@ -99,6 +102,97 @@ test("stored insider sale board service maps DB rows to board rows", async () =>
   });
 });
 
+test("stored insider sale board service reads OpenDART rows by source", async () => {
+  const repository = new InMemoryInsiderTransactionRepository([
+    row({
+      filing: sourceFiling({
+        source: openDartElestockSource,
+        issuerCik: "00126380",
+        accessionNumber: "20260705000001",
+        formType: "DART_ELESTOCK",
+        filedAt: new Date("2026-07-04T00:00:00.000Z"),
+        receivedAt: new Date("2026-07-05T00:00:00.000Z"),
+        sourceUrl: "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260705000001",
+        metadata: {
+          issuerName: "삼성전자",
+          issuerTradingSymbol: "005930",
+        },
+      }),
+      transaction: transaction({
+        transactionId: "20260705000001:1:change",
+        reportingOwnerCik: null,
+        reportingOwnerName: "홍길동",
+        reportingOwnerRelationship: {
+          isDirector: true,
+          isOfficer: true,
+          isTenPercentOwner: false,
+          isOther: false,
+          officerTitle: "대표이사",
+          otherText: "등기임원",
+        },
+        securityTitle: "특정증권등",
+        transactionDate: new Date("2026-07-04T00:00:00.000Z"),
+        transactionCode: "DART_DECREASE",
+        acquiredDisposedCode: "D",
+        shares: "1200.00000000",
+        pricePerShare: null,
+        category: "eligible_sale",
+        metadata: {
+          ownerRole: "대표이사",
+        },
+      }),
+    }),
+    row({
+      filing: sourceFiling({
+        source: "sec-edgar",
+        issuerCik: "00126380",
+        accessionNumber: "not-opendart",
+      }),
+    }),
+  ]);
+  const service = createStoredInsiderSaleBoardService(repository, {
+    issuers: [{ issuerCik: "00126380", symbol: "005930", displayName: "삼성전자" }],
+    now: () => new Date("2026-07-06T00:00:00.000Z"),
+    source: openDartElestockSource,
+    boardId: "dart-elestock-board",
+    statusLabels: {
+      fresh: "OpenDART 저장 DB 조회됨",
+      missing: "저장 보고 없음",
+      failed: "OpenDART 저장 DB 조회 실패",
+    },
+    sourceLabels: {
+      fresh: "OpenDART 임원·주요주주 소유보고 · 저장 DB 조회 · 투자 판단 아님",
+      failed: "OpenDART 임원·주요주주 소유보고 · DB 조회 실패 · 투자 판단 아님",
+    },
+  });
+
+  const board = await service.getInsiderSaleBoard();
+
+  expect(repository.queries[0]).toMatchObject({
+    issuerCik: "00126380",
+    source: openDartElestockSource,
+  });
+  expect(board).toMatchObject({
+    id: "dart-elestock-board",
+    status: "fresh",
+    statusLabel: "OpenDART 저장 DB 조회됨",
+    sourceLabel: "OpenDART 임원·주요주주 소유보고 · 저장 DB 조회 · 투자 판단 아님",
+    failureMessage: null,
+  });
+  expect(board.rows).toHaveLength(1);
+  expect(board.rows[0]).toMatchObject({
+    direction: "sale",
+    issuerSymbol: "005930",
+    issuerName: "삼성전자",
+    ownerName: "홍길동",
+    ownerRole: "대표이사",
+    transactionCategory: "eligible_sale",
+    transactionCode: "DART_DECREASE",
+    amount: null,
+    accessionNumber: "20260705000001",
+  });
+});
+
 test("stored insider sale board service reports missing rows without fallback", async () => {
   const repository = new InMemoryInsiderTransactionRepository([]);
   const service = createStoredInsiderSaleBoardService(repository, {
@@ -145,6 +239,7 @@ class InMemoryInsiderTransactionRepository implements InsiderTransactionReposito
         candidate.filing.issuerCik === query.issuerCik &&
         candidate.transaction.transactionDate >= query.from &&
         candidate.transaction.transactionDate <= query.to &&
+        (query.source === undefined || candidate.filing.source === query.source) &&
         (query.categories === undefined ||
           query.categories.includes(candidate.transaction.category)),
     );

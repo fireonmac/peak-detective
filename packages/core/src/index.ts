@@ -347,6 +347,7 @@ export const insiderTransactionQuerySchema = z.object({
   issuerCik: z.string(),
   from: z.date(),
   to: z.date(),
+  source: z.string().optional(),
   categories: z.array(insiderTransactionCategorySchema).optional(),
 });
 export type InsiderTransactionQuery = z.infer<typeof insiderTransactionQuerySchema>;
