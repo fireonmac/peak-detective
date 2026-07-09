@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -342,6 +343,19 @@ const PUBLIC_CONTRACT_DOC_SYNC = [
   },
 ];
 
+const PLAN_RECORD_REQUIRED_CHANGE_PATTERNS = [
+  /^apps\//,
+  /^packages\//,
+  /^scripts\//,
+  /^\.github\/workflows\//,
+  /^docker-compose\.ya?ml$/,
+  /^\.env\.example$/,
+  /^package\.json$/,
+  /^pnpm-lock\.yaml$/,
+  /^pnpm-workspace\.yaml$/,
+  /^tsconfig[^/]*\.json$/,
+];
+
 function fail(message) {
   errors.push(message);
 }
@@ -386,6 +400,54 @@ function readPlanFiles(kind) {
   return walk(planDir)
     .filter((path) => path.endsWith(".md"))
     .map((path) => relative(root, path));
+}
+
+function gitOutput(args) {
+  return execFileSync("git", args, {
+    cwd: root,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  }).trim();
+}
+
+function gitChangedFilesAgainstBase(baseRef = "origin/main") {
+  const files = new Set();
+
+  try {
+    const mergeBase = gitOutput(["merge-base", "HEAD", baseRef]);
+    for (const file of gitOutput(["diff", "--name-only", `${mergeBase}...HEAD`]).split("\n")) {
+      if (file) files.add(file);
+    }
+  } catch {
+    return [];
+  }
+
+  try {
+    const status = gitOutput(["status", "--porcelain", "--untracked-files=all"]);
+    for (const line of status.split("\n")) {
+      if (!line) continue;
+
+      const path = line.slice(3);
+      const renamedTarget = path.includes(" -> ") ? path.split(" -> ").at(-1) : path;
+      if (renamedTarget) files.add(renamedTarget);
+    }
+  } catch {
+    // Ignore worktree status failures; committed branch diff is enough for CI.
+  }
+
+  return [...files].sort();
+}
+
+export function branchChangesRequirePlanRecord(changedFiles) {
+  const hasImplementationOrOpsChange = changedFiles.some((file) =>
+    PLAN_RECORD_REQUIRED_CHANGE_PATTERNS.some((pattern) => pattern.test(file)),
+  );
+
+  if (!hasImplementationOrOpsChange) return false;
+
+  return !changedFiles.some((file) =>
+    file.startsWith("docs/plan/active/") || file.startsWith("docs/plan/completed/"),
+  );
 }
 
 function isActiveMarkdown(file) {
@@ -598,6 +660,7 @@ function buildContext() {
     gitConventions: text("docs/development/git.md"),
     testingConventions: text("docs/development/testing.md"),
     coreIndex: text("packages/core/src/index.ts"),
+    changedFilesAgainstMain: gitChangedFilesAgainstBase(),
   };
 }
 
@@ -771,6 +834,16 @@ const rules = [
         reportIssues(planFilenameErrors(file, "completed"));
         reportIssues(planLifecycleErrors(file, "completed", text(file)));
       }
+    },
+  },
+  {
+    name: "Implementation branches carry an active or completed plan record",
+    run(ctx) {
+      if (!branchChangesRequirePlanRecord(ctx.changedFilesAgainstMain)) return;
+
+      fail(
+        "docs/plan: branch changes implementation or operations files but does not add/update docs/plan/active or docs/plan/completed. Current PR work needs an active/completed plan record; pending is only for future candidates.",
+      );
     },
   },
   {

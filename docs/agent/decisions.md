@@ -274,6 +274,19 @@
 - 검증 방법: `check-docs`가 playbook, Git 규칙, 하네스 결정 기록의 Small direct push와 `pnpm lint` 요구를 검사한다.
 - 영향받는 adapter: Codex Desktop Git 작업, GitHub push 흐름, 문서 하네스.
 
+## H-024 — 구현·운영 변경 PR은 active 또는 completed 계획 기록을 동반한다
+
+- 날짜: 2026-07-09
+- 상태: 채택
+- 맥락: SEC scheduler PR에서 코드와 운영 설정 변경은 완료됐지만, 현재 작업을 설명하는 `docs/plan/active` 또는 `docs/plan/completed` 기록 없이 후속 `pending` 문서만 추가됐다. `pending`은 시작 전 후보라 현재 PR의 목표, 범위, acceptance, 검증 증거를 대신할 수 없다.
+- 선택지: 대화 관례로만 주의, PR 템플릿에만 확인 항목 유지, `check-docs`가 branch diff 기준으로 구현·운영 변경과 계획 기록 동반 여부를 검사.
+- 결정: branch diff가 `apps/`, `packages/`, `scripts/`, workflow, compose, env 예시, package 설정 같은 구현·운영 파일을 바꾸면 `docs/plan/active/` 또는 `docs/plan/completed/` 변경이 함께 있어야 한다. `docs/plan/pending/` 변경만으로는 현재 작업 기록을 충족하지 않는다.
+- 이유: Medium 이상의 구현 PR에서 작업 문서 누락은 나중에 무엇이 왜 완료됐는지 복원하기 어렵게 만들고, 사용자가 매번 “현재 PR 문서는 어디 있나”를 직접 확인하게 만든다.
+- 포기한 것: 모든 문서-only 변경에도 plan 기록을 강제하는 방식, PR 본문만 작업 기록으로 인정하는 방식.
+- 재검토 트리거: Small 구현 변경에서 plan 기록 비용이 반복적으로 과해지거나, PR metadata를 기계적으로 읽어 같은 보장을 더 정확히 할 수 있을 때.
+- 검증 방법: `check-docs`가 branch diff의 구현·운영 변경에 대해 active/completed 계획 기록 동반 여부를 검사하고, harness unit test가 pending-only는 불충분함을 검증한다.
+- 영향받는 adapter: 실행 계획 lifecycle, PR 준비 흐름, 문서 하네스, Codex Desktop 작업 루프.
+
 ## 새 결정 템플릿
 
 ```md

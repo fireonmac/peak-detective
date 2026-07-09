@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   acceptanceCheckboxes,
+  branchChangesRequirePlanRecord,
   githubHeadingSlug,
   markdownSectionContent,
   missingTerms,
@@ -174,5 +175,35 @@ describe("planLifecycleErrors", () => {
     expect(planLifecycleErrors("docs/plan/active/work.md", "active", body)).toEqual([
       "docs/plan/active/work.md: active plan must not keep more than one progress log entry as 진행 중",
     ]);
+  });
+});
+
+describe("branchChangesRequirePlanRecord", () => {
+  test("does not require a plan record for docs-only changes", () => {
+    expect(branchChangesRequirePlanRecord([
+      "docs/development/code.md",
+      "docs/plan/pending/2026-07-09-next.md",
+    ])).toBe(false);
+  });
+
+  test("requires active or completed plan record for implementation changes", () => {
+    expect(branchChangesRequirePlanRecord([
+      "packages/jobs/src/cli/run-scheduler.ts",
+      "docs/plan/pending/2026-07-09-next.md",
+    ])).toBe(true);
+  });
+
+  test("accepts implementation changes with a completed plan record", () => {
+    expect(branchChangesRequirePlanRecord([
+      "docker-compose.yml",
+      "docs/plan/completed/2026-07-09-sec-insider-scheduler.md",
+    ])).toBe(false);
+  });
+
+  test("accepts implementation changes with an active plan record", () => {
+    expect(branchChangesRequirePlanRecord([
+      "apps/web/src/app/page.tsx",
+      "docs/plan/active/2026-07-09-work.md",
+    ])).toBe(false);
   });
 });
