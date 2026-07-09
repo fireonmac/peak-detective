@@ -6,13 +6,11 @@ import type {
   InsiderSaleBoardSummary,
 } from "./sale-board-service.ts";
 import type { SecForm4ExcludedReason } from "./sec-form-4-ownership-xml.ts";
-import { z } from "zod";
-
-export interface DartElestockIssuer {
-  corpCode: string;
-  stockCode: string;
-  displayName: string;
-}
+import {
+  createOpenDartElestockProviderClient,
+  type DartElestockIssuer,
+  type OpenDartElestockReport,
+} from "./dart-elestock-source.ts";
 
 export interface OpenDartElestockBoardServiceOptions {
   apiKey: string | undefined;
@@ -21,16 +19,6 @@ export interface OpenDartElestockBoardServiceOptions {
   maxRows?: number;
   now?: () => Date;
 }
-
-const openDartElestockItemSchema = z.record(z.string(), z.unknown());
-
-const openDartElestockResponseSchema = z.looseObject({
-  status: z.string().optional(),
-  message: z.string().optional(),
-  list: z.array(openDartElestockItemSchema).optional(),
-});
-
-type OpenDartElestockItem = z.infer<typeof openDartElestockItemSchema>;
 
 export function createOpenDartElestockBoardService(
   options: OpenDartElestockBoardServiceOptions,
@@ -49,15 +37,20 @@ export function createOpenDartElestockBoardService(
       }
 
       try {
-        const fetcher = options.fetch ?? fetch;
-        const issuerByCorpCode = new Map(options.issuers.map((issuer) => [issuer.corpCode, issuer]));
-        const issuerResults = await Promise.all(
-          options.issuers.map((issuer) => fetchElestockIssuer(fetcher, options.apiKey!, issuer)),
-        );
-        const items = issuerResults.flat();
-        const rows = items
-          .map((item, index) => toBoardRow(item, index, issuerByCorpCode))
-          .filter((row): row is InsiderSaleBoardRow => row !== null)
+        const result = await createOpenDartElestockProviderClient({
+          apiKey: options.apiKey,
+          fetch: options.fetch,
+        }).fetchElestockReports({
+          issuers: options.issuers,
+          receivedAt: observedAt,
+        });
+
+        if (!result.ok) {
+          throw new Error(result.message);
+        }
+
+        const rows = result.reports
+          .map((report, index) => toBoardRow(report, index))
           .sort(
             (left, right) =>
               right.receivedAt.getTime() - left.receivedAt.getTime() ||
@@ -77,7 +70,7 @@ export function createOpenDartElestockBoardService(
           failureMessage: null,
           summary: {
             filingsScanned: options.issuers.length,
-            transactionsScanned: items.length,
+            transactionsScanned: result.reports.length,
             displayedTransactions: rows.length,
             excludedTransactions: excludedReasons.length,
             excludedReasons: countExcludedReasons(excludedReasons),
@@ -95,92 +88,37 @@ export function createOpenDartElestockBoardService(
   };
 }
 
-async function fetchElestockIssuer(
-  fetcher: typeof fetch,
-  apiKey: string,
-  issuer: DartElestockIssuer,
-): Promise<OpenDartElestockItem[]> {
-  const params = new URLSearchParams({
-    crtfc_key: apiKey,
-    corp_code: issuer.corpCode,
-  });
-  const response = await fetcher(`https://opendart.fss.or.kr/api/elestock.json?${params.toString()}`);
-
-  if (!response.ok) {
-    throw new Error(`OpenDART request failed: ${response.status}`);
-  }
-
-  const parsed = openDartElestockResponseSchema.safeParse(await response.json());
-  if (!parsed.success) {
-    throw new Error(`OpenDART elestock JSON did not match schema: ${parsed.error.issues[0]?.message ?? "unknown schema error"}`);
-  }
-
-  const payload = parsed.data;
-  const status = readText(payload.status);
-
-  if (status === "013") {
-    return [];
-  }
-
-  if (status !== "000") {
-    throw new Error(`OpenDART ${status ?? "unknown"}: ${readText(payload.message) ?? "unknown error"}`);
-  }
-
-  return payload.list ?? [];
-}
-
 function toBoardRow(
-  item: OpenDartElestockItem,
+  report: OpenDartElestockReport,
   index: number,
-  issuerByCorpCode: ReadonlyMap<string, DartElestockIssuer>,
-): InsiderSaleBoardRow | null {
-  const corpCode = readText(item.corp_code);
-  const receiptNumber = readText(item.rcept_no);
-  const receiptDate = parseDartDate(readText(item.rcept_dt));
-  const issuer = corpCode === null ? undefined : issuerByCorpCode.get(corpCode);
-  const changeCount = parseDartNumber(readText(item.sp_stock_lmp_irds_cnt));
-
-  if (corpCode === null || receiptNumber === null || receiptDate === null || issuer === undefined) {
-    return null;
-  }
-
-  const direction = changeCount < 0 ? "sale" : changeCount > 0 ? "purchase" : "neutral";
+): InsiderSaleBoardRow {
+  const direction = report.shareChangeCount < 0 ? "sale" : report.shareChangeCount > 0 ? "purchase" : "neutral";
   const transactionCode =
-    changeCount < 0 ? "DART_DECREASE" : changeCount > 0 ? "DART_INCREASE" : "DART_UNCHANGED";
-  const absoluteChange = Math.abs(changeCount);
+    report.shareChangeCount < 0 ? "DART_DECREASE" : report.shareChangeCount > 0 ? "DART_INCREASE" : "DART_UNCHANGED";
+  const absoluteChange = Math.abs(report.shareChangeCount);
 
   return {
-    id: `${receiptNumber}:${index}`,
+    id: `${report.receiptNumber}:${index}`,
     direction,
-    issuerSymbol: issuer.stockCode,
-    issuerName: readText(item.corp_name) ?? issuer.displayName,
-    ownerName: readText(item.repror),
-    ownerRole: dartOwnerRole(item),
+    issuerSymbol: report.issuer.stockCode,
+    issuerName: report.issuerName,
+    ownerName: report.ownerName,
+    ownerRole: report.ownerRole,
     transactionCategory:
-      changeCount < 0 ? "eligible_sale" : changeCount > 0 ? "purchase_evidence" : "excluded",
-    excludedReason: changeCount === 0 ? "unsupported_code" : null,
+      report.shareChangeCount < 0 ? "eligible_sale" : report.shareChangeCount > 0 ? "purchase_evidence" : "excluded",
+    excludedReason: report.shareChangeCount === 0 ? "unsupported_code" : null,
     transactionCode,
     securityTitle: "특정증권등",
-    transactionDate: receiptDate,
-    filedAt: receiptDate,
-    receivedAt: receiptDate,
+    transactionDate: report.receiptDate,
+    filedAt: report.receiptDate,
+    receivedAt: report.receiptDate,
     shares: Number.isFinite(absoluteChange) ? String(absoluteChange) : null,
     pricePerShare: null,
     amount: null,
     plannedStatus: "unknown",
-    sourceUrl: `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${receiptNumber}`,
-    accessionNumber: receiptNumber,
+    sourceUrl: report.sourceUrl,
+    accessionNumber: report.receiptNumber,
   };
-}
-
-function dartOwnerRole(item: OpenDartElestockItem): string | null {
-  return [
-    readText(item.isu_exctv_rgist_at),
-    readText(item.isu_exctv_ofcps),
-    readText(item.isu_main_shrholdr),
-  ]
-    .filter((part): part is string => part !== null && part.trim().length > 0 && part !== "-")
-    .join(" · ") || null;
 }
 
 function failedBoard(input: {
@@ -221,33 +159,4 @@ function countExcludedReasons(
   return Array.from(reasonCounts.entries())
     .map(([reason, count]) => ({ reason, count }))
     .sort((left, right) => right.count - left.count || left.reason.localeCompare(right.reason));
-}
-
-function readText(value: unknown): string | null {
-  return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
-}
-
-function parseDartDate(value: string | null): Date | null {
-  if (value === null) {
-    return null;
-  }
-
-  const normalized = /^\d{8}$/.test(value)
-    ? `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}`
-    : value;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(normalized)) {
-    return null;
-  }
-
-  const date = new Date(`${normalized}T00:00:00.000Z`);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function parseDartNumber(value: string | null): number {
-  if (value === null) {
-    return 0;
-  }
-
-  const parsed = Number(value.replaceAll(",", ""));
-  return Number.isFinite(parsed) ? parsed : 0;
 }

@@ -11,6 +11,7 @@ import {
   warmMarketStrip,
 } from "./market-strip/warm-market-strip.js";
 import { ingestInsiderTrades } from "./insider-trades/ingest-insider-trades.js";
+import { ingestOpenDartElestock } from "./insider-trades/ingest-opendart-elestock.js";
 import { ingestInvestorFlows } from "./investor-flows/ingest-investor-flows.js";
 import { kstDate } from "./investor-flows/investor-flow-scheduler.js";
 import {
@@ -19,6 +20,10 @@ import {
 } from "../scheduler/daily-kst-schedule.js";
 import type { InvestorFlowProviderClient } from "./investor-flows/ingest-investor-flows.js";
 import type { InsiderTradeFilingProvider } from "./insider-trades/fixture-provider.js";
+import type {
+  DartElestockIssuer,
+  OpenDartElestockProviderClient,
+} from "@peak-detective/insider-trades";
 import type {
   SchedulerJob,
   SchedulerJobResult,
@@ -35,6 +40,9 @@ export interface SchedulerJobsConfig {
     lookbackDays: number;
   };
   secInsiderTrades: DailyKstScheduleConfig;
+  openDartElestock: DailyKstScheduleConfig & {
+    issuers: readonly DartElestockIssuer[];
+  };
   retention: {
     jobRunRetentionDays: number;
     cleanupIntervalMs: number;
@@ -44,6 +52,7 @@ export interface SchedulerJobsConfig {
 export interface SchedulerJobsDependencies {
   cacheWriter: MarketStripCacheWriter;
   insiderTradeFilingProvider: InsiderTradeFilingProvider;
+  openDartElestockProviderClient: OpenDartElestockProviderClient;
   insiderTransactionRepository: InsiderTransactionRepository;
   investorFlowObservationRepository: InvestorFlowObservationRepository;
   investorFlowProviderClient: InvestorFlowProviderClient;
@@ -66,6 +75,7 @@ export function createSchedulerJobs(
       createInvestorFlowJob(dependencies, config, market),
     ),
     createSecInsiderTradesJob(dependencies, config),
+    createOpenDartElestockJob(dependencies, config),
     createJobRunCleanupJob(dependencies, config),
   ]);
 }
@@ -280,6 +290,69 @@ function createSecInsiderTradesJob(
           storedTransactionCount: summary.storedTransactionCount,
           failureCount: summary.failureCount,
           failures: summary.failures,
+        },
+        startedAt,
+        finishedAt,
+      });
+    },
+  };
+}
+
+function createOpenDartElestockJob(
+  dependencies: SchedulerJobsDependencies,
+  config: SchedulerJobsConfig,
+): SchedulerJob {
+  const jobName = "insider-trades:ingest-opendart-elestock";
+
+  return {
+    name: jobName,
+    description: "Ingest OpenDART elestock insider ownership reports",
+    profile: {
+      domain: "insider-trades",
+      category: "data-ingest",
+      source: "opendart-elestock",
+      storage: "postgres",
+      cadence: {
+        kind: "daily-kst",
+        hour: config.openDartElestock.runAtKst.hour,
+        minute: config.openDartElestock.runAtKst.minute,
+        skipWeekends: config.openDartElestock.skipWeekends,
+      },
+      freshnessPolicy: "daily-recent-window",
+    },
+    priority: 31,
+    nextRunAfter: (after) => nextDailyKstScheduledRun(after, config.openDartElestock),
+    run: async (context) => {
+      const startedAt = dependencies.now?.() ?? context.startedAt;
+      const summary = await ingestOpenDartElestock({
+        insiderTransactionRepository: dependencies.insiderTransactionRepository,
+        jobRunRepository: dependencies.jobRunRepository,
+        providerClient: dependencies.openDartElestockProviderClient,
+        now: dependencies.now,
+      }, {
+        issuers: config.openDartElestock.issuers,
+        jobKind: jobName,
+        scheduledFor: context.scheduledFor,
+      });
+      const finishedAt = dependencies.now?.() ?? new Date();
+
+      return toSchedulerJobResult({
+        jobRunId: summary.jobRunId,
+        status: summary.status,
+        processedCount: summary.processedFilingCount,
+        errorSummary: summary.failure?.reason
+          ?? (summary.repositoryFailures.length === 0
+            ? null
+            : summary.repositoryFailures.map((failure) => failure.reason).join(", ")),
+        metadata: {
+          issuerCount: summary.issuerCount,
+          requestCount: summary.requestCount,
+          reportCount: summary.reportCount,
+          processedFilingCount: summary.processedFilingCount,
+          storedTransactionCount: summary.storedTransactionCount,
+          failureCount: summary.failureCount,
+          failure: summary.failure,
+          repositoryFailures: summary.repositoryFailures,
         },
         startedAt,
         finishedAt,

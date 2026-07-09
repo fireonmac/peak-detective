@@ -7,6 +7,7 @@ import { expect, test } from "vitest";
 import { FixtureInsiderTradeFilingProvider } from "../src/job-handlers/insider-trades/fixture-provider.js";
 import type { InvestorFlowProviderClient } from "../src/job-handlers/investor-flows/ingest-investor-flows.js";
 import type { MarketStripCacheWriter } from "../src/job-handlers/market-strip/warm-market-strip.js";
+import type { OpenDartElestockProviderClient } from "@peak-detective/insider-trades";
 import {
   createSchedulerJobs,
   type JobRunRetentionRepository,
@@ -30,6 +31,13 @@ test("scheduler job factory includes the SEC insider trade ingest job", () => {
       runAtKst: { hour: 12, minute: 30 },
       skipWeekends: false,
     },
+    openDartElestock: {
+      runAtKst: { hour: 20, minute: 0 },
+      skipWeekends: false,
+      issuers: [
+        { corpCode: "00126380", stockCode: "005930", displayName: "삼성전자" },
+      ],
+    },
     retention: {
       jobRunRetentionDays: 30,
       cleanupIntervalMs: 86_400_000,
@@ -43,6 +51,7 @@ test("scheduler job factory includes the SEC insider trade ingest job", () => {
     "investor-flows:ingest-kospi",
     "investor-flows:ingest-kosdaq",
     "insider-trades:ingest-sec",
+    "insider-trades:ingest-opendart-elestock",
     "job-runs:cleanup",
   ]);
   expect(secJob?.profile).toMatchObject({
@@ -60,12 +69,26 @@ test("scheduler job factory includes the SEC insider trade ingest job", () => {
   expect(secJob?.nextRunAfter(new Date("2026-07-09T02:00:00.000Z")).toISOString()).toBe(
     "2026-07-09T03:30:00.000Z",
   );
+  expect(jobs.find((job) => job.name === "insider-trades:ingest-opendart-elestock")?.profile)
+    .toMatchObject({
+      domain: "insider-trades",
+      category: "data-ingest",
+      source: "opendart-elestock",
+      storage: "postgres",
+      cadence: {
+        kind: "daily-kst",
+        hour: 20,
+        minute: 0,
+        skipWeekends: false,
+      },
+    });
 });
 
 function fakeDependencies(): SchedulerJobsDependencies {
   return {
     cacheWriter: {} as MarketStripCacheWriter,
     insiderTradeFilingProvider: new FixtureInsiderTradeFilingProvider([]),
+    openDartElestockProviderClient: {} as OpenDartElestockProviderClient,
     insiderTransactionRepository: {} as InsiderTransactionRepository,
     investorFlowObservationRepository: {} as InvestorFlowObservationRepository,
     investorFlowProviderClient: {} as InvestorFlowProviderClient,
