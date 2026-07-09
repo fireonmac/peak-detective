@@ -161,6 +161,17 @@
 - 재검토 트리거: job별 retry/backoff가 달라짐, 실패 job 수동 재실행이 필요함, 여러 worker가 같은 queue를 나눠 처리해야 함, missed run 보정이 필요함, dead letter가 필요함, job 상태 dashboard가 필요함, advisory lock과 수동 상태 관리가 지저분해짐.
 - 다음 이행 후보: PostgreSQL 중심 운영을 유지하면서 queue 기능이 필요해지면 pg-boss를 먼저 검토한다. Redis 기반 고처리량 병렬 queue가 필요하다는 증거가 생기기 전까지 BullMQ는 장기 분기점으로 둔다.
 
+### D-029 — KOSDAQ 수급은 KOSPI와 같은 profile의 시장별 job으로 확장한다
+
+- 날짜: 2026-07-10
+- 상태: 채택
+- 맥락: `/investor-flows` V0는 KOSPI 수급을 먼저 구현했고, pykrx/provider-independent DTO와 DB repository contract는 이미 `KOSPI | KOSDAQ` 시장을 구분한다. KOSDAQ 화면 탭을 추가하면 저장 데이터 갱신도 KOSPI를 대체하지 않고 병행되어야 한다.
+- 선택지: 단일 scheduler env로 한 시장만 선택 / KOSPI와 KOSDAQ을 별도 scheduler job으로 등록 / 시장별 별도 컨테이너 실행
+- 결정: scheduler는 `INVESTOR_FLOW_INGEST_MARKETS=KOSPI,KOSDAQ` 같은 market 목록을 읽어 `investor-flows:ingest-kospi`, `investor-flows:ingest-kosdaq` 시장별 job을 같은 profile로 등록한다.
+- 선택 이유: KRX source 호출은 D-027의 서버 job 전용 저빈도 guardrail 안에 남기면서, KOSPI와 KOSDAQ의 실행 기록·실패·processed count를 job 이름과 metadata로 분리할 수 있다.
+- 포기한 것: 한 job이 여러 시장을 한 번에 처리해 부분 실패 경계를 흐리는 방식, 같은 scheduler 기능을 위해 컨테이너를 시장별로 늘리는 방식.
+- 재검토 트리거: 시장 수가 늘어 동일 tick의 source 요청량이 문제가 되거나, 시장별 run time·retry/backoff·throttle 정책이 달라질 때.
+
 ## 새 결정 템플릿
 
 ```md

@@ -1,6 +1,7 @@
 import { InvestorFlowBoard } from "./_components/investor-flow-board.tsx";
 import {
   getInvestorFlowBoard,
+  type InvestorFlowMarket,
   type InvestorFlowPeriod,
 } from "./_lib/data.ts";
 
@@ -15,6 +16,7 @@ type InvestorFlowsPageProps = {
 export default async function InvestorFlowsPage({ searchParams }: InvestorFlowsPageProps = {}) {
   const params = await searchParams;
   const board = await getInvestorFlowBoard({
+    market: parseMarket(params),
     offset: parseOffset(params),
     period: parsePeriod(params),
   });
@@ -30,6 +32,18 @@ export default async function InvestorFlowsPage({ searchParams }: InvestorFlowsP
       <InvestorFlowBoard board={board} />
     </main>
   );
+}
+
+function parseMarket(searchParams: Awaited<SearchParams> | undefined): InvestorFlowMarket {
+  const rawMarket = Array.isArray(searchParams?.market)
+    ? searchParams.market[0]
+    : searchParams?.market;
+
+  if (rawMarket?.toUpperCase() === "KOSDAQ") {
+    return "KOSDAQ";
+  }
+
+  return "KOSPI";
 }
 
 function parsePeriod(searchParams: Awaited<SearchParams> | undefined): InvestorFlowPeriod {

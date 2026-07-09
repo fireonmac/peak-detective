@@ -36,7 +36,7 @@ export interface SchedulerJobsConfig {
     intervalMs: number;
   };
   investorFlow: DailyKstScheduleConfig & {
-    market: InvestorFlowMarket;
+    markets: InvestorFlowMarket[];
     lookbackDays: number;
   };
   secInsiderTrades: DailyKstScheduleConfig;
@@ -71,7 +71,9 @@ export function createSchedulerJobs(
 ): SchedulerJob[] {
   return createSchedulerJobRegistry([
     createMarketStripWarmJob(dependencies, config),
-    createInvestorFlowJob(dependencies, config),
+    ...config.investorFlow.markets.map((market) =>
+      createInvestorFlowJob(dependencies, config, market),
+    ),
     createSecInsiderTradesJob(dependencies, config),
     createOpenDartElestockJob(dependencies, config),
     createJobRunCleanupJob(dependencies, config),
@@ -179,12 +181,13 @@ function createMarketStripWarmJob(
 function createInvestorFlowJob(
   dependencies: SchedulerJobsDependencies,
   config: SchedulerJobsConfig,
+  market: InvestorFlowMarket,
 ): SchedulerJob {
-  const jobName = `investor-flows:ingest-${config.investorFlow.market.toLowerCase()}`;
+  const jobName = `investor-flows:ingest-${market.toLowerCase()}`;
 
   return {
     name: jobName,
-    description: `Ingest ${config.investorFlow.market} investor flows`,
+    description: `Ingest ${market} investor flows`,
     profile: {
       domain: "investor-flows",
       category: "data-ingest",
@@ -210,7 +213,7 @@ function createInvestorFlowJob(
         providerClient: dependencies.investorFlowProviderClient,
         now: dependencies.now,
       }, {
-        market: config.investorFlow.market,
+        market,
         from,
         to,
         jobKind: jobName,

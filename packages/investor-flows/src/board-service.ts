@@ -1,5 +1,6 @@
 import type {
   InvestorFlowInvestorType,
+  InvestorFlowMarket,
   InvestorFlowObservation,
   InvestorFlowObservationRepository,
 } from "@peak-detective/core";
@@ -31,10 +32,15 @@ export type InvestorFlowBoardRow = {
 };
 
 export type InvestorFlowBoard = {
-  market: "KOSPI";
+  market: InvestorFlowMarket;
   status: InvestorFlowBoardStatus;
   message: string | null;
   rows: InvestorFlowBoardRow[];
+  markets: {
+    value: InvestorFlowMarket;
+    label: string;
+    href: string;
+  }[];
   investors: {
     key: InvestorFlowBoardInvestorKey;
     label: string;
@@ -59,6 +65,7 @@ export type InvestorFlowBoard = {
 
 export interface InvestorFlowBoardService {
   getInvestorFlowBoard(options?: {
+    market?: InvestorFlowMarket;
     offset?: number;
     period?: InvestorFlowPeriod;
   }): Promise<InvestorFlowBoard>;
@@ -98,12 +105,20 @@ const rowsPerPage = {
   monthly: 6,
 } satisfies Record<InvestorFlowPeriod, number>;
 
+const marketOptions = [
+  { value: "KOSPI", label: "코스피" },
+  { value: "KOSDAQ", label: "코스닥" },
+] as const satisfies readonly {
+  value: InvestorFlowMarket;
+  label: string;
+}[];
+
 export function createInvestorFlowBoardService(
   repository: InvestorFlowObservationRepository,
   options: InvestorFlowBoardServiceOptions = {},
 ): InvestorFlowBoardService {
   return {
-    async getInvestorFlowBoard({ offset = 0, period = "daily" } = {}) {
+    async getInvestorFlowBoard({ market = "KOSPI", offset = 0, period = "daily" } = {}) {
       const normalizedOffset = Math.max(0, Math.floor(offset));
       const to = startOfUtcDay(options.now?.() ?? new Date());
       const from = new Date(to);
@@ -111,25 +126,27 @@ export function createInvestorFlowBoardService(
 
       try {
         const observations = await repository.findInvestorFlowObservationsInRange({
-          market: "KOSPI",
+          market,
           from,
           to,
         });
         const allRows = aggregateRows(buildRows(observations), period);
-        const page = selectRowsPage(allRows, normalizedOffset, period);
+        const page = selectRowsPage(allRows, normalizedOffset, period, market);
 
         return {
-          market: "KOSPI",
+          market,
           status: page.rows.length === 0 ? "missing" : "fresh",
-          message: page.rows.length === 0 ? "저장된 KOSPI 수급 데이터 없음" : null,
+          message: page.rows.length === 0 ? `저장된 ${market} 수급 데이터 없음` : null,
           rows: page.rows,
+          markets: marketConfig(period),
           investors: [...boardInvestors],
           receivedAt: latestReceivedAt(observations),
-          period: periodConfig(period),
+          period: periodConfig(period, market),
           navigation: page.navigation,
         };
       } catch (error) {
         return createInvestorFlowBoardFailure(error, {
+          market,
           offset: normalizedOffset,
           period,
         });
@@ -141,9 +158,11 @@ export function createInvestorFlowBoardService(
 export function createInvestorFlowBoardFailure(
   error: unknown,
   {
+    market = "KOSPI",
     offset = 0,
     period = "daily",
   }: {
+    market?: InvestorFlowMarket;
     offset?: number;
     period?: InvestorFlowPeriod;
   } = {},
@@ -151,14 +170,15 @@ export function createInvestorFlowBoardFailure(
   const normalizedOffset = Math.max(0, Math.floor(offset));
 
   return {
-    market: "KOSPI",
+    market,
     status: "failed",
     message: error instanceof Error ? error.message : "수급 데이터 조회 실패",
     rows: [],
+    markets: marketConfig(period),
     investors: [...boardInvestors],
     receivedAt: null,
-    period: periodConfig(period),
-    navigation: navigationFor([], normalizedOffset, 0, 0, period),
+    period: periodConfig(period, market),
+    navigation: navigationFor([], normalizedOffset, 0, 0, period, market),
   };
 }
 
@@ -166,6 +186,7 @@ function selectRowsPage(
   rows: InvestorFlowBoardRow[],
   offset: number,
   period: InvestorFlowPeriod,
+  market: InvestorFlowMarket,
 ): Pick<InvestorFlowBoard, "rows" | "navigation"> {
   const end = Math.max(0, rows.length - offset * rowsPerPage[period]);
   const start = Math.max(0, end - rowsPerPage[period]);
@@ -173,7 +194,7 @@ function selectRowsPage(
 
   return {
     rows: pageRows,
-    navigation: navigationFor(rows, offset, start, end, period),
+    navigation: navigationFor(rows, offset, start, end, period, market),
   };
 }
 
@@ -183,6 +204,7 @@ function navigationFor(
   start: number,
   end: number,
   period: InvestorFlowPeriod,
+  market: InvestorFlowMarket,
 ): InvestorFlowBoard["navigation"] {
   const visibleRows = rows.slice(start, end);
   const firstDate = visibleRows[0]?.rangeStart;
@@ -194,24 +216,46 @@ function navigationFor(
       firstDate === undefined || lastDate === undefined
         ? "표시 구간 없음"
         : navigationRangeLabel(firstDate, lastDate, period),
-    previousHref: start > 0 ? investorFlowsHref(period, offset + 1) : null,
-    nextHref: offset > 0 ? investorFlowsHref(period, offset - 1) : null,
+    previousHref: start > 0 ? investorFlowsHref({ market, period, offset: offset + 1 }) : null,
+    nextHref: offset > 0 ? investorFlowsHref({ market, period, offset: offset - 1 }) : null,
   };
 }
 
-function periodConfig(period: InvestorFlowPeriod): InvestorFlowBoard["period"] {
+function marketConfig(period: InvestorFlowPeriod): InvestorFlowBoard["markets"] {
+  return marketOptions.map((option) => ({
+    ...option,
+    href: investorFlowsHref({ market: option.value, period, offset: 0 }),
+  }));
+}
+
+function periodConfig(
+  period: InvestorFlowPeriod,
+  market: InvestorFlowMarket,
+): InvestorFlowBoard["period"] {
   return {
     value: period,
     label: periodOptions.find((option) => option.value === period)?.label ?? "일간",
     options: periodOptions.map((option) => ({
       ...option,
-      href: investorFlowsHref(option.value, 0),
+      href: investorFlowsHref({ market, period: option.value, offset: 0 }),
     })),
   };
 }
 
-function investorFlowsHref(period: InvestorFlowPeriod, offset: number): string {
+function investorFlowsHref({
+  market,
+  period,
+  offset,
+}: {
+  market: InvestorFlowMarket;
+  period: InvestorFlowPeriod;
+  offset: number;
+}): string {
   const params = new URLSearchParams();
+  if (market !== "KOSPI") {
+    params.set("market", market);
+  }
+
   if (period !== "daily") {
     params.set("period", period);
   }
