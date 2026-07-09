@@ -18,7 +18,7 @@ export function SiteNavigation() {
   const pathname = usePathname() ?? "/";
 
   return (
-    <nav aria-label="사이트 내비게이션" className="flex min-w-0 items-center gap-5 text-sm font-semibold">
+    <nav aria-label="사이트 내비게이션" className="flex shrink-0 items-center gap-5 text-sm font-semibold">
       {siteNavItems.map((item) => {
         const isActive = isActiveNavItem(pathname, item.href);
 
@@ -26,7 +26,7 @@ export function SiteNavigation() {
           <Link
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "relative flex h-12 items-center text-muted-foreground transition-colors hover:text-foreground",
+              "relative flex h-12 items-center whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground",
               "after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:bg-foreground after:opacity-0 after:transition-opacity",
               isActive && "text-foreground after:opacity-100",
             )}

@@ -6,6 +6,7 @@ import {
   shouldLoadAdSenseScript,
 } from "../_lib/advertising.ts";
 import { getCachedMarketStripSnapshot, type MarketStripSnapshot } from "../_lib/market-strip.ts";
+import { ProductLogo } from "./product-logo.tsx";
 import { SiteAdPlacement } from "./site-ad-placement.tsx";
 import { SiteNavigation } from "./site-navigation.tsx";
 import { ThemeModeToggle } from "./theme-mode-toggle.tsx";
@@ -26,7 +27,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
       ) : null}
       <ProductHeader marketStrip={marketStrip} />
 
-      <SiteContainer className="flex-1 py-5">
+      <SiteContainer className="flex-1 pb-10 pt-5 sm:pb-12">
         <div className="space-y-3">
           <SiteAdPlacement config={adPlacement} />
           {children}
@@ -65,8 +66,8 @@ export function ProductHeader({ marketStrip }: { marketStrip: MarketStripSnapsho
         </SiteContainer>
       </div>
 
-      <SiteContainer className="flex min-h-12 items-center gap-7">
-        <p className="shrink-0 text-xl font-black leading-none tracking-tight text-foreground">고점탐정</p>
+      <SiteContainer className="flex min-h-12 items-center gap-8 overflow-x-auto">
+        <ProductLogo />
         <SiteNavigation />
         <ThemeModeToggle />
       </SiteContainer>
@@ -112,12 +113,37 @@ function changeClassName(value: number | null): string {
 
 export function ProductFooter() {
   return (
-    <footer aria-label="사이트 푸터" className="border-t border-border bg-background text-muted-foreground">
-      <SiteContainer className="flex min-h-12 items-center justify-between gap-4 text-[11px] font-medium">
-        <span className="shrink-0 text-foreground">고점탐정</span>
-        <div className="flex min-w-0 items-center gap-4 overflow-hidden">
-          <span className="shrink-0">서비스 정보 --</span>
-          <span className="shrink-0">문의 --</span>
+    <footer aria-label="사이트 푸터" className="border-t border-border bg-muted/30 text-muted-foreground">
+      <SiteContainer className="grid gap-7 py-9 text-[13px] font-medium leading-6 sm:grid-cols-[12rem_1fr] sm:gap-10 sm:py-11">
+        <div className="flex items-start sm:border-r sm:border-border sm:pr-8">
+          <ProductLogo className="h-7 text-muted-foreground/70 hover:opacity-90" />
+        </div>
+        <div className="max-w-3xl space-y-5">
+          <p className="max-w-2xl text-muted-foreground">
+            고점탐정(peakdetective.com)의 컨텐츠는 사용자의 그 어떠한 투자 판단에 대해서도 책임을 부담하지 않습니다. 모든 판단의 최종 책임은 사용자에게 있으므로 투자 판단에 본 사이트를 참고할 시 유의하시기 바랍니다.
+          </p>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground/70">
+            <span>서비스 정보</span>
+            <span aria-hidden="true" className="text-muted-foreground/40">
+              |
+            </span>
+            <span>개인정보처리방침</span>
+            <span aria-hidden="true" className="text-muted-foreground/40">
+              |
+            </span>
+            <span>문의</span>
+          </p>
+          <p className="border-t border-border pt-4 text-xs font-semibold text-muted-foreground">
+            피드백 또는 광고 문의:{" "}
+            <a
+              className="text-foreground underline decoration-muted-foreground/50 underline-offset-4 transition hover:decoration-foreground"
+              href="https://t.me/peakdetective"
+              rel="noreferrer"
+              target="_blank"
+            >
+              t.me/peakdetective
+            </a>
+          </p>
         </div>
       </SiteContainer>
     </footer>

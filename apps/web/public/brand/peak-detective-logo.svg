@@ -1,0 +1,11 @@
+<svg width="512" height="128" viewBox="0 0 512 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">고점탐정 로고</title>
+  <desc id="desc">루페 안에 시장 고점 그래프가 들어간 고점탐정 워드마크</desc>
+  <g color="#111111">
+    <path d="M82 82L106 106" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="58" cy="58" r="34" stroke="currentColor" stroke-width="9"/>
+    <path d="M32 67H45L52 51L62 75L71 39L78 58H90" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M43 39C47 36 52 34 58 34" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="138" y="81" fill="#111111" font-family="Pretendard, Pretendard Variable, Apple SD Gothic Neo, Noto Sans KR, sans-serif" font-size="52" font-weight="900" letter-spacing="0">고점탐정</text>
+</svg>

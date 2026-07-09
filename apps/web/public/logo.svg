@@ -1,0 +1,7 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">고점탐정 로고 심볼</title>
+  <desc id="desc">시장 고점 그래프를 확대해 보는 루페 아이콘</desc>
+  <path d="M39.6 39.6L54 54" stroke="#111111" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="26" cy="26" r="18" stroke="#111111" stroke-width="5.5"/>
+  <path d="M14 31H20L23 24L28 35L32 18L36 28H38" stroke="#111111" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
