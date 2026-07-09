@@ -1,5 +1,8 @@
 import { InvestorFlowBoard } from "./_components/investor-flow-board.tsx";
-import { getInvestorFlowBoard } from "./_lib/data.ts";
+import {
+  getInvestorFlowBoard,
+  type InvestorFlowPeriod,
+} from "./_lib/data.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -10,19 +13,35 @@ type InvestorFlowsPageProps = {
 };
 
 export default async function InvestorFlowsPage({ searchParams }: InvestorFlowsPageProps = {}) {
-  const board = await getInvestorFlowBoard(parseOffset(await searchParams));
+  const params = await searchParams;
+  const board = await getInvestorFlowBoard({
+    offset: parseOffset(params),
+    period: parsePeriod(params),
+  });
 
   return (
-    <main aria-label="수급 손바뀜" className="space-y-3">
+    <main aria-label="시장 수급" className="space-y-3">
       <h1 id="investor-flows-title" className="sr-only">
-        수급 손바뀜
+        시장 수급
       </h1>
 
-      <p className="px-1 text-sm font-semibold text-foreground">수급 손바뀜</p>
+      <p className="px-1 text-sm font-semibold text-foreground">시장 수급</p>
 
       <InvestorFlowBoard board={board} />
     </main>
   );
+}
+
+function parsePeriod(searchParams: Awaited<SearchParams> | undefined): InvestorFlowPeriod {
+  const rawPeriod = Array.isArray(searchParams?.period)
+    ? searchParams.period[0]
+    : searchParams?.period;
+
+  if (rawPeriod === "weekly" || rawPeriod === "monthly") {
+    return rawPeriod;
+  }
+
+  return "daily";
 }
 
 function parseOffset(searchParams: Awaited<SearchParams> | undefined): number {

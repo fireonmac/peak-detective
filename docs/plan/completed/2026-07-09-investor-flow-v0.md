@@ -306,7 +306,7 @@ pykrx는 폐기하지 않는다. 다만 Python 3.9에서 설치된 `pykrx==1.0.5
   - `packages/investor-flows`를 추가해 pykrx 상세 수급 응답을 provider 독립 observation input으로 정규화한다.
   - `investor_flow_observations` migration과 Drizzle repository를 추가했다.
   - `@peak-detective/jobs`에 `ingest-investor-flows` service, fixture provider, pykrx Python adapter, CLI를 추가했다.
-  - `/investor-flows` route-local README, DB 기반 data loader, shadcn Chart 기반 3트랙 순매수 bar chart, 날짜별 hover tooltip, 7거래일 단위 이전/다음 이동을 추가했다.
+  - `/investor-flows` route-local README, DB 기반 data loader, shadcn Chart 기반 3트랙 순매수 bar chart, 날짜별 hover tooltip, 일간·주간·월간 선택과 선택 단위별 이전/다음 이동을 추가했다.
   - 사이트 navigation에 `/investor-flows`를 추가했다.
 - Guardrail:
   - 웹 route는 KRX나 pykrx를 직접 호출하지 않는다.

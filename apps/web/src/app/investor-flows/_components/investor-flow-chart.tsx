@@ -128,11 +128,7 @@ function InvestorFlowTooltip({
   }
 
   return (
-    <div className="grid min-w-72 gap-3 rounded-xl bg-popover px-3 py-2.5 text-xs text-popover-foreground shadow-lg ring-1 ring-foreground/5 dark:ring-foreground/10">
-      <div className="flex items-center justify-between gap-4">
-        <span className="font-semibold text-foreground">KOSPI {row.observedOn}</span>
-        <span className="text-muted-foreground">억원</span>
-      </div>
+    <div className="grid min-w-72 gap-2 rounded-xl bg-popover px-3 py-2.5 text-xs text-popover-foreground shadow-lg ring-1 ring-foreground/5 dark:ring-foreground/10">
       <div className="grid gap-2">
         {board.investors.map((investor) => {
           const value = row.values[investor.key];

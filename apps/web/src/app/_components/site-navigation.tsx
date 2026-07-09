@@ -11,7 +11,7 @@ export type SiteNavItem = {
 
 export const siteNavItems: readonly SiteNavItem[] = [
   { href: "/insider-trades", label: "내부자 매수·매도" },
-  { href: "/investor-flows", label: "수급 손바뀜" },
+  { href: "/investor-flows", label: "시장 수급" },
 ];
 
 export function SiteNavigation() {

@@ -18,7 +18,7 @@
 |---|---|---|
 | `/` | 기본 진입점. 현재는 `/insider-trades`로 redirect | [앱 README](../../apps/web/src/app/README.md) |
 | `/insider-trades` | OpenDART + SEC 내부자·주요주주 전광판 | [앱 README](../../apps/web/src/app/README.md) |
-| `/investor-flows` | 개인·외국인·기관·연기금 수급 손바뀜 보드 | 구현됨. 세부 계약은 `apps/web/src/app/investor-flows/README.md` |
+| `/investor-flows` | 개인·외국인·기관 시장 수급 보드 | 구현됨. 세부 계약은 `apps/web/src/app/investor-flows/README.md` |
 | `/indicators` | 세부 단서 보드 | 미구현. 구현 시 route README로 이동 |
 | `/history` | 사건일지와 과거 단서 차트 | 미구현. 구현 시 route README로 이동 |
 | `/human-signals` | 초기에는 운영자 큐레이션, 이후 사용자 제보를 포함하는 인간지표 피드 | 미구현. 구현 시 route README로 이동 |
