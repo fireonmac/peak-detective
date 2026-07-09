@@ -18,6 +18,7 @@
 |---|---|---|
 | `/` | 기본 진입점. 현재는 `/insider-trades`로 redirect | [앱 README](../../apps/web/src/app/README.md) |
 | `/insider-trades` | OpenDART + SEC 내부자·주요주주 전광판 | [앱 README](../../apps/web/src/app/README.md) |
+| `/investor-flows` | 개인·외국인·기관 시장 수급 보드 | 구현됨. 세부 계약은 `apps/web/src/app/investor-flows/README.md` |
 | `/indicators` | 세부 단서 보드 | 미구현. 구현 시 route README로 이동 |
 | `/history` | 사건일지와 과거 단서 차트 | 미구현. 구현 시 route README로 이동 |
 | `/human-signals` | 초기에는 운영자 큐레이션, 이후 사용자 제보를 포함하는 인간지표 피드 | 미구현. 구현 시 route README로 이동 |
@@ -31,7 +32,9 @@
 
 아직 `/indicators` 구현 경로와 근접 README가 없으므로 이 섹션은 후보 상태로 보관한다. 세부 단서 보드 화면을 구현할 때 해당 route 또는 component README로 이동한다.
 
-초기 후보는 운영자가 이해하고 설명할 수 있는 환율, 유가, KOSPI/KOSDAQ/NASDAQ, 투자자별 수급, 반도체 상대 강도, 신용·레버리지부터 검토한다.
+초기 후보는 운영자가 이해하고 설명할 수 있는 환율, 유가, KOSPI/KOSDAQ/NASDAQ, 반도체 상대 강도, 신용·레버리지부터 검토한다.
+
+투자자별 수급은 내부자 매수·매도 전광판과 같은 레벨의 전용 페이지인 `/investor-flows`에서 다룬다. `/indicators`는 넓은 후보 지표 목록 성격이므로, 개인·외국인·기관·연기금 손바뀜의 주 화면 책임을 갖지 않는다.
 
 후보를 채택할 때는 상시 관찰 가치와 함께 **과열과 FOMO가 어디에서 강해졌는지, 숏 관점의 근거가 새로 생기거나 약해졌는지** 설명하는 능력을 우선한다. 불리한 반대 증거도 숨기지 않는다.
 

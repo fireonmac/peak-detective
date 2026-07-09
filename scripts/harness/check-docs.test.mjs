@@ -5,6 +5,7 @@ import {
   githubHeadingSlug,
   markdownSectionContent,
   missingTerms,
+  planFilenameErrors,
   planLifecycleErrors,
   roadmapPlanState,
 } from "./check-docs.mjs";
@@ -120,6 +121,15 @@ describe("acceptanceCheckboxes", () => {
 });
 
 describe("planLifecycleErrors", () => {
+  test("requires active and pending plan filenames to start with a date", () => {
+    expect(planFilenameErrors("docs/plan/pending/phase-5-work.md", "pending")).toEqual([
+      "docs/plan/pending/phase-5-work.md: pending plan filename must use YYYY-MM-DD-<task>.md",
+    ]);
+
+    expect(planFilenameErrors("docs/plan/active/2026-07-09-work.md", "active")).toEqual([]);
+    expect(planFilenameErrors("docs/plan/completed/phase-5-work.md", "completed")).toEqual([]);
+  });
+
   test("requires active plans with fully checked acceptance to move out of active", () => {
     const body = [
       "---",

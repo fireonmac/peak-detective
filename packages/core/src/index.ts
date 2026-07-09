@@ -156,6 +156,71 @@ export interface JobRunRepository {
   finishJobRun(input: FinishJobRunInput): Promise<JobRun>;
 }
 
+export const investorFlowMarketSchema = z.enum(["KOSPI", "KOSDAQ"]);
+export type InvestorFlowMarket = z.infer<typeof investorFlowMarketSchema>;
+
+export const investorFlowInvestorTypeSchema = z.enum([
+  "individual",
+  "foreign",
+  "institution_total",
+  "pension",
+]);
+export type InvestorFlowInvestorType = z.infer<typeof investorFlowInvestorTypeSchema>;
+
+export const investorFlowObservationSchema = z.object({
+  id: z.string(),
+  market: investorFlowMarketSchema,
+  observedOn: z.date(),
+  investorType: investorFlowInvestorTypeSchema,
+  source: z.string(),
+  buyAmountKrw: z.string().nullable(),
+  sellAmountKrw: z.string().nullable(),
+  netBuyAmountKrw: z.string().nullable(),
+  status: indicatorObservationStatusSchema,
+  sourceUrl: z.string().nullable(),
+  sourceMetadata: sourceMetadataSchema,
+  receivedAt: z.date(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+});
+export type InvestorFlowObservation = z.infer<typeof investorFlowObservationSchema>;
+
+export const upsertInvestorFlowObservationInputSchema = z.object({
+  market: investorFlowMarketSchema,
+  observedOn: z.date(),
+  investorType: investorFlowInvestorTypeSchema,
+  source: z.string(),
+  buyAmountKrw: z.string().nullable(),
+  sellAmountKrw: z.string().nullable(),
+  netBuyAmountKrw: z.string().nullable(),
+  status: indicatorObservationStatusSchema,
+  sourceUrl: z.string().nullable().optional(),
+  sourceMetadata: sourceMetadataSchema.optional(),
+  receivedAt: z.date(),
+});
+export type UpsertInvestorFlowObservationInput = z.infer<
+  typeof upsertInvestorFlowObservationInputSchema
+>;
+
+export const investorFlowObservationRangeQuerySchema = z.object({
+  market: investorFlowMarketSchema,
+  from: z.date(),
+  to: z.date(),
+  source: z.string().optional(),
+});
+export type InvestorFlowObservationRangeQuery = z.infer<
+  typeof investorFlowObservationRangeQuerySchema
+>;
+
+export interface InvestorFlowObservationRepository {
+  upsertInvestorFlowObservations(
+    inputs: UpsertInvestorFlowObservationInput[],
+  ): Promise<InvestorFlowObservation[]>;
+  findInvestorFlowObservationsInRange(
+    query: InvestorFlowObservationRangeQuery,
+  ): Promise<InvestorFlowObservation[]>;
+}
+
 export const sourceFilingParseStatusSchema = z.enum(["parsed", "failed", "skipped"]);
 export type SourceFilingParseStatus = z.infer<typeof sourceFilingParseStatusSchema>;
 

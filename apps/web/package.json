@@ -13,6 +13,7 @@
   "dependencies": {
     "@peak-detective/db": "workspace:*",
     "@peak-detective/insider-trades": "workspace:*",
+    "@peak-detective/investor-flows": "workspace:*",
     "@peak-detective/market-baselines": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

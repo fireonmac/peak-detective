@@ -1,5 +1,6 @@
 import {
   boolean,
+  date,
   index,
   jsonb,
   numeric,
@@ -43,6 +44,13 @@ export const insiderTransactionCategory = pgEnum("insider_transaction_category",
   "eligible_sale",
   "purchase_evidence",
   "excluded",
+]);
+
+export const investorFlowInvestorType = pgEnum("investor_flow_investor_type", [
+  "individual",
+  "foreign",
+  "institution_total",
+  "pension",
 ]);
 
 export const marketInstruments = pgTable(
@@ -127,6 +135,41 @@ export const jobRuns = pgTable(
   },
   (table) => ({
     kindStartedAtIndex: index("job_runs_kind_started_at_idx").on(table.kind, table.startedAt),
+  }),
+);
+
+export const investorFlowObservations = pgTable(
+  "investor_flow_observations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    market: text("market").notNull(),
+    observedOn: date("observed_on", { mode: "date" }).notNull(),
+    investorType: investorFlowInvestorType("investor_type").notNull(),
+    source: text("source").notNull(),
+    buyAmountKrw: numeric("buy_amount_krw", { precision: 24, scale: 0 }),
+    sellAmountKrw: numeric("sell_amount_krw", { precision: 24, scale: 0 }),
+    netBuyAmountKrw: numeric("net_buy_amount_krw", { precision: 24, scale: 0 }),
+    status: observationStatus("status").notNull(),
+    sourceUrl: text("source_url"),
+    sourceMetadata: jsonb("source_metadata").notNull().default(sql`'{}'::jsonb`),
+    receivedAt: timestamp("received_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    idempotencyUnique: uniqueIndex("investor_flow_observations_idempotency_unique").on(
+      table.market,
+      table.observedOn,
+      table.investorType,
+      table.source,
+    ),
+    marketObservedOnIndex: index("investor_flow_observations_market_observed_on_idx").on(
+      table.market,
+      table.observedOn,
+    ),
+    marketInvestorObservedOnIndex: index(
+      "investor_flow_observations_market_investor_observed_on_idx",
+    ).on(table.market, table.investorType, table.observedOn),
   }),
 );
 

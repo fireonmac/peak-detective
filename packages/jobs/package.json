@@ -8,6 +8,7 @@
   },
   "scripts": {
     "ingest-insider-trades:fixture": "tsx src/cli/ingest-insider-trades.ts",
+    "ingest-investor-flows:pykrx": "tsx src/cli/ingest-investor-flows.ts",
     "ingest-margin-supply:freesis-file": "tsx src/cli/ingest-margin-supply.ts",
     "ingest-market-baselines:fixture": "tsx src/cli/ingest-market-baselines.ts",
     "market-strip:warm": "tsx src/cli/warm-market-strip.ts",
@@ -18,6 +19,7 @@
     "@peak-detective/core": "workspace:*",
     "@peak-detective/db": "workspace:*",
     "@peak-detective/insider-trades": "workspace:*",
+    "@peak-detective/investor-flows": "workspace:*",
     "@peak-detective/market-baselines": "workspace:*",
     "redis": "^6.1.0"
   },

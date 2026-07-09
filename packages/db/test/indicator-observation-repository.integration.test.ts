@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { expect, test } from "vitest";
 import { createDbClient, createPool } from "../src/connection.js";
 import { DrizzleIndicatorObservationRepository } from "../src/repositories/indicator-observation-repository.js";
+import { DrizzleInvestorFlowObservationRepository } from "../src/repositories/investor-flow-observation-repository.js";
 import { DrizzleInsiderTransactionRepository } from "../src/repositories/insider-transaction-repository.js";
 
 const connectionString =
@@ -21,7 +22,7 @@ test("indicator observation repository upserts and reads PostgreSQL observations
     await db.execute(sql`SELECT pg_advisory_lock(73001)`);
     locked = true;
     await migrate(db, { migrationsFolder });
-    await db.execute(sql`TRUNCATE insider_transactions, source_filings, indicator_observations, indicator_definitions, market_instruments, job_runs RESTART IDENTITY CASCADE`);
+    await db.execute(sql`TRUNCATE investor_flow_observations, insider_transactions, source_filings, indicator_observations, indicator_definitions, market_instruments, job_runs RESTART IDENTITY CASCADE`);
 
     const observedAt = new Date("2026-06-24T00:00:00.000Z");
     const first = await repository.upsertIndicatorObservation({
@@ -110,7 +111,7 @@ test("insider transaction repository upserts source filings and transactions", a
     await db.execute(sql`SELECT pg_advisory_lock(73001)`);
     locked = true;
     await migrate(db, { migrationsFolder });
-    await db.execute(sql`TRUNCATE insider_transactions, source_filings, indicator_observations, indicator_definitions, market_instruments, job_runs RESTART IDENTITY CASCADE`);
+    await db.execute(sql`TRUNCATE investor_flow_observations, insider_transactions, source_filings, indicator_observations, indicator_definitions, market_instruments, job_runs RESTART IDENTITY CASCADE`);
 
     const filingInput = {
       source: "sec-edgar",
@@ -297,6 +298,76 @@ test("insider transaction repository upserts source filings and transactions", a
     expect(
       rolledBackTransactions.find((transaction) => transaction.transactionCode === "S")?.shares,
     ).toBe("1200.00000000");
+  } finally {
+    if (locked) {
+      await db.execute(sql`SELECT pg_advisory_unlock(73001)`);
+    }
+    await pool.end();
+  }
+});
+
+test("investor flow repository upserts and reads market observations", async () => {
+  const pool = createPool(connectionString);
+  const db = createDbClient(pool);
+  const repository = new DrizzleInvestorFlowObservationRepository(db);
+  let locked = false;
+
+  try {
+    await db.execute(sql`SELECT pg_advisory_lock(73001)`);
+    locked = true;
+    await migrate(db, { migrationsFolder });
+    await db.execute(sql`TRUNCATE investor_flow_observations, insider_transactions, source_filings, indicator_observations, indicator_definitions, market_instruments, job_runs RESTART IDENTITY CASCADE`);
+
+    const observedOn = new Date("2026-07-01T00:00:00.000Z");
+    const first = await repository.upsertInvestorFlowObservations([
+      {
+        market: "KOSPI",
+        observedOn,
+        investorType: "individual",
+        source: "pykrx",
+        buyAmountKrw: "10000",
+        sellAmountKrw: "9000",
+        netBuyAmountKrw: "1000",
+        status: "fresh",
+        sourceUrl: "https://data.krx.co.kr/contents/MDC/MAIN/main/index.cmd",
+        sourceMetadata: { provider: "pykrx" },
+        receivedAt: new Date("2026-07-09T01:00:00.000Z"),
+      },
+    ]);
+    const second = await repository.upsertInvestorFlowObservations([
+      {
+        market: "KOSPI",
+        observedOn,
+        investorType: "individual",
+        source: "pykrx",
+        buyAmountKrw: "11000",
+        sellAmountKrw: "9500",
+        netBuyAmountKrw: "1500",
+        status: "fresh",
+        sourceUrl: "https://data.krx.co.kr/contents/MDC/MAIN/main/index.cmd",
+        sourceMetadata: { provider: "pykrx", revised: true },
+        receivedAt: new Date("2026-07-09T02:00:00.000Z"),
+      },
+    ]);
+
+    expect(second[0]?.id).toBe(first[0]?.id);
+    expect(second[0]?.netBuyAmountKrw).toBe("1500");
+
+    const observations = await repository.findInvestorFlowObservationsInRange({
+      market: "KOSPI",
+      from: new Date("2026-07-01T00:00:00.000Z"),
+      to: new Date("2026-07-02T00:00:00.000Z"),
+    });
+
+    expect(observations).toHaveLength(1);
+    expect(observations[0]).toMatchObject({
+      market: "KOSPI",
+      investorType: "individual",
+      buyAmountKrw: "11000",
+      sellAmountKrw: "9500",
+      netBuyAmountKrw: "1500",
+      status: "fresh",
+    });
   } finally {
     if (locked) {
       await db.execute(sql`SELECT pg_advisory_unlock(73001)`);
