@@ -3,12 +3,21 @@ import type {
   JobStatus,
   UpsertJobStatusInput,
 } from "@peak-detective/core";
-import { and, isNotNull, lt, sql } from "drizzle-orm";
+import { and, asc, isNotNull, lt, sql } from "drizzle-orm";
 import type { DbClient } from "../connection.ts";
 import { jobRuns, jobStatuses } from "../schema.ts";
 
 export class DrizzleJobStatusRepository {
   constructor(private readonly db: DbClient) {}
+
+  async listJobStatuses(): Promise<JobStatus[]> {
+    const rows = await this.db
+      .select()
+      .from(jobStatuses)
+      .orderBy(asc(jobStatuses.jobName));
+
+    return rows.map(toCoreJobStatus);
+  }
 
   async upsertJobStatus(input: UpsertJobStatusInput): Promise<JobStatus> {
     const lastFinishedAt = input.lastFinishedAt ?? null;
