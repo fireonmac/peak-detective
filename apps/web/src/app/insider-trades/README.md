@@ -26,6 +26,8 @@ V0는 [D-024]에 따라 한국 OpenDART 임원·주요주주 소유 증감과 �
 
 운영 read path에서 미국 SEC EDGAR와 한국 OpenDART는 직접 호출하지 않는다. scheduler job이 PostgreSQL에 저장한 `source_filings`와 `insider_transactions`를 읽고, 저장 데이터가 없으면 외부 source fallback 없이 빈 상태를 표시한다.
 
+화면의 테마·issuer 목록은 `@peak-detective/insider-trades`의 board 정의에서 파생한다. scheduler 수집 대상도 같은 정의를 사용해 화면에 표시되는 종목이 저장 수집에서 빠지지 않게 한다.
+
 한국 OpenDART 저장 수집은 `insider-trades:ingest-opendart-elestock` scheduler job이 맡고, 화면은 `opendart-elestock` source로 저장된 row만 읽는다. web runtime에는 OpenDART API key가 필요하지 않다.
 
 - 한국 source: scheduler가 저장한 OpenDART `elestock.json` DB read model

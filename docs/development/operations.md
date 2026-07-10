@@ -98,6 +98,10 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 
 `data-ingest`는 전체 history를 수집한다는 뜻이 아니라, 외부 source에서 제품 화면에 필요한 최근 window를 읽어 대상 저장소에 idempotent upsert하는 작업을 뜻합니다. 내부자·주요주주 전광판의 목표 운영 형태는 request-time 15분 cache가 아니라 하루 1회 수준의 scheduler-managed recent-window upsert입니다.
 
+내부자 거래 전광판의 화면 표시 issuer와 scheduler 수집 issuer는 `@peak-detective/insider-trades`의 board 정의에서 함께 파생합니다. 수집 대상이 늘어날 때는 web 설정만 늘리지 않고 scheduler 기본 대상도 같은 변경으로 따라가야 합니다.
+
+OpenDART 같은 외부 source의 요청 제어는 현재 단계에서 별도 pending queue를 만들지 않고 provider/job handler 내부의 순차 실행 helper로 처리합니다. 이 helper는 요청 직렬화, delay, timeout, 부분 실패 집계만 담당하며 retry engine, dead-letter, worker pool은 구현하지 않습니다. durable queue가 필요해지면 D-028의 재검토 트리거에 따라 pg-boss 전환에서 다룹니다.
+
 | 태스크 | 화면·용도 | 현재 상태 | 현재 저장·cache | 목표 scheduler 분류 | 목표 저장·주기 | 다음 조치 |
 |---|---|---|---|---|---|---|
 | 상단 시장 스트립 | app shell header의 USD/KRW, JPY/KRW, WTI, NASDAQ, Gold, BTC/USD | `scheduler-managed` | Valkey latest + stale cache | `market-baselines / cache-warm / yahoo+coinbase / valkey / interval` | Valkey, 짧은 interval | 현재 구조 유지. history가 필요해질 때만 Postgres observation 검토 |
@@ -126,6 +130,8 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 - `OPENDART_API_KEY`: OpenDART `elestock.json` 요청 인증키
 - `OPENDART_ELESTOCK_INGEST_RUN_AT_KST=20:00`: OpenDART 임원·주요주주 소유보고 수집 실행 시각
 - `OPENDART_ELESTOCK_INGEST_SKIP_WEEKENDS=0`: 주말 OpenDART 수집 skip 여부
+- `OPENDART_ELESTOCK_INGEST_REQUEST_DELAY_MS=1000`: OpenDART issuer 요청 간 기본 지연
+- `OPENDART_ELESTOCK_INGEST_REQUEST_TIMEOUT_MS=10000`: OpenDART issuer 요청 timeout
 - `SCHEDULER_POLL_INTERVAL_SECONDS=30`: 다음 due job 확인 최대 대기 간격
 - `JOB_RUN_RETENTION_DAYS=30`: 완료된 job run 보존 기간
 - `JOB_RUN_CLEANUP_INTERVAL_SECONDS=86400`: retention cleanup 실행 간격
