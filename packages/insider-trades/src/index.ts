@@ -1,6 +1,5 @@
 export * from "./filing-provider.ts";
 export * from "./dart-elestock-repository-input.ts";
-export * from "./dart-elestock-board-service.ts";
 export * from "./dart-elestock-source.ts";
 export * from "./insider-trade-boards.ts";
 export * from "./radar-service.ts";

@@ -1,77 +1,279 @@
 import {
-  FixtureInsiderTradeFilingProvider,
-  createInsiderSaleBoardService,
-  createOpenDartElestockBoardService,
+  createStoredInsiderSaleBoardService,
+  openDartElestockSource,
 } from "@peak-detective/insider-trades";
-import { toDartIssuer, type ThemeTab } from "./config.ts";
+import type { ThemeTab } from "./config.ts";
 
-const openDartFixtureObservedAt = "2026-07-05T00:00:00.000Z";
+const testObservedAt = new Date("2026-07-05T00:00:00.000Z");
 
-const openDartFixtureItemsByCorpCode = new Map([
-  [
-    "00126380",
-    {
-      rcept_no: "20260705000001",
-      rcept_dt: "20260704",
-      corp_code: "00126380",
-      corp_name: "삼성전자",
-      repror: "홍길동",
-      isu_exctv_rgist_at: "등기임원",
-      isu_exctv_ofcps: "대표이사",
-      isu_main_shrholdr: "-",
-      sp_stock_lmp_cnt: "10,000",
-      sp_stock_lmp_irds_cnt: "-1,200",
-      sp_stock_lmp_rate: "0.01",
-      sp_stock_lmp_irds_rate: "-0.01",
-    },
-  ],
-  [
-    "00164779",
-    {
-      rcept_no: "20260705000002",
-      rcept_dt: "20260703",
-      corp_code: "00164779",
-      corp_name: "SK하이닉스",
-      repror: "김하이닉",
-      isu_exctv_rgist_at: "등기임원",
-      isu_exctv_ofcps: "사장",
-      isu_main_shrholdr: "-",
-      sp_stock_lmp_cnt: "5,000",
-      sp_stock_lmp_irds_cnt: "300",
-      sp_stock_lmp_rate: "0.01",
-      sp_stock_lmp_irds_rate: "0.01",
-    },
-  ],
-]);
+type StoredBoardRepository = Parameters<typeof createStoredInsiderSaleBoardService>[0];
+type InsiderTransactionQuery = Parameters<StoredBoardRepository["findInsiderTransactionsWithFilings"]>[0];
+type InsiderTransactionWithFiling = Awaited<ReturnType<StoredBoardRepository["findInsiderTransactionsWithFilings"]>>[number];
+type InsiderTransaction = InsiderTransactionWithFiling["transaction"];
+type SourceFiling = InsiderTransactionWithFiling["filing"];
+type SourceFilingWithTransactions = Awaited<ReturnType<StoredBoardRepository["upsertSourceFilingWithTransactions"]>>;
 
-const openDartFixtureNow = () => new Date(openDartFixtureObservedAt);
+class InMemoryInsiderTransactionRepository implements StoredBoardRepository {
+  constructor(private readonly rows: InsiderTransactionWithFiling[]) {}
 
-export function createTestInsiderBoardService(theme: ThemeTab) {
-  if (theme.source === "dart") {
-    return createOpenDartElestockBoardService({
-      apiKey: "test",
-      fetch: openDartFixtureFetch,
-      issuers: theme.issuers.map(toDartIssuer),
-      now: openDartFixtureNow,
-    });
+  async upsertSourceFilingWithTransactions(): Promise<SourceFilingWithTransactions> {
+    throw new Error("Test fixture repository is read-only.");
   }
 
-  return createInsiderSaleBoardService(new FixtureInsiderTradeFilingProvider());
+  async findSourceFiling(): Promise<SourceFiling | null> {
+    return null;
+  }
+
+  async findInsiderTransactions(query: InsiderTransactionQuery): Promise<InsiderTransaction[]> {
+    return (await this.findInsiderTransactionsWithFilings(query)).map((row) => row.transaction);
+  }
+
+  async findInsiderTransactionsWithFilings(
+    query: InsiderTransactionQuery,
+  ): Promise<InsiderTransactionWithFiling[]> {
+    return this.rows.filter(
+      (row) =>
+        row.filing.issuerCik === query.issuerCik &&
+        row.transaction.transactionDate >= query.from &&
+        row.transaction.transactionDate <= query.to &&
+        (query.source === undefined || row.filing.source === query.source) &&
+        (query.categories === undefined || query.categories.includes(row.transaction.category)),
+    );
+  }
 }
 
-async function openDartFixtureFetch(url: string | URL | Request): Promise<Response> {
-  const corpCode = new URL(String(url)).searchParams.get("corp_code");
-  const item = corpCode === null ? undefined : openDartFixtureItemsByCorpCode.get(corpCode);
-
-  return new Response(
-    JSON.stringify({
-      status: "000",
-      message: "정상",
-      list: item === undefined ? [] : [item],
+const repository = new InMemoryInsiderTransactionRepository([
+  row({
+    filing: sourceFiling({
+      id: "dart-samsung-1",
+      source: openDartElestockSource,
+      issuerCik: "00126380",
+      accessionNumber: "20260705000001",
+      formType: "DART_ELESTOCK",
+      filedAt: new Date("2026-07-04T00:00:00.000Z"),
+      receivedAt: new Date("2026-07-05T00:00:00.000Z"),
+      sourceUrl: "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260705000001",
+      metadata: {
+        issuerName: "삼성전자",
+        issuerTradingSymbol: "005930",
+      },
     }),
-    {
-      headers: { "content-type": "application/json" },
-      status: 200,
+    transaction: transaction({
+      id: "dart-samsung-transaction-1",
+      sourceFilingId: "dart-samsung-1",
+      transactionId: "20260705000001:1:change",
+      reportingOwnerCik: null,
+      reportingOwnerName: "홍길동",
+      reportingOwnerRelationship: {
+        isDirector: true,
+        isOfficer: true,
+        isTenPercentOwner: false,
+        isOther: false,
+        officerTitle: "대표이사",
+        otherText: "등기임원",
+      },
+      securityTitle: "특정증권등",
+      transactionDate: new Date("2026-07-04T00:00:00.000Z"),
+      transactionCode: "DART_DECREASE",
+      acquiredDisposedCode: "D",
+      shares: "1200.00000000",
+      pricePerShare: null,
+      postTransactionShares: "10000.00000000",
+      plannedStatus: "unknown",
+      category: "eligible_sale",
+      metadata: {
+        ownerRole: "대표이사",
+      },
+    }),
+  }),
+  row({
+    filing: sourceFiling({
+      id: "dart-hynix-1",
+      source: openDartElestockSource,
+      issuerCik: "00164779",
+      accessionNumber: "20260705000002",
+      formType: "DART_ELESTOCK",
+      filedAt: new Date("2026-07-03T00:00:00.000Z"),
+      receivedAt: new Date("2026-07-05T00:00:00.000Z"),
+      sourceUrl: "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260705000002",
+      metadata: {
+        issuerName: "SK하이닉스",
+        issuerTradingSymbol: "000660",
+      },
+    }),
+    transaction: transaction({
+      id: "dart-hynix-transaction-1",
+      sourceFilingId: "dart-hynix-1",
+      transactionId: "20260705000002:1:change",
+      reportingOwnerCik: null,
+      reportingOwnerName: "김하이닉",
+      reportingOwnerRelationship: {
+        isDirector: true,
+        isOfficer: true,
+        isTenPercentOwner: false,
+        isOther: false,
+        officerTitle: "사장",
+        otherText: "등기임원",
+      },
+      securityTitle: "특정증권등",
+      transactionDate: new Date("2026-07-03T00:00:00.000Z"),
+      transactionCode: "DART_INCREASE",
+      acquiredDisposedCode: "A",
+      shares: "300.00000000",
+      pricePerShare: null,
+      postTransactionShares: "5000.00000000",
+      plannedStatus: "unknown",
+      category: "purchase_evidence",
+      metadata: {
+        ownerRole: "사장",
+      },
+    }),
+  }),
+  row({
+    transaction: transaction({
+      id: "sec-nvda-sale",
+      transactionId: "owner:2026-06-21:S:0",
+      transactionCode: "S",
+      acquiredDisposedCode: "D",
+      category: "eligible_sale",
+      plannedStatus: "yes",
+      shares: "1200.00000000",
+      pricePerShare: "145.25000000",
+    }),
+  }),
+  row({
+    transaction: transaction({
+      id: "sec-nvda-tax",
+      transactionId: "owner:2026-06-21:F:1",
+      transactionCode: "F",
+      acquiredDisposedCode: "D",
+      category: "excluded",
+      excludedReason: "tax_withholding",
+      plannedStatus: "unknown",
+      shares: "100.00000000",
+      pricePerShare: "145.25000000",
+    }),
+  }),
+  row({
+    transaction: transaction({
+      id: "sec-nvda-purchase",
+      transactionId: "owner:2026-06-22:P:2",
+      transactionCode: "P",
+      acquiredDisposedCode: "A",
+      category: "purchase_evidence",
+      plannedStatus: "unknown",
+      shares: "75.00000000",
+      pricePerShare: "142.10000000",
+      transactionDate: new Date("2026-06-22T00:00:00.000Z"),
+    }),
+  }),
+  row({
+    transaction: transaction({
+      id: "sec-nvda-option",
+      transactionId: "owner:2026-06-22:M:3",
+      transactionCode: "M",
+      acquiredDisposedCode: "A",
+      category: "excluded",
+      excludedReason: "option_exercise",
+      plannedStatus: "unknown",
+      shares: "500.00000000",
+      pricePerShare: "20.00000000",
+      transactionDate: new Date("2026-06-22T00:00:00.000Z"),
+      securityTitle: "Stock Option",
+    }),
+  }),
+]);
+
+export function createTestInsiderBoardService(theme: ThemeTab) {
+  return createStoredInsiderSaleBoardService(repository, {
+    issuers: theme.issuers,
+    maxRows: 50,
+    now: () => testObservedAt,
+    ...(theme.source === "dart"
+      ? {
+          source: openDartElestockSource,
+          boardId: "dart-elestock-board",
+          statusLabels: {
+            fresh: "OpenDART 저장 DB 조회됨",
+            missing: "저장 보고 없음",
+            failed: "OpenDART 저장 DB 조회 실패",
+          },
+          sourceLabels: {
+            fresh: "OpenDART 임원·주요주주 소유보고 · 저장 DB 조회 · 투자 판단 아님",
+            failed: "OpenDART 임원·주요주주 소유보고 · DB 조회 실패 · 투자 판단 아님",
+          },
+        }
+      : {}),
+  });
+}
+
+function row(
+  overrides: Partial<InsiderTransactionWithFiling> = {},
+): InsiderTransactionWithFiling {
+  const filing = overrides.filing ?? sourceFiling();
+
+  return {
+    filing,
+    transaction: {
+      ...transaction({ sourceFilingId: filing.id }),
+      ...overrides.transaction,
     },
-  );
+  };
+}
+
+function sourceFiling(overrides: Partial<SourceFiling> = {}): SourceFiling {
+  return {
+    id: "sec-nvda-filing-1",
+    source: "sec-edgar",
+    issuerCik: "0001045810",
+    accessionNumber: "0001045810-26-000123",
+    formType: "4",
+    filedAt: new Date("2026-06-21T00:00:00.000Z"),
+    receivedAt: new Date("2026-06-22T03:10:00.000Z"),
+    sourceUrl:
+      "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000123/ownership.xml",
+    sourceHash: "sha256:fixture",
+    amendedAccessionNumber: null,
+    isLatest: true,
+    parseStatus: "parsed",
+    parseError: null,
+    metadata: {
+      issuerName: "NVIDIA CORP",
+      issuerTradingSymbol: "NVDA",
+    },
+    ...overrides,
+  };
+}
+
+function transaction(overrides: Partial<InsiderTransaction> = {}): InsiderTransaction {
+  return {
+    id: "sec-nvda-transaction-1",
+    sourceFilingId: "sec-nvda-filing-1",
+    transactionId: "owner:2026-06-21:S:0",
+    reportingOwnerCik: "0001771340",
+    reportingOwnerName: "Example Officer",
+    reportingOwnerRelationship: {
+      isDirector: false,
+      isOfficer: true,
+      isTenPercentOwner: false,
+      isOther: false,
+      officerTitle: "Chief Example Officer",
+      otherText: null,
+    },
+    securityTitle: "Common Stock",
+    transactionDate: new Date("2026-06-21T00:00:00.000Z"),
+    transactionCode: "S",
+    acquiredDisposedCode: "D",
+    shares: "1200.00000000",
+    pricePerShare: "145.25000000",
+    postTransactionShares: "50000.00000000",
+    directOrIndirectOwnership: "D",
+    plannedStatus: "yes",
+    category: "eligible_sale",
+    excludedReason: null,
+    footnoteIds: [],
+    footnoteTexts: [],
+    metadata: {},
+    ...overrides,
+  };
 }
