@@ -1,5 +1,5 @@
 import { insiderTradeDartIssuers } from "./insider-trade-boards.ts";
-import { runSequentialTasks, type SequentialTaskResult } from "./sequential-task-runner.ts";
+import { runSequentialTasks, type SequentialTaskResult } from "@peak-detective/task-runner";
 import { z } from "zod";
 
 export const openDartElestockSource = "opendart-elestock";

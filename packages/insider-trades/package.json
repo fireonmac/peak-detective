@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@peak-detective/core": "workspace:*",
+    "@peak-detective/task-runner": "workspace:*",
     "fast-xml-parser": "^5.3.2",
     "zod": "^4.4.3"
   },

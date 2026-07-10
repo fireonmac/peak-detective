@@ -8,7 +8,7 @@ import {
 } from "./filing-provider.ts";
 import { insiderTradeSecIssuers } from "./insider-trade-boards.ts";
 import type { InsiderTradeRadarIssuer } from "./radar-service.ts";
-import { runSequentialTasks } from "./sequential-task-runner.ts";
+import { runSequentialTasks } from "@peak-detective/task-runner";
 import { z } from "zod";
 
 export interface SecEdgarFilingProviderOptions {
