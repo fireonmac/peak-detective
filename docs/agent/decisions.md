@@ -29,6 +29,8 @@
 | H-021 | contextual commits는 Git 규칙의 한국어 제목을 따른다 | 채택 | 커밋 메시지 언어 정책을 프로젝트 밖 convention으로 바꿀 때 |
 | H-022 | 새 PR 생성 시 project-learning-notes를 실행한다 | 채택 | 학습 노트 작성이 PR 흐름의 병목이나 중복 기록이 될 때 |
 | H-023 | Small direct-to-main push는 lint gate를 요구한다 | 채택 | 직접 push가 충돌이나 검증 누락을 만들 때 |
+| H-024 | 구현·운영 변경 PR 완료는 completed 계획 기록을 동반한다 | 채택 | Small 구현 변경에서 plan 기록 비용이 반복적으로 과할 때 |
+| H-025 | 새 브랜치 구현은 계획 검토와 문서 커밋 뒤 시작한다 | 채택 | 계획 승인·문서 커밋 경계가 자동화 artifact로 대체될 때 |
 
 ## H-001 — 저장소 기반 portable harness
 
@@ -280,12 +282,25 @@
 - 상태: 채택
 - 맥락: SEC scheduler PR에서 코드와 운영 설정 변경은 완료됐지만, 현재 작업을 완료 상태로 설명하는 `docs/plan/completed` 기록 없이 후속 `pending` 문서만 추가됐다. `active`는 진행 중 기록이고, `pending`은 시작 전 후보라 PR 완료 시점의 목표, 범위, acceptance, 검증 증거를 대신할 수 없다.
 - 선택지: 대화 관례로만 주의, PR 템플릿에만 확인 항목 유지, `check-docs`가 branch diff 기준으로 구현·운영 변경과 completed 계획 기록 동반 여부를 검사.
-- 결정: branch diff가 `apps/`, `packages/`, `scripts/`, workflow, compose, env 예시, package 설정 같은 구현·운영 파일을 바꾸면 `docs/plan/completed/` 변경이 함께 있고 `docs/plan/active/` 변경은 없어야 PR 완료 게이트를 통과한다. `docs/plan/active/` 또는 `docs/plan/pending/` 변경만으로는 완료 기록을 충족하지 않는다.
+- 결정: branch diff가 `apps/`, `packages/`, `scripts/`, workflow, compose, env 예시, package 설정 같은 구현·운영 파일을 바꾸면 `docs/plan/completed/` 변경이 함께 있어야 하고 최종 tree에는 해당 active plan이 남아 있지 않아야 PR 완료 게이트를 통과한다. docs-first commit으로 생성된 active plan을 completed로 이동하며 생기는 active 삭제는 허용한다. `docs/plan/active/` 또는 `docs/plan/pending/` 변경만으로는 완료 기록을 충족하지 않는다.
 - 이유: Medium 이상의 구현 PR에서 작업 문서 누락은 나중에 무엇이 왜 완료됐는지 복원하기 어렵게 만들고, 사용자가 매번 “현재 PR 문서는 어디 있나”를 직접 확인하게 만든다.
 - 포기한 것: 모든 문서-only 변경에도 completed 기록을 강제하는 방식, active 계획이나 PR 본문만 완료 기록으로 인정하는 방식.
 - 재검토 트리거: Small 구현 변경에서 plan 기록 비용이 반복적으로 과해지거나, PR metadata를 기계적으로 읽어 같은 보장을 더 정확히 할 수 있을 때.
-- 검증 방법: `check-docs`가 branch diff의 구현·운영 변경에 대해 completed 계획 기록 동반과 active 계획 변경 부재를 검사하고, harness unit test가 active-only, active+completed, pending-only는 불충분함을 검증한다.
+- 검증 방법: `check-docs`가 branch diff의 구현·운영 변경에 대해 completed 계획 기록 동반과 최종 tree의 active 계획 부재를 검사하고, harness unit test가 active-only, active+completed-final-active-present, pending-only는 불충분하며 active-to-completed 이동은 허용됨을 검증한다.
 - 영향받는 adapter: 실행 계획 lifecycle, PR 준비 흐름, 문서 하네스, Codex Desktop 작업 루프.
+
+## H-025 — 새 브랜치 구현은 계획 검토와 문서 커밋 뒤 시작한다
+
+- 날짜: 2026-07-10
+- 상태: 채택
+- 맥락: dev/prod stack 분리 작업에서 새 브랜치와 active plan을 만든 직후 구현으로 바로 넘어갈 수 있었고, 사용자가 계획 문서 완성·검토·문서 커밋 경계를 다시 지시해야 했다.
+- 선택지: 대화 관례로 유지, 모든 작업마다 별도 승인 질문 추가, Medium·Large 새 브랜치 구현에 한해 plan review와 docs-first commit을 통합 경계로 둠.
+- 결정: 새 브랜치에서 Medium·Large 구현을 시작할 때 에이전트는 먼저 active plan과 roadmap 포인터를 완성하고 사용자 검토를 받는다. 사용자가 허락하면 계획·roadmap·필요한 하네스 문서를 문서 커밋으로 먼저 고정한 뒤 코드·설정 구현을 시작한다.
+- 이유: 구현 전에 목표와 비범위를 고정하면 사용자가 “작업이 어떤 방향으로 굳어지는지”를 먼저 검토할 수 있고, 이후 구현 diff가 계획 변경과 섞이지 않는다.
+- 포기한 것: active plan을 작성하자마자 같은 턴에서 구현을 시작하는 속도, 구현 커밋과 계획 커밋을 한 커밋으로 묶는 편의.
+- 재검토 트리거: task manifest나 PR 자동화가 계획 승인 상태와 docs-first commit을 기계적으로 기록하고, 대화 기반 승인 경계를 대체할 때.
+- 검증 방법: 작업 수행 규약과 AGENTS 진입점이 새 브랜치 Medium·Large 구현의 plan review와 docs-first commit 경계를 명시하고, `node scripts/harness/check-docs.mjs`로 문서 정합성을 확인한다.
+- 영향받는 adapter: Codex Desktop 작업 루프, 실행 계획 lifecycle, contextual commit 흐름, 문서 하네스.
 
 ## 새 결정 템플릿
 

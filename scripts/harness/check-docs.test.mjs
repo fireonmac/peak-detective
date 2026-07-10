@@ -204,7 +204,7 @@ describe("branchChangesRequireCompletedPlanRecord", () => {
     expect(branchChangesRequireCompletedPlanRecord([
       "apps/web/src/app/page.tsx",
       "docs/plan/active/2026-07-09-work.md",
-    ])).toBe(true);
+    ], () => true)).toBe(true);
   });
 
   test("does not accept an active plan even when a completed plan is present", () => {
@@ -212,6 +212,14 @@ describe("branchChangesRequireCompletedPlanRecord", () => {
       "packages/jobs/src/cli/run-scheduler.ts",
       "docs/plan/active/2026-07-09-work.md",
       "docs/plan/completed/2026-07-09-work.md",
-    ])).toBe(true);
+    ], () => true)).toBe(true);
+  });
+
+  test("accepts a completed plan when the active plan was moved out of the final tree", () => {
+    expect(branchChangesRequireCompletedPlanRecord([
+      "packages/jobs/src/cli/run-scheduler.ts",
+      "docs/plan/active/2026-07-09-work.md",
+      "docs/plan/completed/2026-07-09-work.md",
+    ], (file) => !file.startsWith("docs/plan/active/"))).toBe(false);
   });
 });
