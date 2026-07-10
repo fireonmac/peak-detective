@@ -100,7 +100,7 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 
 내부자 거래 전광판의 화면 표시 issuer와 scheduler 수집 issuer는 `@peak-detective/insider-trades`의 board 정의에서 함께 파생합니다. 수집 대상이 늘어날 때는 web 설정만 늘리지 않고 scheduler 기본 대상도 같은 변경으로 따라가야 합니다.
 
-OpenDART 같은 외부 source의 요청 제어는 현재 단계에서 별도 pending queue를 만들지 않고 provider/job handler 내부의 순차 실행 helper로 처리합니다. 이 helper는 요청 직렬화, delay, timeout, 부분 실패 집계만 담당하며 retry engine, dead-letter, worker pool은 구현하지 않습니다. durable queue가 필요해지면 D-028의 재검토 트리거에 따라 pg-boss 전환에서 다룹니다.
+SEC와 OpenDART 같은 외부 source의 요청 제어는 현재 단계에서 별도 pending queue를 만들지 않고 provider/job handler 내부의 순차 실행 helper로 처리합니다. 이 helper는 요청 직렬화, delay, timeout, 부분 실패 집계만 담당하며 retry engine, dead-letter, worker pool은 구현하지 않습니다. durable queue가 필요해지면 D-028의 재검토 트리거에 따라 pg-boss 전환에서 다룹니다.
 
 | 태스크 | 화면·용도 | 현재 상태 | 현재 저장·cache | 목표 scheduler 분류 | 목표 저장·주기 | 다음 조치 |
 |---|---|---|---|---|---|---|
@@ -127,6 +127,7 @@ OpenDART 같은 외부 source의 요청 제어는 현재 단계에서 별도 pen
 - `SEC_INSIDER_INGEST_SKIP_WEEKENDS=0`: 주말 SEC 수집 skip 여부
 - `SEC_INSIDER_INGEST_MAX_FILINGS_PER_ISSUER=8`: issuer별 최근 Form 4 후보 확인 수
 - `SEC_INSIDER_INGEST_REQUEST_DELAY_MS=250`: SEC 요청 간 기본 지연
+- `SEC_INSIDER_INGEST_REQUEST_TIMEOUT_MS=10000`: SEC 요청 timeout
 - `OPENDART_API_KEY`: OpenDART `elestock.json` 요청 인증키
 - `OPENDART_ELESTOCK_INGEST_RUN_AT_KST=20:00`: OpenDART 임원·주요주주 소유보고 수집 실행 시각
 - `OPENDART_ELESTOCK_INGEST_SKIP_WEEKENDS=0`: 주말 OpenDART 수집 skip 여부
