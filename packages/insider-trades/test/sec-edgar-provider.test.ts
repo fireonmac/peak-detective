@@ -116,24 +116,172 @@ test("SEC EDGAR provider skips unavailable ownership XML files", async () => {
 
   expect(filings).toHaveLength(1);
   expect(filings[0]?.accessionNumber).toBe("0001045810-26-000123");
+  expect(provider.getLastRunMetadata()).toMatchObject({
+    source: "sec-edgar",
+    issuerCount: 1,
+    requestCount: 3,
+    providerFailureCount: 0,
+    skippedFilingCount: 1,
+    failures: [
+      {
+        stage: "filing",
+        accessionNumber: "0001199039-26-000009",
+        reason: "filing_unavailable",
+      },
+    ],
+  });
 });
 
-test("SEC EDGAR provider rejects submissions JSON that does not match schema", async () => {
+test("SEC EDGAR provider records submissions JSON failures per issuer", async () => {
+  const provider = new SecEdgarFilingProvider({
+    issuers: [
+      { issuerCik: "0001045810", symbol: "NVDA", displayName: "NVIDIA" },
+      { issuerCik: "0000002488", symbol: "AMD", displayName: "AMD" },
+    ],
+    requestDelayMs: 0,
+    fetch: async (url) => {
+      const urlText = String(url);
+
+      if (urlText.includes("CIK0001045810")) {
+        return jsonResponse({
+          filings: {
+            recent: {
+              accessionNumber: "0001045810-26-000123",
+            },
+          },
+        });
+      }
+
+      if (urlText.includes("/submissions/")) {
+        return jsonResponse({
+          filings: {
+            recent: {
+              accessionNumber: ["0000002488-26-000123"],
+              acceptanceDateTime: ["2026-06-22T03:10:00.000Z"],
+              filingDate: ["2026-06-22"],
+              form: ["4"],
+              primaryDocument: ["ownership.xml"],
+            },
+          },
+        });
+      }
+
+      return textResponse(mixedSecForm4OwnershipXmlFixture);
+    },
+  });
+
+  const filings = await provider.listOwnershipXmlFilings();
+
+  expect(filings).toHaveLength(1);
+  expect(provider.getLastRunMetadata()).toMatchObject({
+    source: "sec-edgar",
+    issuerCount: 2,
+    requestCount: 3,
+    providerFailureCount: 1,
+    skippedFilingCount: 0,
+    failures: [
+      {
+        stage: "issuer",
+        issuerSymbol: "NVDA",
+        reason: "provider_error",
+      },
+    ],
+  });
+});
+
+test("SEC EDGAR provider passes AbortSignal to timed out requests", async () => {
+  let aborted = false;
   const provider = new SecEdgarFilingProvider({
     issuers: [{ issuerCik: "0001045810", symbol: "NVDA", displayName: "NVIDIA" }],
     requestDelayMs: 0,
-    fetch: async () => jsonResponse({
-      filings: {
-        recent: {
-          accessionNumber: "0001045810-26-000123",
-        },
-      },
-    }),
+    requestTimeoutMs: 1,
+    fetch: async (_url, init) =>
+      new Promise<Response>((_, reject) => {
+        init?.signal?.addEventListener("abort", () => {
+          aborted = true;
+          reject(new Error("aborted"));
+        });
+      }),
   });
 
-  await expect(provider.listOwnershipXmlFilings()).rejects.toThrow(
-    "SEC EDGAR submissions JSON did not match schema",
-  );
+  const filings = await provider.listOwnershipXmlFilings();
+
+  expect(filings).toHaveLength(0);
+  expect(aborted).toBe(true);
+  expect(provider.getLastRunMetadata()).toMatchObject({
+    providerFailureCount: 1,
+    failures: [
+      {
+        stage: "issuer",
+        issuerSymbol: "NVDA",
+        reason: "provider_error",
+      },
+    ],
+  });
+});
+
+test("SEC EDGAR provider requests issuers sequentially", async () => {
+  let activeRequests = 0;
+  let maxActiveRequests = 0;
+  const provider = new SecEdgarFilingProvider({
+    issuers: [
+      { issuerCik: "0001045810", symbol: "NVDA", displayName: "NVIDIA" },
+      { issuerCik: "0000002488", symbol: "AMD", displayName: "AMD" },
+    ],
+    requestDelayMs: 0,
+    fetch: async (url) => {
+      activeRequests += 1;
+      maxActiveRequests = Math.max(maxActiveRequests, activeRequests);
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+      activeRequests -= 1;
+
+      if (String(url).includes("/submissions/")) {
+        return jsonResponse({
+          filings: {
+            recent: {
+              accessionNumber: [],
+            },
+          },
+        });
+      }
+
+      return textResponse(mixedSecForm4OwnershipXmlFixture);
+    },
+  });
+
+  await provider.listOwnershipXmlFilings();
+
+  expect(maxActiveRequests).toBe(1);
+  expect(provider.getLastRunMetadata()).toMatchObject({
+    issuerCount: 2,
+    requestCount: 2,
+    providerFailureCount: 0,
+  });
+});
+
+test("SEC EDGAR provider records all-failed issuer runs", async () => {
+  const provider = new SecEdgarFilingProvider({
+    issuers: [{ issuerCik: "0001045810", symbol: "NVDA", displayName: "NVIDIA" }],
+    requestDelayMs: 0,
+    fetch: async () =>
+      jsonResponse({
+        filings: {
+          recent: {
+            accessionNumber: "0001045810-26-000123",
+          },
+        },
+      }),
+  });
+
+  const filings = await provider.listOwnershipXmlFilings();
+
+  expect(filings).toHaveLength(0);
+  expect(provider.getLastRunMetadata()).toMatchObject({
+    requestCount: 1,
+    providerFailureCount: 1,
+  });
 });
 
 function jsonResponse(value: unknown): Response {

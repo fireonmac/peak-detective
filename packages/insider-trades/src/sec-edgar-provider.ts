@@ -1,10 +1,14 @@
 import {
   hashOwnershipXml,
   type InsiderTradeFilingProvider,
+  type InsiderTradeFilingProviderFailure,
+  type InsiderTradeFilingProviderRunMetadata,
+  type InsiderTradeFilingProviderWithRunMetadata,
   type InsiderTradeOwnershipXmlFiling,
 } from "./filing-provider.ts";
 import { insiderTradeSecIssuers } from "./insider-trade-boards.ts";
 import type { InsiderTradeRadarIssuer } from "./radar-service.ts";
+import { runSequentialTasks } from "./sequential-task-runner.ts";
 import { z } from "zod";
 
 export interface SecEdgarFilingProviderOptions {
@@ -12,6 +16,7 @@ export interface SecEdgarFilingProviderOptions {
   fetch?: typeof fetch;
   maxFilingsPerIssuer?: number;
   requestDelayMs?: number;
+  requestTimeoutMs?: number;
   userAgent?: string;
 }
 
@@ -40,44 +45,101 @@ interface SecFilingCandidate {
 
 export const defaultSecEdgarIssuers: readonly InsiderTradeRadarIssuer[] = insiderTradeSecIssuers;
 
-export class SecEdgarFilingProvider implements InsiderTradeFilingProvider {
+export class SecEdgarFilingProvider implements InsiderTradeFilingProviderWithRunMetadata {
   private readonly fetcher: typeof fetch;
   private readonly issuers: readonly InsiderTradeRadarIssuer[];
   private readonly maxFilingsPerIssuer: number;
   private readonly requestDelayMs: number;
+  private readonly requestTimeoutMs: number;
   private readonly userAgent: string;
+  private lastRunMetadata: InsiderTradeFilingProviderRunMetadata | null = null;
 
   constructor(options: SecEdgarFilingProviderOptions = {}) {
     this.fetcher = options.fetch ?? fetch;
     this.issuers = options.issuers ?? defaultSecEdgarIssuers;
     this.maxFilingsPerIssuer = options.maxFilingsPerIssuer ?? 3;
     this.requestDelayMs = options.requestDelayMs ?? 125;
+    this.requestTimeoutMs = options.requestTimeoutMs ?? 10_000;
     this.userAgent =
       options.userAgent ??
       "PeakDetective/0.1 contact@peak-detective.local";
   }
 
   async listOwnershipXmlFilings(): Promise<InsiderTradeOwnershipXmlFiling[]> {
-    const filings: InsiderTradeOwnershipXmlFiling[] = [];
+    let requestCount = 0;
+    const issuerResults = await runSequentialTasks({
+      items: this.issuers,
+      delayMs: this.requestDelayMs,
+      execute: async (issuer, context) => {
+        return this.fetchIssuerFilings(issuer, context.signal, () => {
+          requestCount += 1;
+        });
+      },
+    });
+    const issuerFailures: InsiderTradeFilingProviderFailure[] = issuerResults.results
+      .filter((result) => !result.ok)
+      .map((result) => ({
+        stage: "issuer",
+        issuerCik: result.item.issuerCik,
+        issuerSymbol: result.item.symbol,
+        reason: "provider_error",
+        message: result.error.message,
+      }));
+    const successfulIssuerResults = issuerResults.results.filter(
+      (result): result is Extract<typeof result, { ok: true }> => result.ok,
+    );
+    const skippedFilingFailures = successfulIssuerResults.flatMap(
+      (result) => result.value.skippedFilingFailures,
+    );
 
-    for (const issuer of this.issuers) {
-      const submissions = await this.fetchCompanySubmissions(
-        `https://data.sec.gov/submissions/CIK${toTenDigitCik(issuer.issuerCik)}.json`,
-      );
-      const candidates = readRecentOwnershipCandidates(
-        submissions,
-        issuer,
-        this.maxFilingsPerIssuer,
-      );
+    this.lastRunMetadata = {
+      source: "sec-edgar",
+      issuerCount: this.issuers.length,
+      requestCount,
+      providerFailureCount: issuerFailures.length,
+      skippedFilingCount: skippedFilingFailures.length,
+      failures: [...issuerFailures, ...skippedFilingFailures],
+    };
 
-      for (const candidate of candidates) {
-        await this.delay();
-        const ownershipXml = await this.fetchOptionalText(candidate.sourceUrl);
-        if (ownershipXml === null) {
-          continue;
-        }
+    return successfulIssuerResults.flatMap((result) => result.value.filings);
+  }
 
-        filings.push({
+  getLastRunMetadata(): InsiderTradeFilingProviderRunMetadata | null {
+    return this.lastRunMetadata;
+  }
+
+  private async fetchIssuerFilings(
+    issuer: InsiderTradeRadarIssuer,
+    signal: AbortSignal,
+    countRequest: () => void,
+  ): Promise<{
+    filings: InsiderTradeOwnershipXmlFiling[];
+    skippedFilingFailures: InsiderTradeFilingProviderFailure[];
+  }> {
+    const submissions = await this.fetchCompanySubmissions(
+      issuer,
+      signal,
+      countRequest,
+    );
+    const candidates = readRecentOwnershipCandidates(
+      submissions,
+      issuer,
+      this.maxFilingsPerIssuer,
+    );
+
+    if (candidates.length > 0) {
+      await this.delay();
+    }
+
+    const filingResults = await runSequentialTasks({
+      items: candidates,
+      delayMs: this.requestDelayMs,
+      timeoutMs: this.requestTimeoutMs,
+      execute: async (candidate, context) => {
+        countRequest();
+        const ownershipXml = await this.fetchText(candidate.sourceUrl, context.signal);
+
+        return {
           source: "sec-edgar",
           accessionNumber: candidate.accessionNumber,
           sourceUrl: candidate.sourceUrl,
@@ -85,18 +147,56 @@ export class SecEdgarFilingProvider implements InsiderTradeFilingProvider {
           receivedAt: candidate.receivedAt,
           sourceHash: hashOwnershipXml(ownershipXml),
           ownershipXml,
-        });
-      }
+        } satisfies InsiderTradeOwnershipXmlFiling;
+      },
+    });
 
-      await this.delay();
-    }
-
-    return filings;
+    return {
+      filings: filingResults.results
+        .filter((result): result is Extract<typeof result, { ok: true }> => result.ok)
+        .map((result) => result.value),
+      skippedFilingFailures: filingResults.results
+        .filter((result): result is Extract<typeof result, { ok: false }> => !result.ok)
+        .map((result) => ({
+          stage: "filing",
+          accessionNumber: result.item.accessionNumber,
+          sourceUrl: result.item.sourceUrl,
+          reason: "filing_unavailable",
+          message: result.error.message,
+        })),
+    };
   }
 
-  private async fetchCompanySubmissions(url: string): Promise<SecCompanySubmissionsResponse> {
+  private async fetchCompanySubmissions(
+    issuer: InsiderTradeRadarIssuer,
+    _signal: AbortSignal,
+    countRequest: () => void,
+  ): Promise<SecCompanySubmissionsResponse> {
+    const url = `https://data.sec.gov/submissions/CIK${toTenDigitCik(issuer.issuerCik)}.json`;
+    const result = await runSequentialTasks({
+      items: [url],
+      timeoutMs: this.requestTimeoutMs,
+      execute: async (requestUrl, context) => {
+        countRequest();
+        return this.fetchCompanySubmissionsRequest(requestUrl, context.signal);
+      },
+    });
+    const submissionResult = result.results[0];
+
+    if (submissionResult === undefined || !submissionResult.ok) {
+      throw submissionResult?.error ?? new Error(`SEC EDGAR submissions request did not run for ${issuer.symbol}`);
+    }
+
+    return submissionResult.value;
+  }
+
+  private async fetchCompanySubmissionsRequest(
+    url: string,
+    signal: AbortSignal,
+  ): Promise<SecCompanySubmissionsResponse> {
     const response = await this.fetcher(url, {
       headers: this.headersFor(),
+      signal,
     });
 
     if (!response.ok) {
@@ -111,9 +211,10 @@ export class SecEdgarFilingProvider implements InsiderTradeFilingProvider {
     return parsed.data;
   }
 
-  private async fetchText(url: string): Promise<string> {
+  private async fetchText(url: string, signal: AbortSignal): Promise<string> {
     const response = await this.fetcher(url, {
       headers: this.headersFor(),
+      signal,
     });
 
     if (!response.ok) {
@@ -121,14 +222,6 @@ export class SecEdgarFilingProvider implements InsiderTradeFilingProvider {
     }
 
     return response.text();
-  }
-
-  private async fetchOptionalText(url: string): Promise<string | null> {
-    try {
-      return await this.fetchText(url);
-    } catch {
-      return null;
-    }
   }
 
   private headersFor(): Record<string, string> {
