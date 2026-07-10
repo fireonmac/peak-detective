@@ -38,6 +38,8 @@ export interface SchedulerJobsConfig {
   investorFlow: DailyKstScheduleConfig & {
     markets: InvestorFlowMarket[];
     lookbackDays: number;
+    requestDelayMs: number;
+    requestTimeoutMs: number;
   };
   secInsiderTrades: DailyKstScheduleConfig;
   openDartElestock: DailyKstScheduleConfig & {

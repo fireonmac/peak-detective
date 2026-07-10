@@ -25,6 +25,8 @@ test("scheduler job factory includes the SEC insider trade ingest job", () => {
       markets: ["KOSPI", "KOSDAQ"],
       runAtKst: { hour: 18, minute: 30 },
       lookbackDays: 10,
+      requestDelayMs: 1000,
+      requestTimeoutMs: 60_000,
       skipWeekends: true,
     },
     secInsiderTrades: {
