@@ -291,6 +291,7 @@ function createSecInsiderTradesJob(
           processedFilingCount: summary.processedFilingCount,
           storedTransactionCount: summary.storedTransactionCount,
           failureCount: summary.failureCount,
+          providerMetadata: summary.providerMetadata,
           failures: summary.failures,
         },
         startedAt,
