@@ -114,6 +114,61 @@ test("ingestOpenDartElestock records failed job when provider fails", async () =
   });
 });
 
+test("ingestOpenDartElestock records partial job when an issuer request fails", async () => {
+  const insiderTransactionRepository = new InMemoryInsiderTransactionRepository();
+  const jobRunRepository = new InMemoryJobRunRepository();
+
+  const summary = await ingestOpenDartElestock({
+    insiderTransactionRepository,
+    jobRunRepository,
+    providerClient: {
+      async fetchElestockReports() {
+        return {
+          ok: true,
+          reports: defaultReports().slice(0, 1),
+          requestCount: 2,
+          failures: [
+            {
+              issuer: issuers[1]!,
+              reason: "provider_error",
+              message: "OpenDART 999: 차단",
+            },
+          ],
+        };
+      },
+    },
+    now: () => new Date("2026-07-09T11:00:00.000Z"),
+  }, {
+    issuers,
+  });
+
+  expect(summary).toMatchObject({
+    status: "partial",
+    requestCount: 2,
+    processedFilingCount: 1,
+    failureCount: 1,
+    providerFailures: [
+      {
+        issuer: { stockCode: "000660" },
+        reason: "provider_error",
+      },
+    ],
+  });
+  expect(jobRunRepository.finishedRuns[0]).toMatchObject({
+    status: "partial",
+    processedCount: 1,
+    errorSummary: "000660:provider_error",
+    metadata: {
+      providerFailures: [
+        {
+          issuer: { stockCode: "000660" },
+          reason: "provider_error",
+        },
+      ],
+    },
+  });
+});
+
 class FixtureOpenDartElestockProviderClient implements OpenDartElestockProviderClient {
   constructor(private readonly reports: OpenDartElestockReport[]) {}
 
@@ -122,6 +177,7 @@ class FixtureOpenDartElestockProviderClient implements OpenDartElestockProviderC
       ok: true,
       reports: this.reports,
       requestCount: issuers.length,
+      failures: [],
     } as const;
   }
 }

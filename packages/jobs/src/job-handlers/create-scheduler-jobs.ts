@@ -42,6 +42,8 @@ export interface SchedulerJobsConfig {
   secInsiderTrades: DailyKstScheduleConfig;
   openDartElestock: DailyKstScheduleConfig & {
     issuers: readonly DartElestockIssuer[];
+    requestDelayMs: number;
+    requestTimeoutMs: number;
   };
   retention: {
     jobRunRetentionDays: number;
@@ -332,6 +334,8 @@ function createOpenDartElestockJob(
       }, {
         issuers: config.openDartElestock.issuers,
         jobKind: jobName,
+        requestDelayMs: config.openDartElestock.requestDelayMs,
+        requestTimeoutMs: config.openDartElestock.requestTimeoutMs,
         scheduledFor: context.scheduledFor,
       });
       const finishedAt = dependencies.now?.() ?? new Date();
@@ -352,6 +356,7 @@ function createOpenDartElestockJob(
           storedTransactionCount: summary.storedTransactionCount,
           failureCount: summary.failureCount,
           failure: summary.failure,
+          providerFailures: summary.providerFailures,
           repositoryFailures: summary.repositoryFailures,
         },
         startedAt,
