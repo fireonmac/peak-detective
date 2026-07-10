@@ -23,9 +23,9 @@ export function ThemeModeToggle() {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setTheme("light")}>Light</DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setTheme("dark")}>Dark</DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setTheme("system")}>System</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setTheme("light")}>밝은 테마</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setTheme("dark")}>어두운 테마</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setTheme("system")}>시스템 설정</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
