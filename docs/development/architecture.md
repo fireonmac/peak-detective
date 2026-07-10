@@ -60,6 +60,7 @@ packages/
 ├── jobs/                # ingestion, scoring, backfill, notification
 ├── market-baselines/    # 시장 기준선 provider contract와 정규화
 ├── insider-trades/      # SEC Form 4 parser contract와 내부자 거래 정규화
+├── task-runner/         # 순차·제한 실행 primitive
 ├── design-tokens/
 ├── eslint-config/
 └── typescript-config/
@@ -81,11 +82,14 @@ market-baselines ─┘
 - `insider-trades`는 SEC Ownership XML을 provider 독립 내부자 거래 DTO와 적격·제외 상태로 정규화한다.
 - source normalization 패키지는 `web`이나 `db`에 직접 의존하지 않고, Job이나 test harness가 호출하는 교체 가능한 경계로 둔다.
 - public DTO, source parser 출력, cache JSON처럼 패키지 경계를 넘는 contract는 Zod schema를 정본으로 두고 TypeScript 타입은 schema에서 파생한다.
+- `task-runner`는 source 수집의 순차·제한 실행처럼 도메인과 저장소에 의존하지 않는 작은 task execution primitive만 소유한다.
 - 디자인 토큰은 공유할 수 있지만 플랫폼 UI 전체는 공유하지 않는다.
 
 ### 패키지 경계 선택 원칙
 
 새 패키지 이름은 파일 종류가 아니라 책임을 말해야 한다. `contracts`, `types`, `utils`처럼 “무엇에 쓰는지”가 빠진 이름은 피한다.
+
+도메인 무관 helper가 여러 패키지에서 반복될 때도 `utils` 같은 잡동사니 패키지를 만들지 않는다. 책임이 분명한 경우에만 `task-runner`처럼 실제 실행 책임을 말하는 패키지로 제한한다.
 
 예를 들어 시장 기준선 provider 교체 계약은 `contracts` 패키지가 아니라 `market-baselines` 패키지 안에 둔다. 반대로 여러 기능이 함께 쓰는 공개 API 버전 계약이 생기면 그때 독립 `contracts` 패키지를 검토한다.
 
