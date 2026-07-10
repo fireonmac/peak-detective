@@ -88,6 +88,7 @@ On demand
 작업 계약의 운영 정본은 [작업 시작 계약](playbook.md#작업-시작-계약)입니다. 하네스 관점에서는 다음 원칙만 고정합니다.
 
 - Medium·Large 작업은 active plan과 PR 본문에 목표, 범위, acceptance, verification을 남깁니다.
+- 새 브랜치에서 Medium·Large 구현을 시작할 때는 active plan과 roadmap 포인터를 먼저 완성해 사용자 검토를 받고, 승인 후 해당 문서를 문서 커밋으로 고정한 뒤 코드·설정 구현을 시작합니다.
 - 시작 전 후보나 다음 Phase 계획은 pending plan으로 둘 수 있지만, 하네스는 pending을 현재 작업으로 자동 실행하지 않습니다. 승격과 브랜치 선택 절차는 [격리와 통합](playbook.md#격리와-통합)이 소유합니다.
 - Small 작업은 대화와 Git 변경 기록으로 충분하지만, 하네스·기술 스택·public contract·schema 변경이면 영향 문서를 먼저 확인합니다.
 - 별도 YAML task/result artifact는 CI나 자동화가 실제 소비하게 될 때만 추가합니다.
