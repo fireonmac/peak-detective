@@ -1,27 +1,43 @@
 # 운영 Runbook
 
-이 문서는 로컬 24시간 서버에서 고점탐정을 Docker Compose로 운영할 때의 최소 절차를 기록합니다. 클라우드 배포, managed database/cache, full observability는 별도 결정 전까지 다루지 않습니다.
+이 문서는 같은 서버에서 고점탐정 production stack과 development stack을 Docker Compose로 분리 운영할 때의 최소 절차를 기록합니다. 클라우드 배포, managed database/cache, full observability는 별도 결정 전까지 다루지 않습니다.
 
-## Local Production Compose
+## Compose Stack Model
 
-Compose stack은 역할별 컨테이너를 하나의 운영 단위로 묶습니다.
+Compose stack은 역할별 컨테이너를 하나의 운영 단위로 묶습니다. production과 development는 같은 `docker-compose.yml`을 사용하지만 compose project name, env file, host port, volume을 분리합니다. dev만 `docker-compose.dev.yml` override를 추가로 사용해 `next dev`와 source bind mount를 켭니다.
 
 ```text
-web                  Next.js web server
-postgres             PostgreSQL
-valkey               Redis-compatible market strip cache
-scheduler            unified recurring job runner for cache warmup, data ingest, and retention cleanup
+prod project: peak-detective-prod
+- web        public web server
+- scheduler  recurring external-source jobs
+- postgres   prod database volume
+- valkey     prod cache volume
+
+dev project: peak-detective-dev
+- web        Next.js dev server with source bind mount
+- postgres   dev database volume
+- valkey     dev cache volume
+- scheduler  off by default; run only by explicit dev job command
 ```
 
 컨테이너 하나가 죽어도 Compose project 전체가 같이 죽는 구조가 아닙니다. `restart: unless-stopped`가 붙은 서비스는 Docker가 재시작을 시도합니다.
 
+production scheduler만 외부 source를 자동 수집합니다. development stack은 prod snapshot restore를 우선 사용하고, 외부 API 호출이 필요한 경우 명시적인 단발 job만 실행합니다.
+
 ## 환경변수
 
-실제 운영 값은 git에 커밋하지 않는 `.env`에 둡니다. `.env.example`은 키 이름과 로컬 기본 형태만 보여줍니다.
+Compose env file은 repository root에 둡니다. 실제 운영 값은 git에 커밋하지 않는 env file에 둡니다.
+
+```text
+.env.dev.example   dev stack 예시
+.env.dev           dev stack 실제 값, commit 금지
+.env.prod.example  prod stack 예시
+.env.prod          prod stack 실제 값, commit 금지
+```
 
 Next.js web 전용 secret은 로컬 개발과 Compose web 컨테이너가 함께 읽는 `apps/web/.env.local`에 둘 수 있습니다. 이 파일도 `.gitignore`의 `.env*` 규칙으로 커밋하지 않습니다.
 
-필수로 점검할 값:
+production에서 필수로 점검할 값:
 
 - `POSTGRES_USER`
 - `POSTGRES_PASSWORD`
@@ -34,43 +50,59 @@ Next.js web 전용 secret은 로컬 개발과 Compose web 컨테이너가 함께
 
 `POSTGRES_PASSWORD`와 외부 API key는 예시 값을 그대로 쓰지 않습니다.
 
+development env example은 외부 API credential을 기본으로 포함하지 않습니다. development scheduler가 자동으로 뜨지 않으므로, dev 데이터는 prod snapshot restore 또는 명시적인 단발 job으로 갱신합니다.
+
 ## 시작과 갱신
 
-처음 시작:
+production config 확인:
 
 ```bash
-cp .env.example .env
-pnpm ops:config
-pnpm ops:up
+cp .env.prod.example .env.prod
+# .env.prod의 secret과 port를 실제 값으로 수정
+pnpm ops:prod:config
 ```
 
-코드 갱신 후 재배포:
+production 시작 또는 갱신 전 config 확인:
 
 ```bash
 git pull --ff-only
-pnpm db:migrate
-pnpm ops:up
+pnpm ops:prod:config
 ```
 
-`pnpm ops:up`은 Compose 서비스 이름 변경 후 남는 이전 background job 컨테이너를 정리하기 위해 `--remove-orphans`를 포함합니다.
+schema 변경이 포함된 배포라면 정해진 maintenance 절차에서 migration을 먼저 검토한 뒤 실행합니다. `pnpm ops:prod:up`은 `peak-detective-prod` compose project와 `.env.prod`를 사용하며 scheduler profile을 포함합니다. 실제 production container 재생성은 배포 타이밍에만 수행합니다.
+
+development 시작:
+
+```bash
+cp .env.dev.example .env.dev
+pnpm ops:dev:config
+pnpm ops:dev:up
+```
+
+`pnpm ops:dev:up`은 `peak-detective-dev` compose project에서 web, postgres, valkey만 띄웁니다. scheduler는 기본 실행 대상이 아닙니다.
+
+development web은 `docker-compose.dev.yml` override를 통해 `next dev`로 실행됩니다. repository source가 `/app`에 bind mount되므로 코드 변경이 dev web 컨테이너에 즉시 반영됩니다. dev 전용 `node_modules`와 `.next` cache는 compose project별 Docker volume에 보관합니다.
 
 로그 확인:
 
 ```bash
-pnpm ops:logs
-docker compose logs -f scheduler
+pnpm ops:prod:logs
+pnpm ops:dev:logs
 ```
 
 상태 확인:
 
 ```bash
-docker compose ps
+pnpm ops:prod:ps
+pnpm ops:dev:ps
 curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 ```
 
 ## Scheduler
 
-`scheduler`는 같은 Compose stack 안에서 별도 컨테이너로 실행됩니다. market strip latest cache warmup, KOSPI·KOSDAQ 수급 일일 수집, SEC 내부자 거래 수집, OpenDART 임원·주요주주 소유보고 수집, job run retention cleanup을 하나의 실행기에서 관리합니다.
+production `scheduler`는 같은 Compose stack 안에서 별도 컨테이너로 실행됩니다. market strip latest cache warmup, KOSPI·KOSDAQ 수급 일일 수집, SEC 내부자 거래 수집, OpenDART 임원·주요주주 소유보고 수집, job run retention cleanup을 하나의 실행기에서 관리합니다.
+
+development `scheduler`는 기본 비활성화되어 있습니다. development에서 외부 source 호출이 필요한 경우 단발 job만 명시적으로 실행합니다.
 
 여러 job이 같은 tick에 due 되면 priority와 registry 등록 순서대로 순차 실행합니다. due 목록은 DB에 pending queue로 저장하지 않고 process memory에서만 다룹니다. 같은 job 중복 실행은 PostgreSQL advisory lock으로 skip하고, 결과는 `job_runs`와 `job_status`에 기록합니다.
 
@@ -143,10 +175,11 @@ SEC와 OpenDART 같은 외부 source의 요청 제어는 현재 단계에서 별
 
 scheduler가 멈추면 web은 계속 뜰 수 있지만 market strip latest 값, KOSPI·KOSDAQ 수급 데이터, SEC 내부자 저장 데이터, OpenDART 내부자 저장 데이터는 갱신되지 않습니다. 화면은 마지막 저장값 또는 cache 상태를 표시합니다.
 
-market strip을 수동으로 한 번 갱신하려면:
+production market strip을 수동으로 한 번 갱신하려면:
 
 ```bash
-docker compose exec scheduler pnpm --filter @peak-detective/jobs market-strip:warm
+docker compose --project-name peak-detective-prod --env-file .env.prod --profile scheduler exec scheduler \
+  pnpm --filter @peak-detective/jobs market-strip:warm
 ```
 
 KRX 수급 데이터의 공식 갱신 시각을 문서화된 정본으로 확인하지 못했으므로, 장 마감과 시간외 거래 이후 데이터가 안정화됐을 가능성이 높은 저녁 시간대를 기본값으로 둡니다. 실제 운영에서 결측이 반복되면 이 값을 더 늦은 시각으로 조정합니다.
@@ -158,19 +191,45 @@ KRX 수급 데이터의 공식 갱신 시각을 문서화된 정본으로 확인
 수급을 수동으로 한 번 갱신하려면:
 
 ```bash
-docker compose exec scheduler pnpm --filter @peak-detective/jobs ingest-investor-flows:pykrx -- --market KOSPI
+docker compose --project-name peak-detective-prod --env-file .env.prod --profile scheduler exec scheduler \
+  pnpm --filter @peak-detective/jobs ingest-investor-flows:pykrx -- --market KOSPI
 ```
 
 OpenDART 임원·주요주주 소유보고를 수동으로 한 번 수집하려면:
 
 ```bash
-docker compose exec scheduler pnpm --filter @peak-detective/jobs ingest-opendart-elestock
+docker compose --project-name peak-detective-prod --env-file .env.prod --profile scheduler exec scheduler \
+  pnpm --filter @peak-detective/jobs ingest-opendart-elestock
 ```
 
 코스닥 수급을 수동으로 한 번 갱신하려면:
 
 ```bash
-docker compose exec scheduler pnpm --filter @peak-detective/jobs ingest-investor-flows:pykrx -- --market KOSDAQ
+docker compose --project-name peak-detective-prod --env-file .env.prod --profile scheduler exec scheduler \
+  pnpm --filter @peak-detective/jobs ingest-investor-flows:pykrx -- --market KOSDAQ
+```
+
+development에서 SEC, OpenDART, KRX 단발 job을 열지 않는 이유는 production scheduler와 외부 API 호출량이 중복되는 것을 막기 위해서입니다. dev 화면 데이터가 필요하면 production snapshot을 dev DB로 restore하는 흐름을 우선합니다.
+
+## Development 데이터 갱신
+
+development stack은 외부 source를 자동 수집하지 않습니다. 실제와 비슷한 데이터가 필요하면 production snapshot을 확보한 뒤 dev DB에 restore합니다.
+
+기본 흐름:
+
+```text
+production snapshot 생성 또는 확보
+-> snapshot 파일을 git 밖 안전한 위치에 보관
+-> peak-detective-dev postgres에 restore
+-> dev web은 외부 API 호출 없이 dev DB/Valkey를 읽음
+```
+
+이번 단계에서는 production dump 자동화를 script로 숨기지 않습니다. snapshot 생성과 restore는 데이터 파괴 가능성이 있으므로 파일 경로, 대상 compose project, DB 이름을 명시적으로 확인한 뒤 수행합니다.
+
+development market strip cache만 명시적으로 한 번 갱신하려면 다음 단발 job을 사용합니다.
+
+```bash
+pnpm ops:dev:job market-strip
 ```
 
 ## PostgreSQL 백업과 복구 초안
@@ -181,28 +240,28 @@ docker compose exec scheduler pnpm --filter @peak-detective/jobs ingest-investor
 
 ```bash
 mkdir -p backups
-docker compose exec -T postgres pg_dump \
-  -U "${POSTGRES_USER:-peak}" \
-  "${POSTGRES_DB:-peak_detective_dev}" \
+docker compose --project-name peak-detective-prod --env-file .env.prod exec -T postgres \
+  sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' \
   > "backups/peak_detective_$(date +%Y%m%d_%H%M%S).sql"
 ```
 
 복구 전에는 현재 DB volume과 dump 파일을 다시 확인합니다. 복구는 파괴적일 수 있으므로 자동 script로 숨기지 않습니다.
 
+dev DB에 snapshot을 restore할 때는 production project가 아니라 development project를 대상으로 합니다.
+
 ```bash
-docker compose exec -T postgres psql \
-  -U "${POSTGRES_USER:-peak}" \
-  "${POSTGRES_DB:-peak_detective_dev}" \
-  < backups/<backup-file>.sql
+docker compose --project-name peak-detective-dev --env-file .env.dev exec -T postgres \
+  sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < backups/peak_detective_YYYYMMDD_HHMMSS.sql
 ```
 
 ## 장애 범위
 
 | 장애 | 예상 영향 | 1차 확인 |
 |---|---|---|
-| `web` down | 사용자 접속 실패 | `docker compose logs web` |
-| `postgres` down | DB 의존 화면·수집 실패 | `docker compose logs postgres` |
-| `valkey` down | 시장 스트립 latest/stale read 실패 | `docker compose logs valkey` |
-| `scheduler` down | 시장 스트립 값, KOSPI 수급, SEC 내부자 거래, OpenDART 내부자 저장 데이터 갱신 중단. 화면은 마지막 저장값 또는 임시 read path 표시 | `docker compose logs scheduler` |
+| `web` down | 사용자 접속 실패 | `pnpm ops:prod:logs web` |
+| `postgres` down | DB 의존 화면·수집 실패 | `pnpm ops:prod:logs postgres` |
+| `valkey` down | 시장 스트립 latest/stale read 실패 | `pnpm ops:prod:logs valkey` |
+| `scheduler` down | 시장 스트립 값, KOSPI 수급, SEC 내부자 거래, OpenDART 내부자 저장 데이터 갱신 중단. 화면은 마지막 저장값 또는 임시 read path 표시 | `pnpm ops:prod:logs scheduler` |
 
 로컬 서버의 전원, 디스크, 네트워크 장애는 Compose가 해결하지 못합니다. 이런 문제가 반복되면 web, DB, cache, job 중 문제가 되는 부분부터 cloud/managed service로 분리합니다.

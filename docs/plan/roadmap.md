@@ -8,11 +8,11 @@
 |---|---|
 | 현재 Phase | Phase 5 |
 | 현재 목표 | 운영 환경 분리 및 scheduler 모니터링 기준 정리 |
-| 활성 계획 | [Phase 5 Dev/Prod Stack Isolation](active/2026-07-10-dev-prod-stack-isolation.md) |
+| 활성 계획 | 없음 |
 | 대기 계획 | 없음 |
-| 마지막 완료 작업 | [Phase 5 Market Strip Task Runner](completed/2026-07-10-market-strip-task-runner.md) |
+| 마지막 완료 작업 | [Phase 5 Dev/Prod Stack Isolation](completed/2026-07-10-dev-prod-stack-isolation.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | dev/prod stack 분리 구현 |
+| 다음 작업 | scheduler monitoring 작업 단위 확정 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
