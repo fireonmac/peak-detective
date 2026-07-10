@@ -10,7 +10,7 @@
 | 현재 목표 | 운영 환경 분리 및 scheduler 모니터링 기준 정리 |
 | 활성 계획 | 없음 |
 | 대기 계획 | 없음 |
-| 마지막 완료 작업 | [Phase 5 Dev/Prod Stack Isolation](completed/2026-07-10-dev-prod-stack-isolation.md) |
+| 마지막 완료 작업 | [Phase 5 Compose Start Command](completed/2026-07-10-compose-start-command.md) |
 | 차단 사항 | 없음 |
 | 다음 작업 | scheduler monitoring 작업 단위 확정 |
 
