@@ -34,6 +34,8 @@ export interface SchedulerJobsConfig {
   marketStrip: {
     cacheKey: string;
     intervalMs: number;
+    requestDelayMs: number;
+    requestTimeoutMs: number;
   };
   investorFlow: DailyKstScheduleConfig & {
     markets: InvestorFlowMarket[];
@@ -121,6 +123,8 @@ function createMarketStripWarmJob(
         const summary = await warmMarketStrip({
           cacheWriter: dependencies.cacheWriter,
           cacheKey: config.marketStrip.cacheKey,
+          requestDelayMs: config.marketStrip.requestDelayMs,
+          requestTimeoutMs: config.marketStrip.requestTimeoutMs,
         });
         const finishedAt = dependencies.now?.() ?? new Date();
         const finished = await dependencies.jobRunRepository.finishJobRun({
@@ -136,6 +140,7 @@ function createMarketStripWarmJob(
             cacheKey: config.marketStrip.cacheKey,
             cached: summary.cached,
             itemCount: summary.itemCount,
+            requestCount: summary.requestCount,
             valueCount: summary.valueCount,
             failedCount: summary.failedCount,
             receivedAt: summary.snapshot?.receivedAt.toISOString() ?? null,

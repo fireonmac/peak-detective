@@ -117,7 +117,9 @@ SEC와 OpenDART 같은 외부 source의 요청 제어는 현재 단계에서 별
 
 기본 설정:
 
-- `MARKET_STRIP_WARM_INTERVAL_SECONDS=60`: market strip latest cache warmup 주기
+- `MARKET_STRIP_WARM_INTERVAL_SECONDS=300`: market strip latest cache warmup 주기
+- `MARKET_STRIP_WARM_REQUEST_DELAY_MS=250`: market strip source 요청 간 기본 지연
+- `MARKET_STRIP_WARM_REQUEST_TIMEOUT_MS=5000`: market strip source 요청 timeout
 - `INVESTOR_FLOW_INGEST_MARKETS=KOSPI,KOSDAQ`: scheduler에 등록할 수급 수집 시장 목록. 쉼표로 구분한다.
 - `INVESTOR_FLOW_INGEST_RUN_AT_KST=18:30`: KRX 수급 수집 실행 시각
 - `INVESTOR_FLOW_INGEST_LOOKBACK_DAYS=10`: 수급 수집 lookback 기간

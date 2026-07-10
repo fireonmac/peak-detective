@@ -180,7 +180,7 @@ export function createYahooChartProvider(): MarketStripProvider {
 
       try {
         const response = await context.fetchFn(yahooChartUrl(sourceKey), {
-          signal: AbortSignal.timeout(5_000),
+          signal: context.signal ?? AbortSignal.timeout(5_000),
         });
 
         if (!response.ok) {
@@ -212,7 +212,7 @@ export function createCoinbaseTickerProvider(): MarketStripProvider {
         const response = await context.fetchFn(
           `https://api.exchange.coinbase.com/products/${encodeURIComponent(sourceKey)}/ticker`,
           {
-            signal: AbortSignal.timeout(5_000),
+            signal: context.signal ?? AbortSignal.timeout(5_000),
           },
         );
 
@@ -237,7 +237,7 @@ export function createFredDailyProvider(): MarketStripProvider {
     async getSeries(sourceKey, context) {
       try {
         const response = await context.fetchFn(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${sourceKey}`, {
-          signal: AbortSignal.timeout(5_000),
+          signal: context.signal ?? AbortSignal.timeout(5_000),
         });
 
         if (!response.ok) {

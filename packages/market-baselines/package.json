@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@peak-detective/core": "workspace:*",
+    "@peak-detective/task-runner": "workspace:*",
     "zod": "^4.4.3"
   },
   "devDependencies": {

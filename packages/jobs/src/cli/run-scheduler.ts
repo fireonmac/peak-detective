@@ -145,7 +145,9 @@ function readConfig(env: NodeJS.ProcessEnv): SchedulerJobsConfig & {
     marketStrip: {
       cacheUrl,
       cacheKey: env.MARKET_STRIP_CACHE_KEY ?? defaultMarketStripCacheKey,
-      intervalMs: parsePositiveInteger(env.MARKET_STRIP_WARM_INTERVAL_SECONDS ?? "60", "MARKET_STRIP_WARM_INTERVAL_SECONDS") * 1000,
+      intervalMs: parsePositiveInteger(env.MARKET_STRIP_WARM_INTERVAL_SECONDS ?? "300", "MARKET_STRIP_WARM_INTERVAL_SECONDS") * 1000,
+      requestDelayMs: parsePositiveInteger(env.MARKET_STRIP_WARM_REQUEST_DELAY_MS ?? "250", "MARKET_STRIP_WARM_REQUEST_DELAY_MS"),
+      requestTimeoutMs: parsePositiveInteger(env.MARKET_STRIP_WARM_REQUEST_TIMEOUT_MS ?? "5000", "MARKET_STRIP_WARM_REQUEST_TIMEOUT_MS"),
     },
     investorFlow: {
       markets: investorFlowMarkets,

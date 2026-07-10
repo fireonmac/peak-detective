@@ -218,6 +218,9 @@ importers:
       '@peak-detective/core':
         specifier: workspace:*
         version: link:../core
+      '@peak-detective/task-runner':
+        specifier: workspace:*
+        version: link:../task-runner
       zod:
         specifier: ^4.4.3
         version: 4.4.3
