@@ -23,7 +23,7 @@ const environments = {
 const [target, command, ...rest] = process.argv.slice(2);
 
 if (target !== "dev" && target !== "prod") {
-  fail("Usage: node scripts/ops/compose.mjs <dev|prod> <config|services|start|up|down|ps|logs|job> [args]");
+  fail("Usage: node scripts/ops/compose.mjs <dev|prod> <config|services|start|up|down|ps|logs|job|jobs> [args]. job is dev-only; jobs is prod-only.");
 }
 
 if (command === undefined) {
@@ -60,6 +60,9 @@ switch (command) {
     break;
   case "job":
     runDevJob(target, envFile, filteredRest);
+    break;
+  case "jobs":
+    runProdJobsStatus(target, envFile, filteredRest);
     break;
   default:
     fail(`Unknown compose command: ${command}`);
@@ -130,6 +133,24 @@ function runDevJob(target, envFile, args) {
     "@peak-detective/jobs",
     "market-strip:warm",
     ...jobArgs,
+  ]);
+}
+
+function runProdJobsStatus(target, envFile, args) {
+  if (target !== "prod") {
+    fail("dev jobs status is intentionally not wrapped because the dev scheduler is off by default.");
+  }
+
+  runCompose(target, envFile, true, [
+    "run",
+    "--rm",
+    "--no-deps",
+    "scheduler",
+    "pnpm",
+    "--filter",
+    "@peak-detective/jobs",
+    "scheduler:status",
+    ...args,
   ]);
 }
 

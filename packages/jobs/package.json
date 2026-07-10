@@ -11,6 +11,7 @@
     "ingest-opendart-elestock": "tsx src/cli/ingest-opendart-elestock.ts",
     "ingest-investor-flows:pykrx": "tsx src/cli/ingest-investor-flows.ts",
     "scheduler": "tsx src/cli/run-scheduler.ts",
+    "scheduler:status": "tsx src/cli/report-scheduler-status.ts",
     "ingest-margin-supply:freesis-file": "tsx src/cli/ingest-margin-supply.ts",
     "ingest-market-baselines:fixture": "tsx src/cli/ingest-market-baselines.ts",
     "market-strip:warm": "tsx src/cli/warm-market-strip.ts",

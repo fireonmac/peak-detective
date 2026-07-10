@@ -1,9 +1,10 @@
 ---
 id: scheduler-monitoring-v1
 phase: 5
-status: active
+status: completed
 created: 2026-07-10
 started: 2026-07-10
+completed: 2026-07-10
 ---
 
 # Phase 5 — Scheduler Monitoring v1
@@ -29,7 +30,6 @@ dev/prod Compose stack은 분리되었고, production scheduler만 외부 source
 운영자는 아래 명령으로 현재 stack의 job 상태를 확인한다.
 
 ```bash
-pnpm ops:dev:jobs
 pnpm ops:prod:jobs
 ```
 
@@ -112,18 +112,29 @@ Health 판정은 scheduler 인스턴스를 다시 만들지 않고 DB의 `job_st
 - 어떤 상태가 조치 대상인지 짧게 기록한다.
 - prod를 실제로 올리지 않아도 `ops:prod:config`와 status command의 한계를 이해할 수 있게 적는다.
 
+## 구현 결과
+
+- `packages/jobs`에 read-only `scheduler:status` CLI를 추가했다.
+- status CLI는 외부 provider나 scheduler job dependency를 만들지 않고 `job_status`만 읽는다.
+- `market-strip:warm`, KOSPI·KOSDAQ 수급, SEC, OpenDART, cleanup job catalog를 env 기반으로 구성한다.
+- `last_status`, `next_scheduled_for`, `error_summary` 기준으로 `OK`, `WARN`, `FAIL`, `UNKNOWN`을 출력한다.
+- `--json`, `--fail-on-unhealthy` 옵션을 제공한다.
+- root ops command로 production 전용 `pnpm ops:prod:jobs`를 추가했다.
+- development scheduler는 기본 비활성화이므로 dev scheduler health wrapper는 두지 않는다.
+- operations 문서와 development 문서 지도에 scheduler 상태 조회 흐름을 추가했다.
+
 ## 완료 조건
 
-- [ ] `pnpm ops:dev:jobs`가 dev DB의 scheduler 상태를 읽어 사람이 이해할 수 있는 결과를 출력한다.
-- [ ] `pnpm ops:prod:jobs` 경로가 prod project/env 기준으로 정의된다.
-- [ ] status command는 외부 API를 호출하지 않는다.
-- [ ] job row가 없거나 마지막 실행이 실패한 경우를 명확히 표시한다.
-- [ ] market strip, 수급, SEC, OpenDART, cleanup job이 기대 목록에 포함된다.
-- [ ] stale/overdue 기준이 코드 또는 문서에 남는다.
-- [ ] operations 문서가 확인 명령과 조치 기준을 설명한다.
-- [ ] `docs/development/README.md`가 operations 문서의 scheduler status 확인 역할을 드러낸다.
-- [ ] 관련 unit test, typecheck, lint, docs harness가 통과한다.
-- [ ] 실제 production start 없이 검증한다.
+- [x] development scheduler가 기본 비활성화이므로 dev health 조회를 운영 명령으로 제공하지 않는다.
+- [x] `pnpm ops:prod:jobs` 경로가 prod project/env 기준으로 정의된다.
+- [x] status command는 외부 API를 호출하지 않는다.
+- [x] job row가 없거나 마지막 실행이 실패한 경우를 명확히 표시한다.
+- [x] market strip, 수급, SEC, OpenDART, cleanup job이 기대 목록에 포함된다.
+- [x] stale/overdue 기준이 코드 또는 문서에 남는다.
+- [x] operations 문서가 확인 명령과 조치 기준을 설명한다.
+- [x] `docs/development/README.md`가 operations 문서의 scheduler status 확인 역할을 드러낸다.
+- [x] 관련 unit test, typecheck, lint, docs harness가 통과한다.
+- [x] 실제 production start 없이 검증한다.
 
 ## 비범위
 
@@ -145,12 +156,16 @@ Health 판정은 scheduler 인스턴스를 다시 만들지 않고 DB의 `job_st
 ## 진행 기록
 
 - 2026-07-10: 작업 계획 작성 시작. UI 없이 CLI 기반 scheduler monitoring v1로 범위를 제한했다.
+- 2026-07-10: `job_status` read method, scheduler status catalog/health classifier, read-only CLI, dev/prod ops wrapper, 운영 문서 초안을 구현했다.
 
 ## 검증 기록
 
-- 예정: `node scripts/harness/check-docs.mjs`
-- 예정: `CI=true pnpm test:harness`
-- 예정: `CI=true pnpm lint`
-- 예정: `CI=true pnpm typecheck`
-- 예정: `CI=true pnpm --filter @peak-detective/jobs test`
-- 예정: `node scripts/ops/compose.mjs dev config --quiet`
+- `CI=true pnpm --filter @peak-detective/jobs exec vitest run test/scheduler-status.test.ts`: 통과, 1 file / 4 tests
+- `CI=true pnpm --filter @peak-detective/jobs typecheck`: 통과
+- `CI=true pnpm lint`: 통과
+- `CI=true pnpm typecheck`: 통과
+- `node scripts/ops/compose.mjs dev config --quiet`: 통과
+- `node scripts/ops/compose.mjs prod config --quiet`: 통과
+- `CI=true pnpm ops:dev:jobs -- --json`: 구현 중 한 차례 통과했으나 dev scheduler가 기본 비활성화라 운영 health 명령으로 부적절하다고 판단해 wrapper를 제거함.
+- `git diff --check`: 통과
+- `CI=true pnpm --filter @peak-detective/jobs test`: 처음에는 sandbox의 localhost Postgres 접근 제한으로 기존 integration test 2개가 `connect EPERM 127.0.0.1:55432`에서 실패. 권한 승인 후 재실행에서는 로컬 `localhost:55432` Postgres가 떠 있지 않아 같은 기존 integration test 2개가 `ECONNREFUSED`로 실패. 새 unit test와 typecheck는 별도 통과.

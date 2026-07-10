@@ -8,11 +8,11 @@
 |---|---|
 | 현재 Phase | Phase 5 |
 | 현재 목표 | 운영 환경 분리 및 scheduler 모니터링 기준 정리 |
-| 활성 계획 | [Phase 5 Scheduler Monitoring v1](active/2026-07-10-scheduler-monitoring-v1.md) |
+| 활성 계획 | 없음 |
 | 대기 계획 | 없음 |
-| 마지막 완료 작업 | [Phase 5 Compose Start Command](completed/2026-07-10-compose-start-command.md) |
+| 마지막 완료 작업 | [Phase 5 Scheduler Monitoring v1](completed/2026-07-10-scheduler-monitoring-v1.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | scheduler monitoring v1 계획 검토와 문서 커밋 |
+| 다음 작업 | scheduler status CLI 운영 확인 후 필요 시 화면 수집 상태 표시 검토 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,11 +20,11 @@
 
 ### Now
 
-- Phase 5: 운영 환경 분리와 scheduler monitoring 작업 단위 확정
+- Phase 5: scheduler status CLI 운영 확인과 공개 배포 전 runbook 보강
 
 ### Next
 
-- Phase 5: 공개 배포 전 운영 runbook, health check, job stale 상태 확인
+- Phase 5: 필요성이 확인되면 내부 운영 화면 또는 각 데이터 화면의 작은 ingestion status 표시
 
 ### Later
 

@@ -30,6 +30,7 @@
     "ops:prod:up": "node scripts/ops/compose.mjs prod up",
     "ops:prod:ps": "node scripts/ops/compose.mjs prod ps",
     "ops:prod:logs": "node scripts/ops/compose.mjs prod logs",
+    "ops:prod:jobs": "node scripts/ops/compose.mjs prod jobs",
     "harness:verify": "node scripts/harness/check-docs.mjs && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "keywords": [],

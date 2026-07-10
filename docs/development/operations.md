@@ -23,6 +23,7 @@
 | prod 시작 또는 갱신 | `pnpm ops:prod:up` | scheduler 포함. 배포 타이밍에만 실행 |
 | prod 상태 확인 | `pnpm ops:prod:ps` | `peak-detective-prod` project 확인 |
 | prod 로그 보기 | `pnpm ops:prod:logs` | 필요하면 뒤에 service 이름 추가 가능 |
+| prod scheduler job 상태 보기 | `pnpm ops:prod:jobs` | 외부 API 호출 없이 prod DB의 `job_status` 조회 |
 
 dev web은 `http://localhost:3001`을 기본으로 사용합니다. repository source가 dev web 컨테이너의 `/app`에 bind mount되므로 일반 코드 변경은 `next dev`에 바로 반영됩니다. `.env.dev`, dependency, Dockerfile, migration처럼 런타임 경계가 바뀌는 변경은 재시작이나 rebuild가 필요할 수 있습니다.
 
@@ -119,6 +120,7 @@ pnpm ops:dev:logs
 ```bash
 pnpm ops:prod:ps
 pnpm ops:dev:ps
+pnpm ops:prod:jobs
 curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 ```
 
@@ -194,10 +196,29 @@ SEC와 OpenDART 같은 외부 source의 요청 제어는 현재 단계에서 별
 - `OPENDART_ELESTOCK_INGEST_REQUEST_DELAY_MS=1000`: OpenDART issuer 요청 간 기본 지연
 - `OPENDART_ELESTOCK_INGEST_REQUEST_TIMEOUT_MS=10000`: OpenDART issuer 요청 timeout
 - `SCHEDULER_POLL_INTERVAL_SECONDS=30`: 다음 due job 확인 최대 대기 간격
+- `SCHEDULER_STATUS_INTERVAL_GRACE_SECONDS=120`: interval job 상태 조회 시 overdue 허용 지연
+- `SCHEDULER_STATUS_DAILY_GRACE_MINUTES=120`: daily KST job 상태 조회 시 overdue 허용 지연
 - `JOB_RUN_RETENTION_DAYS=30`: 완료된 job run 보존 기간
 - `JOB_RUN_CLEANUP_INTERVAL_SECONDS=86400`: retention cleanup 실행 간격
 
 scheduler가 멈추면 web은 계속 뜰 수 있지만 market strip latest 값, KOSPI·KOSDAQ 수급 데이터, SEC 내부자 저장 데이터, OpenDART 내부자 저장 데이터는 갱신되지 않습니다. 화면은 마지막 저장값 또는 cache 상태를 표시합니다.
+
+scheduler job 상태는 production DB의 `job_status`를 기준으로 확인합니다. 이 조회는 scheduler provider를 구성하지 않고 외부 API를 호출하지 않습니다.
+
+```bash
+pnpm ops:prod:jobs
+```
+
+development scheduler는 기본적으로 돌지 않으므로 scheduler health 확인 대상이 아닙니다. prod snapshot을 dev DB로 restore한 뒤 dev에서 `job_status.next_scheduled_for`를 보면 오래된 production schedule 때문에 가짜 FAIL/UNKNOWN이 나올 수 있습니다. dev에서는 `pnpm ops:dev:ps`, 화면 확인, 필요한 단발 job 결과만 확인합니다.
+
+판정 기준은 다음과 같습니다.
+
+- `OK`: 마지막 실행이 성공했고 `next_scheduled_for`가 허용 지연 안에 있음
+- `WARN`: 마지막 실행이 partial 또는 skipped
+- `FAIL`: 마지막 실행이 failed이거나 `next_scheduled_for`가 허용 지연을 초과함
+- `UNKNOWN`: 아직 `job_status` row가 없음
+
+기본 허용 지연은 interval job 2분, daily KST job 120분입니다. 필요하면 `SCHEDULER_STATUS_INTERVAL_GRACE_SECONDS`, `SCHEDULER_STATUS_DAILY_GRACE_MINUTES`로 조정합니다. 자동화에서 실패 exit code가 필요하면 뒤에 `-- --fail-on-unhealthy`를 붙입니다. JSON 출력은 `-- --json`을 사용합니다.
 
 production market strip을 수동으로 한 번 갱신하려면:
 
