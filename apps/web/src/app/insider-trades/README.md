@@ -24,11 +24,11 @@ OpenDART + SEC 내부자·주요주주 보유 증감 전광판 route다.
 
 V0는 [D-024]에 따라 한국 OpenDART 임원·주요주주 소유 증감과 미국 SEC Form 4 내부자 거래를 한 전광판에 표시한다.
 
-운영 read path에서 미국 SEC EDGAR는 직접 호출하지 않는다. `insider-trades:ingest-sec` scheduler job이 PostgreSQL에 저장한 `source_filings`와 `insider_transactions`를 읽고, 저장 데이터가 없으면 외부 SEC fallback 없이 빈 상태를 표시한다.
+운영 read path에서 미국 SEC EDGAR와 한국 OpenDART는 직접 호출하지 않는다. scheduler job이 PostgreSQL에 저장한 `source_filings`와 `insider_transactions`를 읽고, 저장 데이터가 없으면 외부 source fallback 없이 빈 상태를 표시한다.
 
-한국 OpenDART 화면 경로는 아직 request-time `elestock.json` 조회와 15분 프로세스 캐시를 사용하는 임시 경로다. OpenDART 저장 수집은 `insider-trades:ingest-opendart-elestock` scheduler job이 맡고, 화면 DB read path 전환은 별도 작업 범위로 분리한다.
+한국 OpenDART 저장 수집은 `insider-trades:ingest-opendart-elestock` scheduler job이 맡고, 화면은 `opendart-elestock` source로 저장된 row만 읽는다. web runtime에는 OpenDART API key가 필요하지 않다.
 
-- 한국 source: OpenDART `elestock.json`
+- 한국 source: scheduler가 저장한 OpenDART `elestock.json` DB read model
   - 대상 issuer: `한국 반도체` 탭의 삼성전자, SK하이닉스
   - 표시 값: 임원·주요주주 특정증권등 소유 증감 수
   - 사유 라벨: 화면에서는 SEC 행과 맞춰 `매수`, `매도`, `변동 없음`으로 통일한다.
@@ -78,7 +78,7 @@ V0는 [D-024]에 따라 한국 OpenDART 임원·주요주주 소유 증감과 �
 - `_components/insider-trades-board-table.tsx`: 전광판 table, empty state, skeleton
 - `_components/insider-trades-board-row.tsx`: 전광판 row와 거래일 tooltip
 - `_lib/config.ts`: 테마, issuer, URL 선택 계약
-- `_lib/data.ts`: OpenDART 임시 조회/cache와 미국 SEC 저장 DB read model 조립
+- `_lib/data.ts`: OpenDART/SEC 저장 DB read model 조립
 - `_lib/view-model.ts`: 행 표시 라벨, 상장 시장, 날짜·금액 포맷
 - `_lib/test-fixtures.ts`: route 테스트용 외부 source fixture
 - `*.test.tsx`: route/component 옆에 둔 colocated test

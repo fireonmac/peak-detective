@@ -22,6 +22,17 @@ export interface StoredInsiderSaleBoardServiceOptions {
   now?: () => Date;
   maxRows?: number;
   windowDays?: number;
+  source?: string;
+  boardId?: string;
+  statusLabels?: {
+    fresh: string;
+    missing: string;
+    failed: string;
+  };
+  sourceLabels?: {
+    fresh: string;
+    failed: string;
+  };
 }
 
 const sourceFilingIssuerMetadataSchema = z.looseObject({
@@ -40,9 +51,10 @@ export function createStoredInsiderSaleBoardService(
       const windowDays = options.windowDays ?? 90;
       const observedAt = now();
       const observedFrom = subtractDays(observedAt, windowDays);
+      const labels = boardLabels(options);
 
       try {
-        const rowsWithFilings = await readRows(repository, options.issuers, observedFrom, observedAt);
+        const rowsWithFilings = await readRows(repository, options.issuers, observedFrom, observedAt, options.source);
         const rows = rowsWithFilings
           .map((row) => toBoardRow(row, options.issuers))
           .sort(
@@ -53,17 +65,17 @@ export function createStoredInsiderSaleBoardService(
           .slice(0, maxRows);
 
         return insiderSaleBoardSchema.parse({
-          id: "insider-sale-board",
+          id: options.boardId ?? "insider-sale-board",
           status: rows.length > 0 ? "fresh" : "missing",
-          statusLabel: rows.length > 0 ? "저장 DB 조회됨" : "저장 거래 없음",
+          statusLabel: rows.length > 0 ? labels.status.fresh : labels.status.missing,
           observedAt,
-          sourceLabel: "SEC Form 4 · 저장 DB 조회 · 투자 판단 아님",
+          sourceLabel: labels.source.fresh,
           failureMessage: null,
           summary: summaryFor(rowsWithFilings, rows.length),
           rows,
         });
       } catch (error) {
-        return failedBoard(error, observedAt);
+        return failedBoard(error, observedAt, options);
       }
     },
   };
@@ -72,8 +84,9 @@ export function createStoredInsiderSaleBoardService(
 export function createStoredInsiderSaleBoardFailure(
   error: unknown,
   observedAt = new Date(),
+  options: StoredInsiderSaleBoardServiceOptions = { issuers: [] },
 ): InsiderSaleBoard {
-  return failedBoard(error, observedAt);
+  return failedBoard(error, observedAt, options);
 }
 
 async function readRows(
@@ -81,6 +94,7 @@ async function readRows(
   issuers: readonly InsiderTradeRadarIssuer[],
   from: Date,
   to: Date,
+  source: string | undefined,
 ): Promise<InsiderTransactionWithFiling[]> {
   const rowsByIssuer = await Promise.all(
     issuers.map((issuer) =>
@@ -88,6 +102,7 @@ async function readRows(
         issuerCik: issuer.issuerCik,
         from,
         to,
+        source,
       }),
     ),
   );
@@ -104,6 +119,7 @@ function toBoardRow(
   const issuerSymbol = metadata.success ? metadata.data.issuerTradingSymbol : undefined;
   const issuerName = metadata.success ? metadata.data.issuerName : undefined;
   const excludedReason = secForm4ExcludedReasonSchema.safeParse(row.transaction.excludedReason);
+  const metadataOwnerRole = ownerRoleFromMetadata(row.transaction.metadata);
 
   return {
     id: `${row.filing.accessionNumber}:${row.transaction.transactionId}`,
@@ -111,7 +127,7 @@ function toBoardRow(
     issuerSymbol: issuerSymbol ?? issuer?.symbol ?? row.filing.issuerCik,
     issuerName: issuerName ?? issuer?.displayName ?? row.filing.issuerCik,
     ownerName: row.transaction.reportingOwnerName,
-    ownerRole: roleLabel(row.transaction.reportingOwnerRelationship),
+    ownerRole: metadataOwnerRole ?? roleLabel(row.transaction.reportingOwnerRelationship),
     transactionCategory: row.transaction.category,
     excludedReason: excludedReason.success ? excludedReason.data : null,
     transactionCode: row.transaction.transactionCode,
@@ -133,7 +149,16 @@ function directionFor(transaction: InsiderTransaction): InsiderSaleBoardRow["dir
     return "purchase";
   }
 
+  if (transaction.acquiredDisposedCode === null) {
+    return "neutral";
+  }
+
   return transaction.acquiredDisposedCode === "A" ? "purchase" : "sale";
+}
+
+function ownerRoleFromMetadata(metadata: Record<string, unknown>): string | null {
+  const ownerRole = metadata.ownerRole;
+  return typeof ownerRole === "string" && ownerRole.trim().length > 0 ? ownerRole : null;
 }
 
 function roleLabel(
@@ -203,17 +228,37 @@ function summaryFor(
   };
 }
 
-function failedBoard(error: unknown, observedAt: Date): InsiderSaleBoard {
+function failedBoard(
+  error: unknown,
+  observedAt: Date,
+  options: StoredInsiderSaleBoardServiceOptions = { issuers: [] },
+): InsiderSaleBoard {
+  const labels = boardLabels(options);
+
   return insiderSaleBoardSchema.parse({
-    id: "insider-sale-board",
+    id: options.boardId ?? "insider-sale-board",
     status: "failed",
-    statusLabel: "저장 DB 조회 실패",
+    statusLabel: labels.status.failed,
     observedAt,
-    sourceLabel: "SEC Form 4 · DB 조회 실패 · 투자 판단 아님",
+    sourceLabel: labels.source.failed,
     failureMessage: error instanceof Error ? error.message : "Unknown insider transaction DB error",
     summary: emptySummary(),
     rows: [],
   });
+}
+
+function boardLabels(options: StoredInsiderSaleBoardServiceOptions) {
+  return {
+    status: options.statusLabels ?? {
+      fresh: "저장 DB 조회됨",
+      missing: "저장 거래 없음",
+      failed: "저장 DB 조회 실패",
+    },
+    source: options.sourceLabels ?? {
+      fresh: "SEC Form 4 · 저장 DB 조회 · 투자 판단 아님",
+      failed: "SEC Form 4 · DB 조회 실패 · 투자 판단 아님",
+    },
+  };
 }
 
 function emptySummary(): InsiderSaleBoard["summary"] {

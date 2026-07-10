@@ -47,7 +47,6 @@ services:
       DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgres://peak:peak@postgres:5432/peak_detective_dev}
       MARKET_STRIP_CACHE_URL: ${COMPOSE_MARKET_STRIP_CACHE_URL:-redis://valkey:6379}
       MARKET_STRIP_CACHE_KEY: ${MARKET_STRIP_CACHE_KEY:-market-strip:latest:v1}
-      OPENDART_API_KEY: ${OPENDART_API_KEY:-}
       GOOGLE_ADSENSE_CLIENT: ${GOOGLE_ADSENSE_CLIENT:-}
       GOOGLE_ADSENSE_SHELL_SLOT: ${GOOGLE_ADSENSE_SHELL_SLOT:-}
     ports:

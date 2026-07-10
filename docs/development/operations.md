@@ -31,7 +31,6 @@ Next.js web 전용 secret은 로컬 개발과 Compose web 컨테이너가 함께
 - `KRX_ID`
 - `KRX_PW`
 - `OPENDART_API_KEY`
-- DB read path 전환 전까지 `apps/web/.env.local`의 `OPENDART_API_KEY`
 
 `POSTGRES_PASSWORD`와 외부 API key는 예시 값을 그대로 쓰지 않습니다.
 
@@ -103,8 +102,8 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 |---|---|---|---|---|---|---|
 | 상단 시장 스트립 | app shell header의 USD/KRW, JPY/KRW, WTI, NASDAQ, Gold, BTC/USD | `scheduler-managed` | Valkey latest + stale cache | `market-baselines / cache-warm / yahoo+coinbase / valkey / interval` | Valkey, 짧은 interval | 현재 구조 유지. history가 필요해질 때만 Postgres observation 검토 |
 | KOSPI·KOSDAQ 수급 | `/investor-flows` 시장 수급 chart | `scheduler-managed` | Postgres `investor_flow_observations` | `investor-flows / data-ingest / krx-pykrx / postgres / daily-kst` | Postgres, 하루 1회 + lookback upsert | 현재 구조 유지. 시장별 job run metadata와 화면 결측 상태를 함께 확인 |
-| 한국 반도체 내부자·주요주주 저장 수집 | `/insider-trades` 한국 반도체 탭의 향후 DB 조회 모델 | `scheduler-managed` | Postgres `source_filings`, `insider_transactions` | `insider-trades / data-ingest / opendart-elestock / postgres / daily-kst` | Postgres, 하루 1회 recent-window upsert | 화면 read path를 DB 조회로 전환 |
-| 한국 반도체 내부자·주요주주 화면 | `/insider-trades` 한국 반도체 탭 | `request-time-temporary` | 현재 화면 요청 중 OpenDART 호출 + 15분 process cache | `insider-trades / web-read / opendart-stored-db / postgres` | scheduler 저장 row 조회 | 다음 PR에서 request-time OpenDART 호출 제거 |
+| 한국 반도체 내부자·주요주주 저장 수집 | `/insider-trades` 한국 반도체 탭의 DB 조회 모델 | `scheduler-managed` | Postgres `source_filings`, `insider_transactions` | `insider-trades / data-ingest / opendart-elestock / postgres / daily-kst` | Postgres, 하루 1회 recent-window upsert | 현재 구조 유지 |
+| 한국 반도체 내부자·주요주주 화면 | `/insider-trades` 한국 반도체 탭 | `scheduler-managed` | Postgres `source_filings`, `insider_transactions` | `insider-trades / web-read / opendart-stored-db / postgres` | scheduler 저장 row 조회 | 현재 구조 유지 |
 | SEC 내부자 저장 수집 | `/insider-trades` SEC 테마 DB 조회 모델 | `scheduler-managed` | Postgres `source_filings`, `insider_transactions` | `insider-trades / data-ingest / sec-edgar / postgres / daily-kst` | Postgres, 하루 1회 recent-window upsert | 현재 구조 유지 |
 | 미국 반도체·AI 플랫폼·에너지 내부자 화면 | `/insider-trades` SEC 테마 탭 | `scheduler-managed` | Postgres `source_filings`, `insider_transactions` | `insider-trades / web-read / sec-stored-db / postgres` | scheduler 저장 row 조회 | 현재 구조 유지 |
 | `ingest-insider-trades:fixture` | 내부자 거래 fixture DB smoke | `cli-only` | Postgres `source_filings`, `insider_transactions` | 수동 fixture command | 운영 주기 없음 | 운영 scheduler에 등록하지 않음 |
@@ -131,7 +130,7 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 - `JOB_RUN_RETENTION_DAYS=30`: 완료된 job run 보존 기간
 - `JOB_RUN_CLEANUP_INTERVAL_SECONDS=86400`: retention cleanup 실행 간격
 
-scheduler가 멈추면 web은 계속 뜰 수 있지만 market strip latest 값, KOSPI·KOSDAQ 수급 데이터, SEC 내부자 저장 데이터, OpenDART 내부자 저장 데이터는 갱신되지 않습니다. 화면은 마지막 저장값 또는 cache 상태를 표시합니다. 단, `/insider-trades` 한국 OpenDART 화면은 DB read path 전환 전까지 request-time 임시 경로가 남아 있습니다.
+scheduler가 멈추면 web은 계속 뜰 수 있지만 market strip latest 값, KOSPI·KOSDAQ 수급 데이터, SEC 내부자 저장 데이터, OpenDART 내부자 저장 데이터는 갱신되지 않습니다. 화면은 마지막 저장값 또는 cache 상태를 표시합니다.
 
 market strip을 수동으로 한 번 갱신하려면:
 

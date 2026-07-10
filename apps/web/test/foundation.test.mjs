@@ -55,7 +55,8 @@ test("home page keeps the public-source reset surface without domestic fixture l
   expect(insiderTradesPage).toMatch(/내부자 매수·매도 전광판/);
   expect(insiderTradesPage).toMatch(/InsiderTradesBoard/);
   expect(insiderTradesBoardTable).toMatch(/boardColumns/);
-  expect(insiderTradesBoardData).toMatch(/createOpenDartElestockBoardService/);
+  expect(insiderTradesBoardData).not.toMatch(/createOpenDartElestockBoardService/);
+  expect(insiderTradesBoardData).not.toMatch(/OPENDART_API_KEY/);
   expect(insiderTradesBoardData).toMatch(/createStoredInsiderSaleBoardService/);
   expect(insiderTradesBoardData).toMatch(/DrizzleInsiderTransactionRepository/);
   expect(insiderTradesBoardData).not.toMatch(/SecEdgarFilingProvider/);

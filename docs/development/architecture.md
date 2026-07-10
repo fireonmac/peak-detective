@@ -217,7 +217,7 @@ SEC 접근 경계는 SEC의 [Accessing EDGAR Data](https://www.sec.gov/search-fi
 
 ### OpenDART 임원·주요주주 소유보고 계약
 
-한국 반도체 전광판 v0는 OpenDART 지분공시 종합정보의 `elestock.json`을 사용한다. 대상은 삼성전자와 SK하이닉스의 고유번호이며, 사용자 요청 중 theme/issuer 단위로 조회하되 15분 프로세스 캐시를 둔다.
+한국 반도체 전광판 v0는 scheduler가 OpenDART 지분공시 종합정보의 `elestock.json`에서 수집해 PostgreSQL에 저장한 row를 사용한다. 대상은 삼성전자와 SK하이닉스의 고유번호이며, 사용자 요청 중 OpenDART를 직접 호출하지 않는다.
 
 OpenDART `elestock` 응답은 임원·주요주주 특정증권등 소유상황보고서에서 추출된 정보다. 전광판 행은 다음 필드를 사용한다.
 

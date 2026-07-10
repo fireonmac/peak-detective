@@ -199,6 +199,10 @@ function filtersForQuery(query: InsiderTransactionQuery) {
     lte(insiderTransactions.transactionDate, query.to),
   ];
 
+  if (query.source !== undefined) {
+    filters.push(eq(sourceFilings.source, query.source));
+  }
+
   if (query.categories !== undefined && query.categories.length > 0) {
     filters.push(inArray(insiderTransactions.category, query.categories));
   }

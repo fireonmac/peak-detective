@@ -7,12 +7,12 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 5 |
-| 현재 목표 | OpenDART 한국 탭 Web DB Read Path |
+| 현재 목표 | 운영 환경 분리 및 scheduler 모니터링 기준 정리 |
 | 활성 계획 | 없음 |
-| 대기 계획 | [Phase 5 OpenDART Web Read Path](pending/2026-07-09-opendart-web-read-path.md) |
-| 마지막 완료 작업 | [Phase 5 OpenDART Elestock Ingest](completed/2026-07-09-opendart-elestock-ingest.md) |
+| 대기 계획 | 없음 |
+| 마지막 완료 작업 | [Phase 5 OpenDART Web Read Path](completed/2026-07-09-opendart-web-read-path.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | OpenDART 한국 탭 Web DB Read Path |
+| 다음 작업 | dev/prod 운영 환경 분리와 scheduler monitoring 작업 단위 확정 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,11 +20,11 @@
 
 ### Now
 
-- Phase 5: OpenDART 한국 탭 Web DB Read Path
+- Phase 5: 운영 환경 분리와 scheduler monitoring 작업 단위 확정
 
 ### Next
 
-- Phase 5: 공개 배포 전 request-time 외부 API 호출 제거
+- Phase 5: 공개 배포 전 운영 runbook, health check, job stale 상태 확인
 
 ### Later
 

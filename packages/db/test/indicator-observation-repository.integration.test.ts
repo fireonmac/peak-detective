@@ -252,6 +252,15 @@ test("insider transaction repository upserts source filings and transactions", a
       },
     });
 
+    const sourceFilteredRows = await repository.findInsiderTransactionsWithFilings({
+      issuerCik: "0001045810",
+      from: new Date("2026-06-20T00:00:00.000Z"),
+      to: new Date("2026-06-22T00:00:00.000Z"),
+      source: "opendart-elestock",
+    });
+
+    expect(sourceFilteredRows).toHaveLength(0);
+
     const remainingTransactions = await repository.findInsiderTransactions({
       issuerCik: "0001045810",
       from: new Date("2026-06-20T00:00:00.000Z"),
