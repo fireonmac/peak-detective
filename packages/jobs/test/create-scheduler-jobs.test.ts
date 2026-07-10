@@ -19,7 +19,9 @@ test("scheduler job factory includes the SEC insider trade ingest job", () => {
   const jobs = createSchedulerJobs(fakeDependencies(), {
     marketStrip: {
       cacheKey: "market-strip:test",
-      intervalMs: 60_000,
+      intervalMs: 300_000,
+      requestDelayMs: 250,
+      requestTimeoutMs: 5_000,
     },
     investorFlow: {
       markets: ["KOSPI", "KOSDAQ"],

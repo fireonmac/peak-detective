@@ -7,18 +7,25 @@ import type {
   MarketStripProviderContext,
   MarketStripSeriesResult,
   MarketStripSnapshot,
+  MarketStripSourceRunMetadata,
   MarketStripSourceReference,
   MarketStripStatus,
 } from "./contract.ts";
 import { marketStripLegacyItemDefinitions } from "./definitions.ts";
 import { changePercent, formatChangePercent } from "./format.ts";
 import { createFredDailyProvider, createPendingMarketStripProvider, failedSeries } from "./providers.ts";
+import { runSequentialTasks } from "@peak-detective/task-runner";
+
+const defaultSourceRequestTimeoutMs = 5_000;
 
 export async function getMarketStripSnapshot(options: {
   fetchFn?: typeof fetch;
   now?: () => Date;
   providers?: readonly MarketStripProvider[];
   definitions?: readonly MarketStripItemDefinition[];
+  requestDelayMs?: number;
+  requestTimeoutMs?: number;
+  onSourceRun?: (metadata: MarketStripSourceRunMetadata) => void;
 } = {}): Promise<MarketStripSnapshot> {
   const receivedAt = options.now?.() ?? new Date();
   const definitions = options.definitions ?? marketStripLegacyItemDefinitions;
@@ -32,12 +39,16 @@ export async function getMarketStripSnapshot(options: {
       provider,
     ]),
   );
-  const seriesBySourceId = await readSources(uniqueSources(definitions), providers, context);
+  const sourceRun = await readSources(uniqueSources(definitions), providers, context, {
+    requestDelayMs: options.requestDelayMs,
+    requestTimeoutMs: options.requestTimeoutMs ?? defaultSourceRequestTimeoutMs,
+  });
+  options.onSourceRun?.(sourceRun.metadata);
 
   return {
     receivedAt,
     sourceLabel: "market strip providers",
-    items: definitions.map((definition) => toMarketStripItem(definition, seriesBySourceId)),
+    items: definitions.map((definition) => toMarketStripItem(definition, sourceRun.seriesBySourceId)),
   };
 }
 
@@ -64,19 +75,45 @@ async function readSources(
   sources: readonly MarketStripSourceReference[],
   providers: ReadonlyMap<string, MarketStripProvider>,
   context: MarketStripProviderContext,
-): Promise<Map<string, MarketStripSeriesResult>> {
-  const entries = await Promise.all(
-    sources.map(async (source) => {
+  options: {
+    requestDelayMs?: number;
+    requestTimeoutMs?: number;
+  },
+): Promise<{
+  metadata: MarketStripSourceRunMetadata;
+  seriesBySourceId: Map<string, MarketStripSeriesResult>;
+}> {
+  const sourceRun = await runSequentialTasks({
+    items: sources,
+    delayMs: options.requestDelayMs,
+    timeoutMs: options.requestTimeoutMs,
+    execute: async (source, taskContext) => {
       const provider = providers.get(source.providerId);
       if (provider === undefined) {
         return [source.id, failedSeries(source.sourceLabel, `Provider ${source.providerId} is not configured.`)] as const;
       }
 
-      return [source.id, await provider.getSeries(source.sourceKey, context)] as const;
-    }),
+      return [source.id, await provider.getSeries(source.sourceKey, {
+        ...context,
+        signal: taskContext.signal,
+      })] as const;
+    },
+  });
+  const entries = sourceRun.results.map((result) =>
+    result.ok
+      ? result.value
+      : [result.item.id, failedSeries(result.item.sourceLabel, result.error.message)] as const,
   );
+  const successCount = entries.filter((entry) => entry[1].ok).length;
 
-  return new Map(entries);
+  return {
+    metadata: {
+      attemptedCount: sourceRun.attemptedCount,
+      successCount,
+      failureCount: entries.length - successCount,
+    },
+    seriesBySourceId: new Map(entries),
+  };
 }
 
 function uniqueSources(definitions: readonly MarketStripItemDefinition[]): MarketStripSourceReference[] {

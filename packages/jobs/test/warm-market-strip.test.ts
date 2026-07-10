@@ -6,37 +6,49 @@ import {
 
 test("warmMarketStrip writes a snapshot with Yahoo sources and Coinbase BTC", async () => {
   const cacheWriter = new InMemoryMarketStripCacheWriter();
+  const activeAtStartByRequest: number[] = [];
+  let activeRequests = 0;
   const summary = await warmMarketStrip({
     cacheWriter,
+    requestDelayMs: 0,
+    requestTimeoutMs: 5_000,
     now: () => new Date("2026-07-09T00:01:00.000Z"),
     fetchFn: async (input) => {
+      activeAtStartByRequest.push(activeRequests);
+      activeRequests += 1;
       const url = String(input);
-      if (url.includes("coinbase")) {
-        return Response.json({
-          price: "109500.12",
-          time: "2026-07-09T00:00:59.000Z",
-        });
-      }
 
-      return Response.json({
-        chart: {
-          result: [
-            {
-              meta: {
-                chartPreviousClose: 100,
+      try {
+        await Promise.resolve();
+        if (url.includes("coinbase")) {
+          return Response.json({
+            price: "109500.12",
+            time: "2026-07-09T00:00:59.000Z",
+          });
+        }
+
+        return Response.json({
+          chart: {
+            result: [
+              {
+                meta: {
+                  chartPreviousClose: 100,
+                },
+                timestamp: [1783555200],
+                indicators: {
+                  quote: [
+                    {
+                      close: [101],
+                    },
+                  ],
+                },
               },
-              timestamp: [1783555200],
-              indicators: {
-                quote: [
-                  {
-                    close: [101],
-                  },
-                ],
-              },
-            },
-          ],
-        },
-      });
+            ],
+          },
+        });
+      } finally {
+        activeRequests -= 1;
+      }
     },
   });
 
@@ -44,9 +56,11 @@ test("warmMarketStrip writes a snapshot with Yahoo sources and Coinbase BTC", as
     status: "succeeded",
     cached: true,
     itemCount: 6,
+    requestCount: 6,
     valueCount: 6,
     failedCount: 0,
   });
+  expect(activeAtStartByRequest).toEqual([0, 0, 0, 0, 0, 0]);
   expect(cacheWriter.snapshots).toHaveLength(1);
   expect(cacheWriter.snapshots[0].items.map((item) => item.label)).toEqual([
     "USD/KRW",
@@ -78,6 +92,7 @@ test("warmMarketStrip keeps stale cache by not overwriting when every source fai
   expect(summary).toMatchObject({
     status: "failed",
     cached: false,
+    requestCount: 6,
     valueCount: 0,
     failedCount: 6,
   });
@@ -96,6 +111,7 @@ test("warmMarketStrip skips when another warmer holds the lock", async () => {
   expect(summary).toMatchObject({
     status: "skipped",
     cached: false,
+    requestCount: 0,
     snapshot: null,
   });
 });

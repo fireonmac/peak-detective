@@ -25,12 +25,15 @@ export interface WarmMarketStripOptions {
   cacheKey?: string;
   ttlMs?: number;
   lockTtlMs?: number;
+  requestDelayMs?: number;
+  requestTimeoutMs?: number;
 }
 
 export interface WarmMarketStripSummary {
   status: "succeeded" | "partial" | "failed" | "skipped";
   cached: boolean;
   itemCount: number;
+  requestCount: number;
   valueCount: number;
   failedCount: number;
   snapshot: MarketStripSnapshot | null;
@@ -48,6 +51,7 @@ export async function warmMarketStrip(options: WarmMarketStripOptions): Promise<
       status: "skipped",
       cached: false,
       itemCount: marketStripWarmItemDefinitions.length,
+      requestCount: 0,
       valueCount: 0,
       failedCount: 0,
       snapshot: null,
@@ -56,11 +60,17 @@ export async function warmMarketStrip(options: WarmMarketStripOptions): Promise<
 
   try {
     const receivedAt = options.now?.() ?? new Date();
+    let requestCount = 0;
     const snapshot = await getMarketStripSnapshot({
       fetchFn: options.fetchFn,
       now: () => receivedAt,
       providers: [createYahooChartProvider(), createCoinbaseTickerProvider()],
       definitions: marketStripWarmItemDefinitions,
+      requestDelayMs: options.requestDelayMs,
+      requestTimeoutMs: options.requestTimeoutMs,
+      onSourceRun: (metadata) => {
+        requestCount = metadata.attemptedCount;
+      },
     });
     const valueCount = snapshot.items.filter((item) => item.value !== null).length;
     const failedCount = snapshot.items.filter((item) => item.status === "failed" || item.status === "missing").length;
@@ -73,6 +83,7 @@ export async function warmMarketStrip(options: WarmMarketStripOptions): Promise<
       status: failedCount === 0 ? "succeeded" : valueCount > 0 ? "partial" : "failed",
       cached: valueCount > 0,
       itemCount: snapshot.items.length,
+      requestCount,
       valueCount,
       failedCount,
       snapshot,

@@ -36,6 +36,7 @@ export type MarketStripPoint = z.infer<typeof marketStripPointSchema>;
 export interface MarketStripProviderContext {
   fetchFn: typeof fetch;
   receivedAt: Date;
+  signal?: AbortSignal;
 }
 
 export type MarketStripSeriesResult =
@@ -81,6 +82,12 @@ export interface MarketStripItemDefinition {
   valueFormatter: (value: number) => string;
   derive?: (series: ReadonlyMap<string, MarketStripSeriesResult>) => MarketStripDerivedValue | null;
   missingMessage?: string;
+}
+
+export interface MarketStripSourceRunMetadata {
+  attemptedCount: number;
+  successCount: number;
+  failureCount: number;
 }
 
 export interface MarketStripCacheStore {
