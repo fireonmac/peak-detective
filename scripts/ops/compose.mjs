@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync } from "node:fs";
+import { copyFileSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,14 +23,16 @@ const environments = {
 const [target, command, ...rest] = process.argv.slice(2);
 
 if (target !== "dev" && target !== "prod") {
-  fail("Usage: node scripts/ops/compose.mjs <dev|prod> <config|services|up|down|ps|logs|job> [args]");
+  fail("Usage: node scripts/ops/compose.mjs <dev|prod> <config|services|start|up|down|ps|logs|job> [args]");
 }
 
 if (command === undefined) {
   fail("Missing compose command.");
 }
 
-const envFile = selectEnvFile(target, command);
+const envFile = command === "start"
+  ? ensureStartEnvFile(target)
+  : selectEnvFile(target, command);
 const withScheduler = target === "prod" || rest.includes("--with-scheduler");
 const filteredRest = rest.filter((arg) => arg !== "--with-scheduler");
 
@@ -40,6 +42,9 @@ switch (command) {
     break;
   case "services":
     runCompose(target, envFile, withScheduler, ["config", "--services", ...filteredRest]);
+    break;
+  case "start":
+    runStart(target, envFile, filteredRest);
     break;
   case "up":
     runUp(target, envFile, filteredRest);
@@ -79,6 +84,25 @@ function runUp(target, envFile, services) {
   ]);
 }
 
+function runStart(target, envFile, services) {
+  const includeScheduler = target === "prod";
+  runComposeStep(target, envFile, includeScheduler, ["config", "--quiet"]);
+
+  const requestedServices = services.length > 0
+    ? services
+    : target === "dev"
+      ? ["web", "postgres", "valkey"]
+      : [];
+  runComposeStep(target, envFile, includeScheduler, [
+    "up",
+    "-d",
+    "--build",
+    "--remove-orphans",
+    ...requestedServices,
+  ]);
+  runCompose(target, envFile, includeScheduler, ["ps"]);
+}
+
 function runDown(target, envFile, services) {
   if (target !== "dev") {
     fail("prod down is intentionally not wrapped. Use an explicit docker compose command during a planned maintenance window.");
@@ -110,6 +134,18 @@ function runDevJob(target, envFile, args) {
 }
 
 function runCompose(target, envFile, includeScheduler, args) {
+  const status = runComposeStatus(target, envFile, includeScheduler, args);
+  process.exit(status);
+}
+
+function runComposeStep(target, envFile, includeScheduler, args) {
+  const status = runComposeStatus(target, envFile, includeScheduler, args);
+  if (status !== 0) {
+    process.exit(status);
+  }
+}
+
+function runComposeStatus(target, envFile, includeScheduler, args) {
   const composeArgs = [
     "compose",
     ...environments[target].files.flatMap((file) => ["-f", file]),
@@ -128,7 +164,29 @@ function runCompose(target, envFile, includeScheduler, args) {
     stdio: "inherit",
   });
 
-  process.exit(result.status ?? 1);
+  return result.status ?? 1;
+}
+
+function ensureStartEnvFile(target) {
+  const environment = environments[target];
+  const realEnvPath = join(repoRoot, environment.env);
+  const exampleEnvPath = join(repoRoot, environment.exampleEnv);
+
+  if (existsSync(realEnvPath)) {
+    return environment.env;
+  }
+
+  if (target === "prod") {
+    fail(".env.prod is required before running production start.");
+  }
+
+  if (!existsSync(exampleEnvPath)) {
+    fail(`Missing env example: ${environment.exampleEnv}`);
+  }
+
+  copyFileSync(exampleEnvPath, realEnvPath);
+  console.log(`Created ${environment.env} from ${environment.exampleEnv}.`);
+  return environment.env;
 }
 
 function selectEnvFile(target, command) {

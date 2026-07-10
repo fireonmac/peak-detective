@@ -2,6 +2,32 @@
 
 이 문서는 같은 서버에서 고점탐정 production stack과 development stack을 Docker Compose로 분리 운영할 때의 최소 절차를 기록합니다. 클라우드 배포, managed database/cache, full observability는 별도 결정 전까지 다루지 않습니다.
 
+## 빠른 명령 참조
+
+일상 개발은 dev stack을 사용하고, 실제 서비스 운영은 prod stack을 사용합니다. 두 stack은 compose project, env file, host port, volume을 공유하지 않습니다.
+
+| 하고 싶은 일 | 명령 | 비고 |
+|---|---|---|
+| dev 원 커맨드 시작 | `pnpm ops:dev:start` | `.env.dev`가 없으면 example에서 만들고 config 검증 후 web/postgres/valkey 실행 |
+| dev env 파일 직접 만들기 | `cp .env.dev.example .env.dev` | 수동으로 먼저 수정하고 싶을 때 |
+| dev 설정 렌더링 확인 | `pnpm ops:dev:config` | 실제 실행 전 port, volume, service 확인 |
+| dev 전체 실행 | `pnpm ops:dev:up` | web/postgres/valkey 실행, scheduler 제외. env 자동 생성은 하지 않음 |
+| dev 상태 확인 | `pnpm ops:dev:ps` | `peak-detective-dev` project 확인 |
+| dev 로그 보기 | `pnpm ops:dev:logs` | 필요하면 뒤에 service 이름 추가 가능 |
+| dev 중지 | `pnpm ops:dev:down` | dev project만 중지 |
+| dev DB/cache만 실행 | `pnpm db:up` | web 없이 postgres/valkey만 필요할 때 |
+| dev market strip 단발 갱신 | `pnpm ops:dev:job market-strip` | dev에서 열린 유일한 외부 호출 단발 job |
+| prod env 파일 만들기 | `cp .env.prod.example .env.prod` | 최초 1회. 실제 secret으로 교체 |
+| prod 원 커맨드 시작 | `pnpm ops:prod:start` | `.env.prod`가 있을 때만 config 검증 후 scheduler 포함 실행 |
+| prod 설정 렌더링 확인 | `pnpm ops:prod:config` | prod 재기동 전 필수 확인 |
+| prod 시작 또는 갱신 | `pnpm ops:prod:up` | scheduler 포함. 배포 타이밍에만 실행 |
+| prod 상태 확인 | `pnpm ops:prod:ps` | `peak-detective-prod` project 확인 |
+| prod 로그 보기 | `pnpm ops:prod:logs` | 필요하면 뒤에 service 이름 추가 가능 |
+
+dev web은 `http://localhost:3001`을 기본으로 사용합니다. repository source가 dev web 컨테이너의 `/app`에 bind mount되므로 일반 코드 변경은 `next dev`에 바로 반영됩니다. `.env.dev`, dependency, Dockerfile, migration처럼 런타임 경계가 바뀌는 변경은 재시작이나 rebuild가 필요할 수 있습니다.
+
+기존 production이 이전 compose project/volume으로 떠 있었다면 `pnpm ops:prod:up` 전에 운영 DB volume 이전이나 dump/restore 경로를 먼저 확인합니다. 새 project name으로 올리면 의도치 않게 빈 production DB처럼 보일 수 있습니다.
+
 ## Compose Stack Model
 
 Compose stack은 역할별 컨테이너를 하나의 운영 단위로 묶습니다. production과 development는 같은 `docker-compose.yml`을 사용하지만 compose project name, env file, host port, volume을 분리합니다. dev만 `docker-compose.dev.yml` override를 추가로 사용해 `next dev`와 source bind mount를 켭니다.
@@ -59,7 +85,7 @@ production config 확인:
 ```bash
 cp .env.prod.example .env.prod
 # .env.prod의 secret과 port를 실제 값으로 수정
-pnpm ops:prod:config
+pnpm ops:prod:start
 ```
 
 production 시작 또는 갱신 전 config 확인:
@@ -74,12 +100,10 @@ schema 변경이 포함된 배포라면 정해진 maintenance 절차에서 migra
 development 시작:
 
 ```bash
-cp .env.dev.example .env.dev
-pnpm ops:dev:config
-pnpm ops:dev:up
+pnpm ops:dev:start
 ```
 
-`pnpm ops:dev:up`은 `peak-detective-dev` compose project에서 web, postgres, valkey만 띄웁니다. scheduler는 기본 실행 대상이 아닙니다.
+`pnpm ops:dev:start`는 `.env.dev`가 없으면 `.env.dev.example`에서 생성하고, config 검증 후 `peak-detective-dev` compose project에서 web, postgres, valkey만 띄웁니다. scheduler는 기본 실행 대상이 아닙니다.
 
 development web은 `docker-compose.dev.yml` override를 통해 `next dev`로 실행됩니다. repository source가 `/app`에 bind mount되므로 코드 변경이 dev web 컨테이너에 즉시 반영됩니다. dev 전용 `node_modules`와 `.next` cache는 compose project별 Docker volume에 보관합니다.
 
