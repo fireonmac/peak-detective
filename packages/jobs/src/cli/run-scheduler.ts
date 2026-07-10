@@ -10,7 +10,7 @@ import type { InvestorFlowMarket } from "@peak-detective/core";
 import {
   SecEdgarFilingProvider,
   createOpenDartElestockProviderClient,
-  defaultOpenDartSemiconductorIssuers,
+  insiderTradeDartIssuers,
 } from "@peak-detective/insider-trades";
 import {
   createRedisMarketStripCacheWriter,
@@ -167,7 +167,9 @@ function readConfig(env: NodeJS.ProcessEnv): SchedulerJobsConfig & {
         "OPENDART_ELESTOCK_INGEST_RUN_AT_KST",
       ),
       skipWeekends: (env.OPENDART_ELESTOCK_INGEST_SKIP_WEEKENDS ?? "0") !== "0",
-      issuers: defaultOpenDartSemiconductorIssuers,
+      issuers: insiderTradeDartIssuers,
+      requestDelayMs: parsePositiveInteger(env.OPENDART_ELESTOCK_INGEST_REQUEST_DELAY_MS ?? "1000", "OPENDART_ELESTOCK_INGEST_REQUEST_DELAY_MS"),
+      requestTimeoutMs: parsePositiveInteger(env.OPENDART_ELESTOCK_INGEST_REQUEST_TIMEOUT_MS ?? "10000", "OPENDART_ELESTOCK_INGEST_REQUEST_TIMEOUT_MS"),
       apiKey: emptyToUndefined(env.OPENDART_API_KEY),
     },
     retention: {

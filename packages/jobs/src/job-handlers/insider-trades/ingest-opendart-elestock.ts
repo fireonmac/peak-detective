@@ -5,6 +5,7 @@ import type {
 import {
   toOpenDartElestockRepositoryInputs,
   type DartElestockIssuer,
+  type OpenDartElestockProviderFailure,
   type OpenDartElestockProviderClient,
 } from "@peak-detective/insider-trades";
 
@@ -20,6 +21,8 @@ export interface IngestOpenDartElestockDependencies {
 export interface IngestOpenDartElestockOptions {
   issuers: readonly DartElestockIssuer[];
   jobKind?: string;
+  requestDelayMs?: number;
+  requestTimeoutMs?: number;
   scheduledFor?: Date;
 }
 
@@ -33,6 +36,7 @@ export interface IngestOpenDartElestockSummary {
   storedTransactionCount: number;
   failureCount: number;
   failure: OpenDartElestockIngestFailure | null;
+  providerFailures: readonly OpenDartElestockProviderFailure[];
   repositoryFailures: OpenDartElestockRepositoryFailure[];
 }
 
@@ -67,6 +71,8 @@ export async function ingestOpenDartElestock(
         stockCode: issuer.stockCode,
         displayName: issuer.displayName,
       })),
+      requestDelayMs: options.requestDelayMs ?? null,
+      requestTimeoutMs: options.requestTimeoutMs ?? null,
       scheduledFor: options.scheduledFor?.toISOString() ?? null,
       startedAt: startedAt.toISOString(),
     },
@@ -75,10 +81,13 @@ export async function ingestOpenDartElestock(
   const receivedAt = now();
   const result = await dependencies.providerClient.fetchElestockReports({
     issuers: options.issuers,
+    requestDelayMs: options.requestDelayMs,
+    requestTimeoutMs: options.requestTimeoutMs,
     receivedAt,
   });
 
   if (!result.ok) {
+    const providerFailures = result.failures ?? [];
     const failure = {
       reason: result.reason,
       message: result.message,
@@ -94,7 +103,11 @@ export async function ingestOpenDartElestock(
         reportCount: 0,
         processedFilingCount: 0,
         storedTransactionCount: 0,
+        requestDelayMs: options.requestDelayMs ?? null,
+        requestTimeoutMs: options.requestTimeoutMs ?? null,
+        failureCount: Math.max(1, providerFailures.length),
         failure,
+        providerFailures,
       },
       finishedAt: now(),
     });
@@ -107,8 +120,9 @@ export async function ingestOpenDartElestock(
       reportCount: 0,
       processedFilingCount: 0,
       storedTransactionCount: 0,
-      failureCount: 1,
+      failureCount: Math.max(1, providerFailures.length),
       failure,
+      providerFailures,
       repositoryFailures: [],
     };
   }
@@ -133,19 +147,22 @@ export async function ingestOpenDartElestock(
     }
   }
 
-  const status = statusFor(processedFilingCount, repositoryFailures.length);
+  const status = statusFor(processedFilingCount, repositoryFailures.length + result.failures.length);
   await dependencies.jobRunRepository.finishJobRun({
     id: jobRun.id,
     status,
     processedCount: processedFilingCount,
-    errorSummary: repositoryFailures.length === 0 ? null : summarizeRepositoryFailures(repositoryFailures),
+    errorSummary: summarizeOpenDartFailures(result.failures, repositoryFailures),
     metadata: {
       issuerCount: options.issuers.length,
       requestCount: result.requestCount,
       reportCount: result.reports.length,
       processedFilingCount,
       storedTransactionCount,
-      failureCount: repositoryFailures.length,
+      requestDelayMs: options.requestDelayMs ?? null,
+      requestTimeoutMs: options.requestTimeoutMs ?? null,
+      failureCount: result.failures.length + repositoryFailures.length,
+      providerFailures: result.failures,
       repositoryFailures,
     },
     finishedAt: now(),
@@ -159,8 +176,9 @@ export async function ingestOpenDartElestock(
     reportCount: result.reports.length,
     processedFilingCount,
     storedTransactionCount,
-    failureCount: repositoryFailures.length,
+    failureCount: result.failures.length + repositoryFailures.length,
     failure: null,
+    providerFailures: result.failures,
     repositoryFailures,
   };
 }
@@ -177,4 +195,16 @@ function summarizeRepositoryFailures(failures: readonly OpenDartElestockReposito
   return failures
     .map((failure) => `${failure.accessionNumber}:${failure.reason}`)
     .join(", ");
+}
+
+function summarizeOpenDartFailures(
+  providerFailures: readonly OpenDartElestockProviderFailure[],
+  repositoryFailures: readonly OpenDartElestockRepositoryFailure[],
+): string | null {
+  const summaries = [
+    ...providerFailures.map((failure) => `${failure.issuer.stockCode}:${failure.reason}`),
+    summarizeRepositoryFailures(repositoryFailures),
+  ].filter((summary) => summary.length > 0);
+
+  return summaries.length === 0 ? null : summaries.join(", ");
 }

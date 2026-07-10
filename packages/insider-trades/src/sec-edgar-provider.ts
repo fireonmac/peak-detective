@@ -3,6 +3,7 @@ import {
   type InsiderTradeFilingProvider,
   type InsiderTradeOwnershipXmlFiling,
 } from "./filing-provider.ts";
+import { insiderTradeSecIssuers } from "./insider-trade-boards.ts";
 import type { InsiderTradeRadarIssuer } from "./radar-service.ts";
 import { z } from "zod";
 
@@ -37,13 +38,7 @@ interface SecFilingCandidate {
   sourceUrl: string;
 }
 
-export const defaultSecEdgarIssuers: readonly InsiderTradeRadarIssuer[] = [
-  { issuerCik: "0001045810", symbol: "NVDA", displayName: "NVIDIA" },
-  { issuerCik: "0000002488", symbol: "AMD", displayName: "AMD" },
-  { issuerCik: "0001730168", symbol: "AVGO", displayName: "Broadcom" },
-  { issuerCik: "0000723125", symbol: "MU", displayName: "Micron" },
-  { issuerCik: "0000050863", symbol: "INTC", displayName: "Intel" },
-];
+export const defaultSecEdgarIssuers: readonly InsiderTradeRadarIssuer[] = insiderTradeSecIssuers;
 
 export class SecEdgarFilingProvider implements InsiderTradeFilingProvider {
   private readonly fetcher: typeof fetch;

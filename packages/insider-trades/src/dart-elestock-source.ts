@@ -1,3 +1,5 @@
+import { insiderTradeDartIssuers } from "./insider-trade-boards.ts";
+import { runSequentialTasks, type SequentialTaskResult } from "./sequential-task-runner.ts";
 import { z } from "zod";
 
 export const openDartElestockSource = "opendart-elestock";
@@ -8,10 +10,7 @@ export interface DartElestockIssuer {
   displayName: string;
 }
 
-export const defaultOpenDartSemiconductorIssuers = [
-  { corpCode: "00126380", stockCode: "005930", displayName: "삼성전자" },
-  { corpCode: "00164779", stockCode: "000660", displayName: "SK하이닉스" },
-] as const satisfies readonly DartElestockIssuer[];
+export const defaultOpenDartSemiconductorIssuers = insiderTradeDartIssuers;
 
 export interface OpenDartElestockProviderClient {
   fetchElestockReports(query: OpenDartElestockProviderQuery): Promise<OpenDartElestockProviderResult>;
@@ -20,6 +19,8 @@ export interface OpenDartElestockProviderClient {
 export interface OpenDartElestockProviderQuery {
   issuers: readonly DartElestockIssuer[];
   receivedAt: Date;
+  requestDelayMs?: number;
+  requestTimeoutMs?: number;
 }
 
 export type OpenDartElestockProviderResult =
@@ -27,13 +28,21 @@ export type OpenDartElestockProviderResult =
       ok: true;
       reports: OpenDartElestockReport[];
       requestCount: number;
+      failures: readonly OpenDartElestockProviderFailure[];
     }
   | {
       ok: false;
       reason: string;
       message: string;
       requestCount: number;
+      failures?: readonly OpenDartElestockProviderFailure[];
     };
+
+export interface OpenDartElestockProviderFailure {
+  issuer: DartElestockIssuer;
+  reason: "provider_error";
+  message: string;
+}
 
 export interface OpenDartElestockReport {
   receiptNumber: string;
@@ -73,28 +82,32 @@ export function createOpenDartElestockProviderClient(options: {
       const fetcher = options.fetch ?? fetch;
       const issuerByCorpCode = new Map(query.issuers.map((issuer) => [issuer.corpCode, issuer]));
 
-      try {
-        const issuerResults = await Promise.all(
-          query.issuers.map((issuer) => fetchElestockIssuer(fetcher, options.apiKey!, issuer)),
-        );
-        const reports = issuerResults
-          .flat()
-          .map((item) => toOpenDartElestockReport(item, issuerByCorpCode))
-          .filter((report): report is OpenDartElestockReport => report !== null);
+      const issuerResults = await runSequentialTasks({
+        items: query.issuers,
+        delayMs: query.requestDelayMs ?? 500,
+        timeoutMs: query.requestTimeoutMs ?? 10_000,
+        execute: (issuer, context) =>
+          fetchElestockIssuer(fetcher, options.apiKey!, issuer, context.signal),
+      });
+      const reports = extractReports(issuerResults.results, issuerByCorpCode);
+      const failures = extractFailures(issuerResults.results);
 
+      if (failures.length === 0 || reports.length > 0) {
         return {
           ok: true,
           reports,
-          requestCount: query.issuers.length,
-        };
-      } catch (error) {
-        return {
-          ok: false,
-          reason: "provider_error",
-          message: error instanceof Error ? error.message : "Unknown OpenDART error",
-          requestCount: query.issuers.length,
+          requestCount: issuerResults.attemptedCount,
+          failures,
         };
       }
+
+      return {
+        ok: false,
+        reason: "provider_error",
+        message: failures.map((failure) => failure.message).join(", "),
+        requestCount: issuerResults.attemptedCount,
+        failures,
+      };
     },
   };
 }
@@ -113,12 +126,15 @@ async function fetchElestockIssuer(
   fetcher: typeof fetch,
   apiKey: string,
   issuer: DartElestockIssuer,
+  signal: AbortSignal,
 ): Promise<OpenDartElestockItem[]> {
   const params = new URLSearchParams({
     crtfc_key: apiKey,
     corp_code: issuer.corpCode,
   });
-  const response = await fetcher(`https://opendart.fss.or.kr/api/elestock.json?${params.toString()}`);
+  const response = await fetcher(`https://opendart.fss.or.kr/api/elestock.json?${params.toString()}`, {
+    signal,
+  });
 
   if (!response.ok) {
     throw new Error(`OpenDART request failed: ${response.status}`);
@@ -224,4 +240,27 @@ function parseDartNumber(value: string | null): number {
 
   const parsed = Number(value.replaceAll(",", ""));
   return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function extractReports(
+  results: readonly SequentialTaskResult<DartElestockIssuer, OpenDartElestockItem[]>[],
+  issuerByCorpCode: ReadonlyMap<string, DartElestockIssuer>,
+): OpenDartElestockReport[] {
+  return results
+    .filter((r): r is { ok: true; item: DartElestockIssuer; value: OpenDartElestockItem[]; durationMs: number } => r.ok)
+    .flatMap((r) => r.value)
+    .map((item) => toOpenDartElestockReport(item, issuerByCorpCode))
+    .filter((report): report is OpenDartElestockReport => report !== null);
+}
+
+function extractFailures(
+  results: readonly SequentialTaskResult<DartElestockIssuer, OpenDartElestockItem[]>[],
+): OpenDartElestockProviderFailure[] {
+  return results
+    .filter((r): r is { ok: false; item: DartElestockIssuer; error: Error; durationMs: number } => !r.ok)
+    .map((r) => ({
+      issuer: r.item,
+      reason: "provider_error" as const,
+      message: r.error.message,
+    }));
 }

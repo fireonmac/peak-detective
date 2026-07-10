@@ -37,6 +37,8 @@ test("scheduler job factory includes the SEC insider trade ingest job", () => {
       issuers: [
         { corpCode: "00126380", stockCode: "005930", displayName: "삼성전자" },
       ],
+      requestDelayMs: 1000,
+      requestTimeoutMs: 10_000,
     },
     retention: {
       jobRunRetentionDays: 30,
