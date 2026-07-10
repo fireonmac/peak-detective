@@ -48,7 +48,10 @@ const jobs = createSchedulerJobs({
   }),
   insiderTransactionRepository: new DrizzleInsiderTransactionRepository(db),
   investorFlowObservationRepository: new DrizzleInvestorFlowObservationRepository(db),
-  investorFlowProviderClient: new PykrxInvestorFlowProviderClient(),
+  investorFlowProviderClient: new PykrxInvestorFlowProviderClient({
+    requestDelayMs: config.investorFlow.requestDelayMs,
+    timeoutMs: config.investorFlow.requestTimeoutMs,
+  }),
   jobRunRepository,
   jobRunRetentionRepository: jobStatusRepository,
 }, config);
@@ -151,6 +154,8 @@ function readConfig(env: NodeJS.ProcessEnv): SchedulerJobsConfig & {
         "INVESTOR_FLOW_INGEST_RUN_AT_KST",
       ),
       lookbackDays: parsePositiveInteger(env.INVESTOR_FLOW_INGEST_LOOKBACK_DAYS ?? "10", "INVESTOR_FLOW_INGEST_LOOKBACK_DAYS"),
+      requestDelayMs: parsePositiveInteger(env.INVESTOR_FLOW_INGEST_REQUEST_DELAY_MS ?? "1000", "INVESTOR_FLOW_INGEST_REQUEST_DELAY_MS"),
+      requestTimeoutMs: parsePositiveInteger(env.INVESTOR_FLOW_INGEST_REQUEST_TIMEOUT_MS ?? "60000", "INVESTOR_FLOW_INGEST_REQUEST_TIMEOUT_MS"),
       skipWeekends: (env.INVESTOR_FLOW_INGEST_SKIP_WEEKENDS ?? "1") !== "0",
     },
     secInsiderTrades: {

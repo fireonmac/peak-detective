@@ -23,6 +23,7 @@
     "@peak-detective/insider-trades": "workspace:*",
     "@peak-detective/investor-flows": "workspace:*",
     "@peak-detective/market-baselines": "workspace:*",
+    "@peak-detective/task-runner": "workspace:*",
     "redis": "^6.1.0"
   },
   "devDependencies": {

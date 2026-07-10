@@ -121,6 +121,8 @@ SEC와 OpenDART 같은 외부 source의 요청 제어는 현재 단계에서 별
 - `INVESTOR_FLOW_INGEST_MARKETS=KOSPI,KOSDAQ`: scheduler에 등록할 수급 수집 시장 목록. 쉼표로 구분한다.
 - `INVESTOR_FLOW_INGEST_RUN_AT_KST=18:30`: KRX 수급 수집 실행 시각
 - `INVESTOR_FLOW_INGEST_LOOKBACK_DAYS=10`: 수급 수집 lookback 기간
+- `INVESTOR_FLOW_INGEST_REQUEST_DELAY_MS=1000`: pykrx section 요청 간 기본 지연
+- `INVESTOR_FLOW_INGEST_REQUEST_TIMEOUT_MS=60000`: pykrx section 요청 timeout
 - `INVESTOR_FLOW_INGEST_SKIP_WEEKENDS=1`: 주말 수급 수집 skip
 - `SEC_USER_AGENT`: SEC EDGAR 요청 식별용 User-Agent
 - `SEC_INSIDER_INGEST_RUN_AT_KST=12:30`: SEC 내부자 거래 수집 실행 시각

@@ -193,6 +193,9 @@ importers:
       '@peak-detective/market-baselines':
         specifier: workspace:*
         version: link:../market-baselines
+      '@peak-detective/task-runner':
+        specifier: workspace:*
+        version: link:../task-runner
       redis:
         specifier: ^6.1.0
         version: 6.1.0
