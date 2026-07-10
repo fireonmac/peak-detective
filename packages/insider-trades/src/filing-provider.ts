@@ -17,6 +17,35 @@ export interface InsiderTradeFilingProvider {
   listOwnershipXmlFilings(): Promise<InsiderTradeOwnershipXmlFiling[]>;
 }
 
+export interface InsiderTradeFilingProviderRunMetadata {
+  source: string;
+  issuerCount: number;
+  requestCount: number;
+  providerFailureCount: number;
+  skippedFilingCount: number;
+  failures: readonly InsiderTradeFilingProviderFailure[];
+}
+
+export type InsiderTradeFilingProviderFailure =
+  | {
+      stage: "issuer";
+      issuerCik: string;
+      issuerSymbol: string;
+      reason: string;
+      message: string;
+    }
+  | {
+      stage: "filing";
+      accessionNumber: string;
+      sourceUrl: string;
+      reason: string;
+      message: string;
+    };
+
+export interface InsiderTradeFilingProviderWithRunMetadata extends InsiderTradeFilingProvider {
+  getLastRunMetadata(): InsiderTradeFilingProviderRunMetadata | null;
+}
+
 export class FixtureInsiderTradeFilingProvider implements InsiderTradeFilingProvider {
   constructor(
     private readonly filings: readonly Omit<InsiderTradeOwnershipXmlFiling, "sourceHash">[] =

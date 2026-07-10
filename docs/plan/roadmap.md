@@ -10,7 +10,7 @@
 | 현재 목표 | 운영 환경 분리 및 scheduler 모니터링 기준 정리 |
 | 활성 계획 | 없음 |
 | 대기 계획 | 없음 |
-| 마지막 완료 작업 | [Phase 5 External Ingest Job Foundation](completed/2026-07-10-external-ingest-job-foundation.md) |
+| 마지막 완료 작업 | [Phase 5 SEC Ingest Request Runner](completed/2026-07-10-sec-ingest-request-runner.md) |
 | 차단 사항 | 없음 |
 | 다음 작업 | dev/prod 운영 환경 분리와 scheduler monitoring 작업 단위 확정 |
 

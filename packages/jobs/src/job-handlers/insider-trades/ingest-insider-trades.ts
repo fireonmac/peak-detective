@@ -5,6 +5,8 @@ import type {
   UpsertSourceFilingWithTransactionsInput,
 } from "@peak-detective/core";
 import {
+  type InsiderTradeFilingProviderRunMetadata,
+  type InsiderTradeFilingProviderWithRunMetadata,
   type SecForm4NonDerivativeTransaction,
   type SecForm4OwnershipDocument,
   parseSecForm4OwnershipXml,
@@ -36,6 +38,7 @@ export interface IngestInsiderTradesSummary {
   processedFilingCount: number;
   storedTransactionCount: number;
   failureCount: number;
+  providerMetadata: InsiderTradeFilingProviderRunMetadata | null;
   failures: InsiderTradeIngestFailure[];
 }
 
@@ -73,6 +76,7 @@ export async function ingestInsiderTrades(
   try {
     filings = await dependencies.filingProvider.listOwnershipXmlFilings();
   } catch (error) {
+    const providerMetadata = readProviderMetadata(dependencies.filingProvider);
     const failures: InsiderTradeIngestFailure[] = [
       {
         stage: "list_filings",
@@ -85,12 +89,13 @@ export async function ingestInsiderTrades(
       id: jobRun.id,
       status: "failed",
       processedCount: 0,
-      errorSummary: summarizeFailures(failures),
+      errorSummary: summarizeIngestFailures(failures, providerMetadata),
       metadata: {
         attemptedFilingCount: 0,
         processedFilingCount: 0,
         storedTransactionCount: 0,
-        failureCount: failures.length,
+        failureCount: failures.length + (providerMetadata?.providerFailureCount ?? 0),
+        providerMetadata,
         failures,
       },
       finishedAt: now(),
@@ -102,7 +107,8 @@ export async function ingestInsiderTrades(
       attemptedFilingCount: 0,
       processedFilingCount: 0,
       storedTransactionCount: 0,
-      failureCount: failures.length,
+      failureCount: failures.length + (providerMetadata?.providerFailureCount ?? 0),
+      providerMetadata,
       failures,
     };
   }
@@ -110,6 +116,7 @@ export async function ingestInsiderTrades(
   const failures: InsiderTradeIngestFailure[] = [];
   let processedFilingCount = 0;
   let storedTransactionCount = 0;
+  const providerMetadata = readProviderMetadata(dependencies.filingProvider);
 
   for (const filing of filings) {
     const parseResult = parseSecForm4OwnershipXml(filing.ownershipXml, {
@@ -146,18 +153,20 @@ export async function ingestInsiderTrades(
     }
   }
 
-  const status = statusFor(processedFilingCount, failures.length);
+  const failureCount = failures.length + (providerMetadata?.providerFailureCount ?? 0);
+  const status = statusFor(processedFilingCount, failureCount);
   await dependencies.jobRunRepository.finishJobRun({
     id: jobRun.id,
     status,
     processedCount: processedFilingCount,
-    errorSummary: failures.length === 0 ? null : summarizeFailures(failures),
+    errorSummary: summarizeIngestFailures(failures, providerMetadata),
     metadata: {
       source: [...new Set(filings.map((filing) => filing.source))],
       attemptedFilingCount: filings.length,
       processedFilingCount,
       storedTransactionCount,
-      failureCount: failures.length,
+      failureCount,
+      providerMetadata,
       failures,
     },
     finishedAt: now(),
@@ -169,7 +178,8 @@ export async function ingestInsiderTrades(
     attemptedFilingCount: filings.length,
     processedFilingCount,
     storedTransactionCount,
-    failureCount: failures.length,
+    failureCount,
+    providerMetadata,
     failures,
   };
 }
@@ -265,4 +275,32 @@ function summarizeFailures(failures: InsiderTradeIngestFailure[]): string {
         : `${failure.accessionNumber}:${failure.reason}`,
     )
     .join(", ");
+}
+
+function summarizeIngestFailures(
+  failures: InsiderTradeIngestFailure[],
+  providerMetadata: InsiderTradeFilingProviderRunMetadata | null,
+): string | null {
+  const summaries = [
+    ...(failures.length === 0 ? [] : [summarizeFailures(failures)]),
+    ...(providerMetadata?.failures.map((failure) => {
+      if (failure.stage === "issuer") {
+        return `${failure.issuerSymbol}:${failure.reason}`;
+      }
+
+      return `${failure.accessionNumber}:${failure.reason}`;
+    }) ?? []),
+  ];
+
+  return summaries.length === 0 ? null : summaries.join(", ");
+}
+
+function readProviderMetadata(
+  provider: InsiderTradeFilingProvider,
+): InsiderTradeFilingProviderRunMetadata | null {
+  const providerWithMetadata = provider as Partial<InsiderTradeFilingProviderWithRunMetadata>;
+
+  return typeof providerWithMetadata.getLastRunMetadata === "function"
+    ? providerWithMetadata.getLastRunMetadata()
+    : null;
 }

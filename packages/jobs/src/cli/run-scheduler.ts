@@ -40,6 +40,7 @@ const jobs = createSchedulerJobs({
   insiderTradeFilingProvider: new SecEdgarFilingProvider({
     maxFilingsPerIssuer: config.secInsiderTrades.maxFilingsPerIssuer,
     requestDelayMs: config.secInsiderTrades.requestDelayMs,
+    requestTimeoutMs: config.secInsiderTrades.requestTimeoutMs,
     userAgent: config.secInsiderTrades.userAgent,
   }),
   openDartElestockProviderClient: createOpenDartElestockProviderClient({
@@ -117,6 +118,7 @@ function readConfig(env: NodeJS.ProcessEnv): SchedulerJobsConfig & {
   secInsiderTrades: SchedulerJobsConfig["secInsiderTrades"] & {
     maxFilingsPerIssuer: number;
     requestDelayMs: number;
+    requestTimeoutMs: number;
     userAgent: string | undefined;
   };
   openDartElestock: SchedulerJobsConfig["openDartElestock"] & {
@@ -159,6 +161,7 @@ function readConfig(env: NodeJS.ProcessEnv): SchedulerJobsConfig & {
       skipWeekends: (env.SEC_INSIDER_INGEST_SKIP_WEEKENDS ?? "0") !== "0",
       maxFilingsPerIssuer: parsePositiveInteger(env.SEC_INSIDER_INGEST_MAX_FILINGS_PER_ISSUER ?? "8", "SEC_INSIDER_INGEST_MAX_FILINGS_PER_ISSUER"),
       requestDelayMs: parsePositiveInteger(env.SEC_INSIDER_INGEST_REQUEST_DELAY_MS ?? "250", "SEC_INSIDER_INGEST_REQUEST_DELAY_MS"),
+      requestTimeoutMs: parsePositiveInteger(env.SEC_INSIDER_INGEST_REQUEST_TIMEOUT_MS ?? "10000", "SEC_INSIDER_INGEST_REQUEST_TIMEOUT_MS"),
       userAgent: emptyToUndefined(env.SEC_USER_AGENT),
     },
     openDartElestock: {

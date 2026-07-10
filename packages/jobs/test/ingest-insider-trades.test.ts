@@ -16,6 +16,11 @@ import {
   FixtureInsiderTradeFilingProvider,
   defaultInsiderTradeOwnershipXmlFilings,
 } from "../src/job-handlers/insider-trades/fixture-provider.js";
+import type {
+  InsiderTradeFilingProviderRunMetadata,
+  InsiderTradeFilingProviderWithRunMetadata,
+  InsiderTradeOwnershipXmlFiling,
+} from "@peak-detective/insider-trades";
 import { ingestInsiderTrades } from "../src/job-handlers/insider-trades/ingest-insider-trades.js";
 
 test("ingest-insider-trades stores parsed fixture filings and records job metadata", async () => {
@@ -164,6 +169,64 @@ test("ingest-insider-trades records failed job run when provider listing fails",
     status: "failed",
     processedCount: 0,
     errorSummary: "list_filings:provider_error",
+  });
+});
+
+test("ingest-insider-trades records provider metadata failures", async () => {
+  const insiderTransactionRepository = new InMemoryInsiderTransactionRepository();
+  const jobRunRepository = new InMemoryJobRunRepository();
+  const providerMetadata: InsiderTradeFilingProviderRunMetadata = {
+    source: "sec-edgar",
+    issuerCount: 1,
+    requestCount: 1,
+    providerFailureCount: 1,
+    skippedFilingCount: 0,
+    failures: [
+      {
+        stage: "issuer",
+        issuerCik: "0001045810",
+        issuerSymbol: "NVDA",
+        reason: "provider_error",
+        message: "SEC EDGAR submissions JSON did not match schema",
+      },
+    ],
+  };
+  const filingProvider: InsiderTradeFilingProviderWithRunMetadata = {
+    async listOwnershipXmlFilings(): Promise<InsiderTradeOwnershipXmlFiling[]> {
+      return [];
+    },
+    getLastRunMetadata() {
+      return providerMetadata;
+    },
+  };
+
+  const summary = await ingestInsiderTrades({
+    insiderTransactionRepository,
+    jobRunRepository,
+    filingProvider,
+    now: () => new Date("2026-06-25T01:00:00.000Z"),
+  });
+
+  expect(summary).toMatchObject({
+    status: "failed",
+    attemptedFilingCount: 0,
+    processedFilingCount: 0,
+    failureCount: 1,
+    providerMetadata: {
+      requestCount: 1,
+      providerFailureCount: 1,
+    },
+  });
+  expect(jobRunRepository.finishedRuns[0]).toMatchObject({
+    status: "failed",
+    errorSummary: "NVDA:provider_error",
+    metadata: {
+      failureCount: 1,
+      providerMetadata: {
+        requestCount: 1,
+        providerFailureCount: 1,
+      },
+    },
   });
 });
 

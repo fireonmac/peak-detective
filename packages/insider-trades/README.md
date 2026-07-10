@@ -8,7 +8,7 @@
 - OpenDART `elestock.json` 임원·주요주주 소유보고를 보유 증감 row로 정규화한다.
 - 화면 read model과 job 저장 입력이 같은 source 해석을 공유하게 한다.
 - 내부자 거래 전광판의 테마·issuer 목록을 제공해 화면 표시 대상과 scheduler 수집 대상이 같은 정의에서 파생되게 한다.
-- OpenDART 같은 source 호출은 queue를 직접 만들지 않고 provider 내부의 순차 실행 helper로 delay, timeout, 부분 실패 집계를 적용한다.
+- SEC와 OpenDART 같은 source 호출은 queue를 직접 만들지 않고 provider 내부의 순차 실행 helper로 delay, timeout, 부분 실패 집계를 적용한다.
 
 ## 경계
 
