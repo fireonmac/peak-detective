@@ -7,10 +7,10 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 5 |
-| 현재 목표 | 운영 환경 분리 및 scheduler 모니터링 기준 정리 |
+| 현재 목표 | 투자자 동향 요약 추가 및 디자인 시스템 테마 색상 통합 |
 | 활성 계획 | 없음 |
-| 대기 계획 | 없음 |
-| 마지막 완료 작업 | [Phase 5 Scheduler Monitoring v1](completed/2026-07-10-scheduler-monitoring-v1.md) |
+| 대기 계획 | [핵심 보유자 source ingest](pending/2026-07-11-beneficial-owner-source-ingest.md) |
+| 마지막 완료 작업 | [투자자 동향 수급 요약 및 디자인/테마 색상 통합](completed/2026-07-11-investor-flow-summary-redesign.md) |
 | 차단 사항 | 없음 |
 | 다음 작업 | scheduler status CLI 운영 확인 후 필요 시 화면 수집 상태 표시 검토 |
 

@@ -1,0 +1,60 @@
+---
+id: 2026-07-11-investor-flow-summary-redesign
+phase: 5
+status: completed
+created: 2026-07-11
+completed: 2026-07-11
+---
+
+# Phase 5 — 투자자 동향 수급 요약 및 디자인/테마 색상 통합
+
+## 작업 계약
+
+- 작업 ID: `2026-07-11-investor-flow-summary-redesign`
+- 현재 Phase: Phase 5
+- 통합 상태: 완료 (completed)
+- 목표: 시장 수급(투자자 동향) 페이지 하단에 선택 기간 동안의 투자자별 누적 수급 요약(매수, 매도, 순매수 대금 및 비중 게이지 바)을 추가하고, 상하단 디자인 및 색상 시스템을 전역 토큰(SSoT)으로 마이그레이션 및 가독성을 극대화한다.
+- 관련 컨텍스트: [디자인 기준](../../development/design.md), [개발 결정 D-030](../../development/decisions.md#d-030--시장-수급-및-내부자-거래-화면-디자인과-금융-색상-시스템-통합), [시장 수급 README](../../../apps/web/src/app/investor-flows/README.md)
+- 허용 변경 범위: `apps/web/src/app/investor-flows/`, `apps/web/src/app/globals.css`, `apps/web/src/app/insider-trades/_components/insider-trades-board-row.tsx`, `docs/development/decisions.md`
+- 변경 금지 범위: 수급 데이터 파싱 및 원천 계산 로직의 파괴적 변경
+- 완료 조건: 수급 요약 위젯 추가, 슬림 듀얼 게이지 바(h-[3px], 라이트 45%/다크 100% 불투명도) 적용, 상단 차트 다크모드 Slate 300 시인성 복원, globals.css 전역 up/down 변수 연동, 내부자 탭 연동, 린트 및 타입체크 완료.
+- 실행할 검증: `pnpm lint`, `pnpm typecheck`, `pnpm test`, 데스크톱/다크모드 수동 시각 검증
+- 결정 변경: `D-030` 개발 결정 추가.
+
+## 설계 및 구현 내용
+
+### 1. 전역 디자인 토큰화 (SSoT)
+- `globals.css`의 `@theme inline`, `:root`, `.dark`에 수급/금융 테마 전역 변수(`--up`, `--down`, `--chart-individual` 등)를 선언하여 100% 토큰화하고, 모든 하드코딩된 헥사코드를 소스코드에서 제거했습니다.
+
+### 2. 수급 요약 위젯 추가 및 색상 밸런스 조율
+- `investor-flow-summary.tsx` 를 새로 생성하여 요약 카드를 렌더링하고, 상승/매수(빨강), 하락/매도(파랑)의 금융 색상 대립을 텍스트 수치와 슬림 게이지 바에 온전히 살렸습니다.
+- 상단 차트와의 색상 충돌을 방지하기 위해 게이지 바를 `3px` 슬림 구조 및 `45%` 투명도로 톤 다운(라이트모드) 적용하고, 다크모드 시에는 배경 대비 시인성을 극대화하기 위해 `100%` 불투명도(`dark:bg-up` / `dark:bg-down`)로 오버라이드되도록 처리했습니다.
+
+### 3. 차트 다크모드 시인성 및 런타임 토큰 연동
+- Recharts SVG 내부에서 CSS 변수를 평가하지 못하는 렌더링 한계를 해소하기 위해, 차트 컴포넌트 마운트/옵저빙 시 `getComputedStyle`로 실시간 CSS 변수 헥사값을 직접 읽어와 Recharts에 명시적으로 바인딩하는 동적 테마 동기화 구조를 구축했습니다.
+- 다크모드에서 개인 막대가 검은 배경에 묻히는 가독성 한계를 해결하기 위해, 다크모드일 때 개인 막대 색상을 Slate 300(`#cbd5e1`)으로 반전 렌더링되게 설계했습니다.
+
+### 4. 내부자 매수·매도 거래 탭 색상 통일
+- `insider-trades-board-row.tsx` 내의 success/destructive 수치 색상도 전역 테마 토큰인 `text-up`/`text-down`으로 치환해 전체 앱의 금융 색상을 일관되게 단일화했습니다.
+
+## 검증 결과
+
+- **Lint 및 Typecheck**:
+  - `pnpm lint` ➡️ 통과 완료
+  - `pnpm typecheck` ➡️ 통과 완료
+- **Unit Test**:
+  - `investor-flow-board.test.tsx` ➡️ 누적 매수/매도 대금 및 렌더링 검증 완료
+
+## Acceptance
+
+- [x] 수급 요약 위젯 추가 및 선택된 기간의 누적 매수/매도/순매수 계산
+- [x] 게이지 바를 3px 슬림화 및 45% 투명도(다크모드 시 100% 불투명도)로 톤 다운하여 시각 충돌 해결
+- [x] globals.css에 수급/금융 테마 전역 변수 선언 및 100% 토큰화
+- [x] Recharts SVG의 CSS 변수 미평가 한계 해결을 위해 getComputedStyle 실시간 바인딩 구축
+- [x] 다크모드 시 개인 막대 색상을 Slate 300(#cbd5e1)으로 반전시켜 가독성 확보
+- [x] 내부자 거래 내역의 색상을 text-up/text-down 공통 테마로 통합
+- [x] 문서 harness, typecheck, lint가 완벽히 통과한다.
+
+## 남은 위험
+
+- 없음.
