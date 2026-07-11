@@ -120,6 +120,7 @@
 - 맥락: 24시간 구동 가능한 로컬 서버가 있고, 초기 제품 검증 단계에서 클라우드 운영 지식과 비용을 먼저 크게 늘리고 싶지 않다. 동시에 서버 OS 자체를 앱 의존성으로 오염시키지 않아야 한다.
 - 선택지: 클라우드 우선 배포 / 로컬 서버에 직접 설치 / Docker Compose 기반 로컬 운영 후 필요한 부분만 점진 이전
 - 결정: 초기 공개 운영은 로컬 서버의 Docker Compose 기반 `Local Production Compose`로 시작한다. web, PostgreSQL, Valkey/Redis, background job은 컨테이너로 격리하고, OS에는 Docker와 최소 운영 도구만 둔다.
+- 운영 wrapper는 dependency 변경과 Next.js cache 불일치를 숨기지 않도록 generated web runtime state를 재생성한다. dev `up/start`는 web 전용 `node_modules`와 `.next` volume을 제거하고 컨테이너 시작 시 `CI=true pnpm install --frozen-lockfile`을 실행한다. prod `up/start`는 web/scheduler image를 no-cache build로 갱신하고 Dockerfile install 단계도 `CI=true pnpm install --frozen-lockfile`로 실행한다. PostgreSQL과 Valkey data volume은 자동 제거하지 않는다.
 - 선택 이유: 제품 검증보다 DevOps 학습과 클라우드 선택이 앞서지 않게 한다. 로컬 운영에서 실제로 만나는 장애를 기준으로 web, DB, cache, job 중 필요한 부분만 클라우드나 managed service로 분리한다.
 - 경계: 데이터 손실과 secret 노출은 학습용 장애로 취급하지 않는다. `.env`는 git 밖에서 관리하고, PostgreSQL volume 백업, restart policy, healthcheck, 로그 확인 루틴은 Local Production Compose V0의 최소 범위에 포함한다.
 - 포기한 것: 초기부터 managed Postgres, managed Redis, cloud deploy, full CI/CD, observability stack을 모두 갖추는 것.

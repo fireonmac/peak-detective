@@ -2,7 +2,7 @@ services:
   web:
     build:
       target: workspace
-    command: ["pnpm", "--filter", "web", "exec", "next", "dev", "--hostname", "0.0.0.0"]
+    command: ["sh", "-lc", "CI=true pnpm install --frozen-lockfile && pnpm --filter web exec next dev --hostname 0.0.0.0"]
     environment:
       NODE_ENV: development
       WATCHPACK_POLLING: ${WATCHPACK_POLLING:-true}
