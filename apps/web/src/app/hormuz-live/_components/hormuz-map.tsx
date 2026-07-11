@@ -7,6 +7,7 @@ import { CircleMarker, MapContainer, Marker, Popup, TileLayer } from "react-leaf
 import { Button } from "@/components/ui/button.tsx";
 import { cn } from "@/lib/utils.ts";
 import type { HormuzVesselObservation } from "../_lib/data.ts";
+import { getHormuzSpeedState, knotsToKmh, type HormuzSpeedState } from "../_lib/speed.ts";
 
 const HORMUZ_CENTER = [26.56, 56.28] as [number, number];
 
@@ -142,20 +143,20 @@ function MapFrame({
         {vessels.map((vessel) => (
           <CircleMarker
             center={[vessel.latitude, vessel.longitude]}
-            fillColor={vesselColor(vessel.vesselClass)}
+            fillColor={vesselColor(getHormuzSpeedState(vessel.speedKnots))}
             fillOpacity={0.85}
             key={vessel.mmsi}
             pathOptions={{
               color: "var(--background)",
               weight: 1,
             }}
-            radius={vessel.vesselClass === "tanker" ? 7 : 6}
+            radius={6}
           >
             <Popup>
               <div className="grid gap-1 text-xs">
                 <strong>{vessel.vesselName ?? "이름 없음"}</strong>
                 <span>{vessel.vesselType ?? "선종 미상"}</span>
-                <span>{vessel.speedKnots === null ? "속도 없음" : `${vessel.speedKnots.toFixed(1)} knots`}</span>
+                <span>{formatVesselSpeed(vessel.speedKnots)}</span>
               </div>
             </Popup>
           </CircleMarker>
@@ -203,17 +204,23 @@ function HormuzLabels() {
   ));
 }
 
-function vesselColor(vesselClass: HormuzVesselObservation["vesselClass"]): string {
-  switch (vesselClass) {
-    case "tanker":
-      return "var(--chart-institution)";
-    case "lng_lpg":
-      return "var(--chart-foreign)";
-    case "cargo":
-      return "var(--chart-pension)";
-    case "other":
-      return "var(--chart-individual)";
-    case "unknown":
+function vesselColor(speedState: HormuzSpeedState): string {
+  switch (speedState) {
+    case "transit":
+      return "var(--up)";
+    case "slow":
+      return "var(--down)";
+    case "neutral":
       return "var(--muted-foreground)";
   }
+}
+
+function formatVesselSpeed(speedKnots: number | null): string {
+  const speedKmh = knotsToKmh(speedKnots);
+
+  if (speedKmh === null) {
+    return "속도 없음";
+  }
+
+  return `속도 ${speedKmh.toFixed(1)} km/h`;
 }

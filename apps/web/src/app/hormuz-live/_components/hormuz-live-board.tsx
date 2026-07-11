@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.tsx";
 import { formatKstDateTime } from "@/lib/format/date.ts";
 import type { HormuzLiveSnapshot } from "../_lib/data.ts";
+import { HORMUZ_SPEED_BASELINE_KMH, knotsToKmh } from "../_lib/speed.ts";
 
 const HormuzMap = dynamic(
   () => import("./hormuz-map.tsx").then((module) => module.HormuzMap),
@@ -19,13 +20,6 @@ const HormuzMap = dynamic(
     ),
   },
 );
-
-const HORMUZ_SPEED_BASELINE_KMH = {
-  stopped: 1,
-  slow: 4,
-  transit: 9,
-  smooth: 15,
-} as const;
 
 export function HormuzLiveBoard({ initialSnapshot }: { initialSnapshot: HormuzLiveSnapshot }) {
   const [queryClient] = useState(() => new QueryClient());
@@ -176,14 +170,6 @@ function SpeedBaselineHelp() {
 
 function formatLastUpdated(observedAt: string | null, receivedAt: string): string {
   return formatKstDateTime(new Date(observedAt ?? receivedAt));
-}
-
-function knotsToKmh(speedKnots: number | null): number | null {
-  if (speedKnots === null) {
-    return null;
-  }
-
-  return speedKnots * 1.852;
 }
 
 function formatKmhValue(speedKmh: number | null): string {
