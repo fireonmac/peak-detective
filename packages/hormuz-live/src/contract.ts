@@ -6,7 +6,7 @@ export type HormuzLiveFreshness = z.infer<typeof hormuzLiveFreshnessSchema>;
 export const hormuzVesselClassSchema = z.enum(["tanker", "lng_lpg", "cargo", "other", "unknown"]);
 export type HormuzVesselClass = z.infer<typeof hormuzVesselClassSchema>;
 
-export const hormuzLiveProviderSchema = z.enum(["fixture", "aisstream", "aishub", "disabled"]);
+export const hormuzLiveProviderSchema = z.enum(["fixture", "aisstream", "disabled"]);
 export type HormuzLiveProvider = z.infer<typeof hormuzLiveProviderSchema>;
 
 export const hormuzAisSourceRunStatusSchema = z.enum([

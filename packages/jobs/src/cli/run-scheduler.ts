@@ -176,7 +176,7 @@ function readConfig(env: NodeJS.ProcessEnv): SchedulerJobsConfig & {
       intervalMs: parsePositiveInteger(env.HORMUZ_AIS_WARM_INTERVAL_SECONDS ?? "90", "HORMUZ_AIS_WARM_INTERVAL_SECONDS") * 1000,
       collectionDurationMs: parsePositiveInteger(env.HORMUZ_AIS_COLLECTION_DURATION_SECONDS ?? "60", "HORMUZ_AIS_COLLECTION_DURATION_SECONDS") * 1000,
       aisStreamApiKey: emptyToUndefined(env.AISSTREAM_API_KEY),
-      bbox: parseHormuzAisBoundingBox(env.HORMUZ_AIS_BBOX ?? "26.05,55.55,26.95,56.95"),
+      bbox: parseHormuzAisBoundingBox(env.HORMUZ_AIS_BBOX ?? "24.4,54.7,27.4,58.2"),
     },
     investorFlow: {
       markets: investorFlowMarkets,

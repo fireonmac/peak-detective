@@ -17,6 +17,7 @@
 | D-022 | 무료 공개 source 우선으로 홈을 재정비한다 | 채택 | 국내 vendor 계약 또는 재표시 권한을 확보할 때 |
 | D-024 | 한국 반도체 전광판은 OpenDART 임원·주요주주 소유보고로 시작한다 | 채택 | 더 정확한 거래 주체 source 계약이 생길 때 |
 | D-025 | KRX 수급 데이터는 제한적 스크래핑 리스크를 감수하고 제품 후보로 진행한다 | 채택 | 차단·항의·트래픽 부담·상업 재표시 문제가 현실화될 때 |
+| D-026 | 호르무즈 실시간 지도는 source gate 통과 전 사용자 surface에서 제외한다 | 채택 | 분 단위 호르무즈 AIS coverage를 제공하는 합법 source 확보 |
 
 ## 결정 상세
 
@@ -151,6 +152,18 @@
 - 포기한 것: KRX 공식 라이선스나 vendor 계약이 생기기 전까지 risk-free source로 취급하는 것.
 - 재검토 트리거: KRX 차단, 로그인 정책 변경, 계정 제한, 비정상 트래픽 징후, 권리자 항의, 공개 배포 규모 확대, 유료화 또는 상업적 재표시 요구가 생길 때.
 - 검증 방법: 수집 cadence, 요청 수, 실패율, source 상태를 job run에 기록하고, UI는 지연·실패·결측을 숨기지 않는다.
+
+### D-026 — 호르무즈 실시간 지도는 source gate 통과 전 사용자 surface에서 제외한다
+
+- 날짜: 2026-07-12
+- 상태: 채택
+- 맥락: `/hormuz-live` V0 UI와 AISStream adapter 경계는 만들어졌지만, 무료 source gate에서 분 단위 호르무즈/Gulf/UAE 항만권 선박 좌표를 확보하지 못했다. AISStream은 API key, WebSocket, parser, 전세계 stream 수신이 정상인데도 600초 전세계 구독 후 로컬 bbox 필터링에서 호르무즈/Gulf/UAE 항만권은 0건이었다. AISHub는 contributor 조건상 현재 운영 조건과 맞지 않는다.
+- 선택지: 샘플·빈 지도라도 탭을 유지 / 실시간 지도 surface를 제거하고 내부 adapter만 보존 / 유료 AIS source 계약을 즉시 전제
+- 결정: 무료 또는 유료 source가 `계정 조건 → API 호출 성공 → 호르무즈 bbox 비어 있지 않음` source gate를 통과하기 전까지 `호르무즈 해협 실시간`은 사용자 네비게이션에서 제외한다. `/hormuz-live` route, AISStream adapter, provider-independent contract, 저장 경계는 future source 연결을 위해 보존한다.
+- 선택 이유: 사용자가 빈 지도나 fixture를 실시간 통행 상황으로 오해하면 제품 신뢰도가 훼손된다. 반면 adapter 경계를 유지하면 이후 합법 source가 생겼을 때 기존 scheduler/cache/summary 구조를 재사용할 수 있다.
+- 포기한 것: 무료 coverage가 없는 상태에서 “실시간” 탭을 제품 surface로 유지하는 것, MarineTraffic/VesselFinder scraping 또는 재표시, AISHub contributor 조건을 우회하는 구현.
+- 재검토 트리거: 호르무즈 bbox에서 분 단위 AIS 좌표를 안정적으로 제공하는 합법 source를 확보하거나, 제품 방향이 실시간 지도 대신 UKMTO/GFW/시장 proxy 기반 리스크 모니터로 명확히 전환될 때.
+- 검증 방법: source gate smoke 결과와 provider 조건을 실행 계획 또는 source decision에 기록하고, 통과 전에는 사용자-facing navigation에 추가하지 않는다.
 
 ## 새 결정 템플릿
 

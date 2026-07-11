@@ -31,6 +31,7 @@
 | H-023 | Small direct-to-main push는 lint gate를 요구한다 | 채택 | 직접 push가 충돌이나 검증 누락을 만들 때 |
 | H-024 | 구현·운영 변경 PR 완료는 completed 계획 기록을 동반한다 | 채택 | Small 구현 변경에서 plan 기록 비용이 반복적으로 과할 때 |
 | H-025 | 새 브랜치 구현은 계획 검토와 문서 커밋 뒤 시작한다 | 채택 | 계획 승인·문서 커밋 경계가 자동화 artifact로 대체될 때 |
+| H-026 | 외부 데이터 provider 구현 전 source gate를 먼저 통과한다 | 채택 | gate가 과도해 source spike 속도를 반복적으로 막을 때 |
 
 ## H-001 — 저장소 기반 portable harness
 
@@ -301,6 +302,19 @@
 - 재검토 트리거: task manifest나 PR 자동화가 계획 승인 상태와 docs-first commit을 기계적으로 기록하고, 대화 기반 승인 경계를 대체할 때.
 - 검증 방법: 작업 수행 규약과 AGENTS 진입점이 새 브랜치 Medium·Large 구현의 plan review와 docs-first commit 경계를 명시하고, `node scripts/harness/check-docs.mjs`로 문서 정합성을 확인한다.
 - 영향받는 adapter: Codex Desktop 작업 루프, 실행 계획 lifecycle, contextual commit 흐름, 문서 하네스.
+
+## H-026 — 외부 데이터 provider 구현 전 source gate를 먼저 통과한다
+
+- 날짜: 2026-07-12
+- 상태: 채택
+- 맥락: 호르무즈 AIS 대체 source 검토 중 AISHub가 contributor 조건에서 탈락해야 했는데, endpoint 형태를 먼저 보고 provider 구현 방향으로 들어가는 절차 누락이 있었다. 사용자가 다시 자격 조건 확인을 지적해야 했고, 불필요한 구현 diff와 검증 피로가 생겼다.
+- 선택지: 대화 관례로만 주의, provider마다 별도 승인 질문 추가, 작업 수행 규약의 외부 데이터 원칙을 source gate로 구체화.
+- 결정: 외부 데이터 provider는 adapter 구현 전에 최소 source gate를 통과해야 한다. 최소 gate는 계정·가입·라이선스 자격 조건, API 호출 성공, 제품 대상 범위의 실제 데이터 존재 여부다. 하나라도 실패하면 구현하지 않고 후보 제외로 기록한다.
+- 이유: 외부 데이터 제품은 코드 작성보다 이용 조건과 coverage가 먼저 실패하는 경우가 많다. gate를 먼저 두면 사용자가 같은 지적을 반복하지 않아도 되고, 실패한 source가 제품 UI에 실데이터처럼 섞이는 위험을 줄일 수 있다.
+- 포기한 것: endpoint 문서만 보고 일단 adapter를 만든 뒤 나중에 source 조건을 확인하는 속도.
+- 재검토 트리거: source spike용 disposable script조차 gate 문서화 때문에 과하게 느려지거나, 공식 sandbox/test dataset이 있어 구현 전 coverage 확인이 불가능한 provider를 반복적으로 다뤄야 할 때.
+- 검증 방법: 작업 수행 규약의 외부 데이터 원칙에 source gate 문구를 보존하고, source 실패는 active/completed plan 또는 관련 decision에 기록한다.
+- 영향받는 adapter: 작업 Intake, source spike, provider adapter 구현, PR 준비 흐름.
 
 ## 새 결정 템플릿
 

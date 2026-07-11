@@ -84,7 +84,7 @@ export function createSchedulerStatusCatalog(env: NodeJS.ProcessEnv): SchedulerS
           profile: {
             domain: "hormuz-live",
             category: "data-ingest",
-            source: "aisstream",
+            source: hormuzAisProvider,
             storage: "valkey",
             cadence: {
               kind: "interval",

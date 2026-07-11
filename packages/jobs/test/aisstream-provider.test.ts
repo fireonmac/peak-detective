@@ -47,8 +47,8 @@ test("collectAisStreamSnapshot subscribes to AISStream and returns normalized ob
     APIKey: "test-key",
     BoundingBoxes: [
       [
-        [26.05, 55.55],
-        [26.95, 56.95],
+        [24.4, 54.7],
+        [27.4, 58.2],
       ],
     ],
     FilterMessageTypes: [
