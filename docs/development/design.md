@@ -38,6 +38,7 @@ shadcn/ui는 기본 선택지가 아니라, 접근성·일관성 이득이 명�
 - Skeleton
 - Chart
 - Tabs
+- Table
 
 보류 후보:
 

@@ -47,6 +47,12 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-chart-individual: var(--chart-individual);
+  --color-chart-foreign: var(--chart-foreign);
+  --color-chart-institution: var(--chart-institution);
+  --color-chart-pension: var(--chart-pension);
 }
 
 :root {
@@ -84,6 +90,12 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --up: #16a34a;
+  --down: #3182f6;
+  --chart-individual: #475569;
+  --chart-foreign: #2563eb;
+  --chart-institution: #16a34a;
+  --chart-pension: #dc2626;
 }
 
 .dark {
@@ -119,6 +131,12 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --up: #22c55e;
+  --down: #3182f6;
+  --chart-individual: #cbd5e1;
+  --chart-foreign: #3b82f6;
+  --chart-institution: #22c55e;
+  --chart-pension: #ef4444;
 }
 
 @layer base {

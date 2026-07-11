@@ -1,6 +1,7 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs.tsx";
 import type { InvestorFlowBoard as InvestorFlowBoardModel } from "../_lib/data.ts";
 import { InvestorFlowChart } from "./investor-flow-chart.tsx";
+import { InvestorFlowSummary } from "./investor-flow-summary.tsx";
 
 export function InvestorFlowBoard({ board }: { board: InvestorFlowBoardModel }) {
   return (
@@ -17,6 +18,7 @@ export function InvestorFlowBoard({ board }: { board: InvestorFlowBoardModel }) 
       {board.status === "fresh" ? (
         <div className="p-4">
           <InvestorFlowChart board={board} />
+          <InvestorFlowSummary board={board} />
         </div>
       ) : (
         <div className="flex min-h-[260px] items-center justify-center px-4 py-10 text-sm font-medium text-muted-foreground">
