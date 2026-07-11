@@ -26,7 +26,6 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
     }
 
     const totalTraded = totalBuy + totalSell;
-    const buyRatio = totalTraded > 0 ? (totalBuy / totalTraded) * 100 : 50;
 
     return {
       key: investor.key,
@@ -34,7 +33,6 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
       totalBuy: hasData ? totalBuy : null,
       totalSell: hasData ? totalSell : null,
       totalNet: hasData ? totalNet : null,
-      buyRatio,
       totalTraded: hasData ? totalTraded : null,
     };
   });
@@ -44,20 +42,24 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
   const dateRangeLabel = firstDate && lastDate ? `${firstDate} ~ ${lastDate}` : "";
 
   return (
-    <div className="mt-8 border-t border-border/60 pt-6 space-y-4 text-sm">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-1">
-        <div className="space-y-0.5">
-          <h3 className="text-xs font-semibold text-foreground">기간 누적 수급</h3>
-          <p className="text-[10px] text-muted-foreground">선택된 기간 동안 누적된 매수/매도 대금 합산 정보입니다.</p>
-        </div>
+    <div className="mt-6 border-t border-border/70 pt-4 text-xs">
+      <div className="mb-2 flex flex-col gap-1 px-1 sm:flex-row sm:items-baseline sm:justify-between">
+        <h3 className="font-semibold text-foreground">기간 누적 수급</h3>
         {dateRangeLabel && (
-          <span className="inline-flex items-center text-[10px] font-medium text-muted-foreground font-mono">
+          <span className="font-mono text-[11px] font-medium text-muted-foreground">
             {`${dateRangeLabel} (${board.period.label})`}
           </span>
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+      <div className="overflow-hidden rounded-md border border-border/60 bg-background">
+        <div className="hidden grid-cols-[minmax(92px,1fr)_minmax(104px,0.9fr)_repeat(3,minmax(92px,0.8fr))] border-b border-border/50 bg-muted/20 px-3 py-2 text-[10px] font-semibold text-muted-foreground sm:grid">
+          <span>주체</span>
+          <span className="text-right">순매수</span>
+          <span className="text-right">매수</span>
+          <span className="text-right">매도</span>
+          <span className="text-right">거래대금</span>
+        </div>
         {summary.map((item) => {
           const isNetPositive = item.totalNet !== null && item.totalNet > 0;
           const isNetNegative = item.totalNet !== null && item.totalNet < 0;
@@ -82,63 +84,29 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
           return (
             <div
               key={item.key}
-              className="rounded-lg border border-border/60 bg-muted/10 p-3.5 space-y-3"
+              className="grid gap-2 border-t border-border/40 px-3 py-2.5 first:border-t-0 sm:grid-cols-[minmax(92px,1fr)_minmax(104px,0.9fr)_repeat(3,minmax(92px,0.8fr))] sm:items-center sm:gap-3"
             >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className="h-2 w-2 rounded-[2px]"
-                    style={{ backgroundColor: indicatorColor }}
-                  />
-                  <span className="text-xs font-semibold text-foreground/90">
-                    {item.label}
-                  </span>
-                </div>
-                {item.totalTraded !== null && (
-                  <span className="text-[9px] text-muted-foreground/60 font-mono">
-                    {`거래 ${Math.round(item.totalTraded).toLocaleString("ko-KR")}억`}
-                  </span>
-                )}
+              <div className="flex items-center gap-1.5">
+                <span
+                  className="h-2 w-2 rounded-[2px]"
+                  style={{ backgroundColor: indicatorColor }}
+                />
+                <span className="font-semibold text-foreground/90">{item.label}</span>
               </div>
 
-              <div className="space-y-2.5">
-                <div className="flex items-baseline justify-between">
-                  <span className="text-[10px] text-muted-foreground">누적 순매수</span>
-                  <div className={`text-sm tabular-nums ${netColorClass}`}>
-                    {item.totalNet !== null
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:contents">
+                <SummaryAmount
+                  className={`text-sm sm:text-xs ${netColorClass}`}
+                  label="순매수"
+                  value={
+                    item.totalNet !== null
                       ? `${netSign}${Math.round(item.totalNet).toLocaleString("ko-KR")}억`
-                      : "-"}
-                  </div>
-                </div>
-
-                {item.totalBuy !== null && item.totalSell !== null && (
-                  <div className="space-y-1.5 pt-2 border-t border-border/30">
-                    <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground/80">
-                      <span>
-                        {`매수 ${Math.round(item.totalBuy).toLocaleString("ko-KR")}억`}
-                      </span>
-                      <span>
-                        {`매도 ${Math.round(item.totalSell).toLocaleString("ko-KR")}억`}
-                      </span>
-                    </div>
-                    <div className="relative h-[3px] w-full bg-muted/40 rounded-full overflow-hidden flex">
-                      <div
-                        className="h-full bg-up/45 dark:bg-up transition-all duration-300"
-                        style={{ width: `${item.buyRatio}%` }}
-                        title={`매수 비중: ${item.buyRatio.toFixed(1)}%`}
-                      />
-                      <div
-                        className="h-full bg-down/45 dark:bg-down transition-all duration-300 flex-1"
-                        title={`매도 비중: ${(100 - item.buyRatio).toFixed(1)}%`}
-                      />
-                    </div>
-
-                    <div className="flex justify-between text-[8px] text-muted-foreground/50 font-mono px-0.5">
-                      <span>{`${item.buyRatio.toFixed(0)}%`}</span>
-                      <span>{`${(100 - item.buyRatio).toFixed(0)}%`}</span>
-                    </div>
-                  </div>
-                )}
+                      : "-"
+                  }
+                />
+                <SummaryAmount label="매수" value={formatEokKrw(item.totalBuy)} />
+                <SummaryAmount label="매도" value={formatEokKrw(item.totalSell)} />
+                <SummaryAmount label="거래대금" value={formatEokKrw(item.totalTraded)} />
               </div>
             </div>
           );
@@ -146,4 +114,33 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
       </div>
     </div>
   );
+}
+
+function SummaryAmount({
+  className = "text-foreground/85",
+  label,
+  value,
+}: {
+  className?: string;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex items-baseline justify-between gap-2 sm:block sm:text-right">
+      <span className="text-[10px] font-medium text-muted-foreground sm:hidden">
+        {label}
+      </span>
+      <span className={`font-mono font-semibold tabular-nums ${className}`}>
+        {value}
+      </span>
+    </div>
+  );
+}
+
+function formatEokKrw(value: number | null): string {
+  if (value === null) {
+    return "-";
+  }
+
+  return `${Math.round(value).toLocaleString("ko-KR")}억`;
 }

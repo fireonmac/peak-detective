@@ -118,7 +118,8 @@ test("investor flow board renders summary with accumulated amounts when fresh", 
   expect(html).toContain("기간 누적 수급");
   expect(html).toContain("2026-07-10 ~ 2026-07-11");
 
-  expect(html).toContain("누적 순매수");
+  expect(html).toContain("순매수");
+  expect(html).toContain("거래대금");
   expect(html).toContain("+50억");
   expect(html).toContain("220억");
   expect(html).toContain("170억");
@@ -175,7 +176,8 @@ test("investor flow board summary treats sell or net values as available data", 
   });
 
   expect(html).toContain("-90억");
-  expect(html).toContain("매도 90억");
+  expect(html).toContain("매도");
+  expect(html).toContain("90억");
 });
 
 async function renderBoardToHtml(board: InvestorFlowBoardModel): Promise<string> {
