@@ -47,7 +47,7 @@ test("SEC EDGAR provider reads recent Form 4 ownership XML filings", async () =>
   });
 });
 
-test("SEC EDGAR provider builds ownership XML URLs from the filing accession CIK", async () => {
+test("SEC EDGAR provider builds ownership XML URLs from the issuer CIK", async () => {
   const requests: Array<{ headers: unknown; url: string }> = [];
   const provider = new SecEdgarFilingProvider({
     issuers: [{ issuerCik: "0001045810", symbol: "NVDA", displayName: "NVIDIA" }],
@@ -77,7 +77,41 @@ test("SEC EDGAR provider builds ownership XML URLs from the filing accession CIK
   await provider.listOwnershipXmlFilings();
 
   expect(requests[1]?.url).toBe(
-    "https://www.sec.gov/Archives/edgar/data/1199039/000119903926000009/wk-form4_1782767219.xml",
+    "https://www.sec.gov/Archives/edgar/data/1045810/000119903926000009/wk-form4_1782767219.xml",
+  );
+});
+
+test("SEC EDGAR provider keeps agent-filed ownership forms under the issuer archive path", async () => {
+  const requests: Array<{ headers: unknown; url: string }> = [];
+  const provider = new SecEdgarFilingProvider({
+    issuers: [{ issuerCik: "0001652044", symbol: "GOOGL", displayName: "Alphabet" }],
+    maxFilingsPerIssuer: 1,
+    requestDelayMs: 0,
+    fetch: async (url, init) => {
+      requests.push({ headers: init?.headers, url: String(url) });
+
+      if (String(url).includes("/submissions/")) {
+        return jsonResponse({
+          filings: {
+            recent: {
+              accessionNumber: ["0001193125-26-296465"],
+              acceptanceDateTime: ["2026-07-06T21:46:07.000Z"],
+              filingDate: ["2026-07-06"],
+              form: ["4"],
+              primaryDocument: ["xslF345X06/ownership.xml"],
+            },
+          },
+        });
+      }
+
+      return textResponse(mixedSecForm4OwnershipXmlFixture);
+    },
+  });
+
+  await provider.listOwnershipXmlFilings();
+
+  expect(requests[1]?.url).toBe(
+    "https://www.sec.gov/Archives/edgar/data/1652044/000119312526296465/ownership.xml",
   );
 });
 

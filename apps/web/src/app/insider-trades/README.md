@@ -41,6 +41,7 @@ V0는 [D-024]에 따라 한국 OpenDART 임원·주요주주 소유 증감과 �
   - AI 플랫폼: Microsoft, Alphabet, Meta, Amazon
   - 정유/에너지: Exxon Mobil, Chevron, ConocoPhillips, Occidental Petroleum, Valero Energy
 - 표시 거래: 조회한 non-derivative transaction을 모두 전광판 행으로 표시한다.
+- 표시 기간: 화면은 저장 DB에서 거래일 기준 최근 1년 window를 조회하고, 표 하단에 기준 기간을 작은 meta로 표시한다.
 - 적격 거래: 보통주 거래 코드 `S`, 처분 코드 `D`, 수량·가격이 있는 매도와 거래 코드 `P` 매수
 - 제외 거래: `F`, `A`, `G`, `M` 등 세금 원천징수, 보상, 증여, 행사 맥락. 행에는 짧은 제외 사유 라벨만 표시한다.
 - 거래일은 `오늘`, `N일 전`, `N년 전`처럼 상대 시간으로 표시하고 hover/focus에서 정확한 날짜를 표시한다.

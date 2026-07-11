@@ -182,6 +182,42 @@ const repository = new InMemoryInsiderTransactionRepository([
       securityTitle: "Stock Option",
     }),
   }),
+  row({
+    filing: sourceFiling({
+      id: "sec-xom-filing-1",
+      issuerCik: "0000034088",
+      accessionNumber: "0000034088-26-000052",
+      filedAt: new Date("2026-03-17T00:00:00.000Z"),
+      receivedAt: new Date("2026-03-17T21:05:00.000Z"),
+      sourceUrl:
+        "https://www.sec.gov/Archives/edgar/data/34088/000003408826000052/form4.xml",
+      metadata: {
+        issuerName: "EXXON MOBIL CORP",
+        issuerTradingSymbol: "XOM",
+      },
+    }),
+    transaction: transaction({
+      id: "sec-xom-sale",
+      sourceFilingId: "sec-xom-filing-1",
+      transactionId: "owner:2026-03-16:S:0",
+      transactionDate: new Date("2026-03-16T00:00:00.000Z"),
+      reportingOwnerName: "Talley Darrin L",
+      reportingOwnerRelationship: {
+        isDirector: false,
+        isOfficer: true,
+        isTenPercentOwner: false,
+        isOther: false,
+        officerTitle: "VP - Upstream",
+        otherText: null,
+      },
+      transactionCode: "S",
+      acquiredDisposedCode: "D",
+      category: "eligible_sale",
+      plannedStatus: "unknown",
+      shares: "1080.00000000",
+      pricePerShare: "155.49500000",
+    }),
+  }),
 ]);
 
 export function createTestInsiderBoardService(theme: ThemeTab) {
@@ -189,6 +225,7 @@ export function createTestInsiderBoardService(theme: ThemeTab) {
     issuers: theme.issuers,
     maxRows: 50,
     now: () => testObservedAt,
+    windowDays: 365,
     ...(theme.source === "dart"
       ? {
           source: openDartElestockSource,

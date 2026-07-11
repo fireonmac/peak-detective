@@ -108,7 +108,7 @@ pnpm ops:dev:start
 
 `pnpm ops:dev:start`는 `.env.dev`가 없으면 `.env.dev.example`에서 생성하고, config 검증 후 `peak-detective-dev` compose project에서 web, postgres, valkey만 띄웁니다. scheduler는 기본 실행 대상이 아닙니다.
 
-development web은 `docker-compose.dev.yml` override를 통해 `next dev`로 실행됩니다. repository source가 `/app`에 bind mount되므로 코드 변경이 dev web 컨테이너에 즉시 반영됩니다. dev 전용 `node_modules`와 `.next` cache는 compose project별 Docker volume에 보관합니다.
+development web은 `docker-compose.dev.yml` override를 통해 `next dev`로 실행됩니다. repository source가 `/app`에 bind mount되므로 코드 변경이 dev web 컨테이너에 즉시 반영됩니다. dev 전용 `node_modules`와 `.next` cache는 compose project별 Docker volume에 보관합니다. `pnpm ops:dev:start`와 web을 포함한 `pnpm ops:dev:up`은 오래된 CSS asset을 피하기 위해 dev web `.next` cache를 먼저 비운 뒤 web을 다시 띄웁니다.
 
 `pnpm ops:dev:up`과 `pnpm ops:dev:start`는 web service가 대상에 포함되면 web 컨테이너를 멈추고 제거한 뒤 `peak-detective-dev_web-node-modules`, `peak-detective-dev_web-next-cache` volume을 제거합니다. 새 web 컨테이너는 시작할 때 `CI=true pnpm install --frozen-lockfile`을 먼저 실행하고 나서 `next dev`를 띄웁니다. 이 동작은 package 추가와 lockfile 변경이 컨테이너의 오래된 `node_modules` volume에 가려지는 문제와 stale `.next` cache 문제를 피하기 위한 것입니다. PostgreSQL과 Valkey data volume은 제거하지 않습니다.
 
@@ -133,6 +133,12 @@ curl http://localhost:${WEB_HOST_PORT:-3000}/api/health
 production `scheduler`는 같은 Compose stack 안에서 별도 컨테이너로 실행됩니다. market strip latest cache warmup, KOSPI·KOSDAQ 수급 일일 수집, SEC 내부자 거래 수집, OpenDART 임원·주요주주 소유보고 수집, job run retention cleanup을 하나의 실행기에서 관리합니다.
 
 development `scheduler`는 기본 비활성화되어 있습니다. development에서 외부 source 호출이 필요한 경우 단발 job만 명시적으로 실행합니다.
+
+로컬 dev DB에 live SEC 내부자 거래를 한 번 채우려면 fixture command가 아니라 다음 명령을 사용합니다.
+
+```bash
+pnpm ops:dev:job insider-trades-sec
+```
 
 여러 job이 같은 tick에 due 되면 priority와 registry 등록 순서대로 순차 실행합니다. due 목록은 DB에 pending queue로 저장하지 않고 process memory에서만 다룹니다. 같은 job 중복 실행은 PostgreSQL advisory lock으로 skip하고, 결과는 `job_runs`와 `job_status`에 기록합니다.
 

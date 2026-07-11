@@ -178,18 +178,24 @@ function runDevJob(target, envFile, args) {
   }
 
   const [job, ...jobArgs] = args;
-  if (job !== "market-strip") {
-    fail("Supported dev jobs: market-strip");
+  const scriptsByJob = {
+    "market-strip": "market-strip:warm",
+    "insider-trades-sec": "ingest-insider-trades:sec",
+  };
+  const script = scriptsByJob[job];
+  if (script === undefined) {
+    fail("Supported dev jobs: market-strip, insider-trades-sec");
   }
 
   runCompose("dev", envFile, true, [
     "run",
     "--rm",
+    "--build",
     "scheduler",
     "pnpm",
     "--filter",
     "@peak-detective/jobs",
-    "market-strip:warm",
+    script,
     ...jobArgs,
   ]);
 }

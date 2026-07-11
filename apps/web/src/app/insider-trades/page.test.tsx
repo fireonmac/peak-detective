@@ -98,6 +98,8 @@ test("insider trades content renders Korean semiconductor rows by default", asyn
   expect(html).toContain("grid-cols-[minmax(150px,1.15fr)_minmax(260px,2fr)_minmax(120px,0.85fr)_minmax(110px,0.65fr)_minmax(86px,0.45fr)]");
   expect(html).toContain("sticky top-0");
   expect(html).toContain("종목");
+  expect(html).toContain("거래일 기준 최근 1년 (2025년 7월 05일~2026년 7월 05일)");
+  expect(html.indexOf("거래일 기준 최근 1년")).toBeGreaterThan(html.indexOf("홍길동"));
   expect(html).toContain("홍길동");
   expect(html).toContain("대표이사");
   expect(html).toContain("규모");
@@ -182,7 +184,11 @@ test("insider trades content can filter the board by ticker inside a theme", asy
   expect(html).not.toContain(">전체<");
   expect(html).toContain("엑슨모빌");
   expect(html).toContain("XOM");
-  expect(html).toContain("표시할 거래 없음");
+  expect(html).toContain("Talley Darrin L");
+  expect(html).toContain("매도");
+  expect(html).toContain("16.8만 달러");
+  expect(html).toContain("2026년 3월 16일");
+  expect(html).not.toContain("표시할 거래 없음");
   expect(html).not.toContain("최근 조회한 Form 4 범위 안에서 원장에 표시할 매수·매도 거래가 없습니다.");
   expect(html).not.toContain("최근 Form 4 확인 대상 없음 · 보상·세금 원천징수·옵션 행사는 제외 기준");
   expect(html).not.toContain("SEC Form 4 · 내부자 매수·매도 표시 · 투자 판단 아님 · 최근 Form 4 확인 대상 없음");

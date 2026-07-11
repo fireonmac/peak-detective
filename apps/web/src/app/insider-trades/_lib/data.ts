@@ -7,11 +7,14 @@ import {
   createStoredInsiderSaleBoardFailure,
   createStoredInsiderSaleBoardService,
   openDartElestockSource,
+  secEdgarSource,
   type InsiderSaleBoard,
   type StoredInsiderSaleBoardServiceOptions,
 } from "@peak-detective/insider-trades";
 import type { ThemeTab } from "./config.ts";
 import { createTestInsiderBoardService } from "./test-fixtures.ts";
+
+const insiderBoardWindowDays = 365;
 
 export async function getInsiderSaleBoard(theme: ThemeTab): Promise<InsiderSaleBoard> {
   if (process.env.NODE_ENV === "test") {
@@ -35,6 +38,8 @@ async function getStoredSecInsiderSaleBoard(theme: ThemeTab): Promise<InsiderSal
       {
         issuers: theme.issuers,
         maxRows: 50,
+        source: secEdgarSource,
+        windowDays: insiderBoardWindowDays,
       },
     );
 
@@ -68,6 +73,7 @@ function openDartStoredBoardOptions(theme: ThemeTab): StoredInsiderSaleBoardServ
   return {
     issuers: theme.issuers,
     maxRows: 50,
+    windowDays: insiderBoardWindowDays,
     source: openDartElestockSource,
     boardId: "dart-elestock-board",
     statusLabels: {

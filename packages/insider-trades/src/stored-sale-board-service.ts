@@ -69,6 +69,8 @@ export function createStoredInsiderSaleBoardService(
           status: rows.length > 0 ? "fresh" : "missing",
           statusLabel: rows.length > 0 ? labels.status.fresh : labels.status.missing,
           observedAt,
+          observedFrom,
+          windowDays,
           sourceLabel: labels.source.fresh,
           failureMessage: null,
           summary: summaryFor(rowsWithFilings, rows.length),
@@ -234,12 +236,15 @@ function failedBoard(
   options: StoredInsiderSaleBoardServiceOptions = { issuers: [] },
 ): InsiderSaleBoard {
   const labels = boardLabels(options);
+  const windowDays = options.windowDays ?? 90;
 
   return insiderSaleBoardSchema.parse({
     id: options.boardId ?? "insider-sale-board",
     status: "failed",
     statusLabel: labels.status.failed,
     observedAt,
+    observedFrom: subtractDays(observedAt, windowDays),
+    windowDays,
     sourceLabel: labels.source.failed,
     failureMessage: error instanceof Error ? error.message : "Unknown insider transaction DB error",
     summary: emptySummary(),

@@ -11,6 +11,8 @@ import type { InsiderTradeRadarIssuer } from "./radar-service.ts";
 import { runSequentialTasks } from "@peak-detective/task-runner";
 import { z } from "zod";
 
+export const secEdgarSource = "sec-edgar";
+
 export interface SecEdgarFilingProviderOptions {
   issuers?: readonly InsiderTradeRadarIssuer[];
   fetch?: typeof fetch;
@@ -93,7 +95,7 @@ export class SecEdgarFilingProvider implements InsiderTradeFilingProviderWithRun
     );
 
     this.lastRunMetadata = {
-      source: "sec-edgar",
+      source: secEdgarSource,
       issuerCount: this.issuers.length,
       requestCount,
       providerFailureCount: issuerFailures.length,
@@ -140,7 +142,7 @@ export class SecEdgarFilingProvider implements InsiderTradeFilingProviderWithRun
         const ownershipXml = await this.fetchText(candidate.sourceUrl, context.signal);
 
         return {
-          source: "sec-edgar",
+          source: secEdgarSource,
           accessionNumber: candidate.accessionNumber,
           sourceUrl: candidate.sourceUrl,
           filedAt: candidate.filedAt,
@@ -292,19 +294,9 @@ function ownershipXmlUrl(
   accessionNumber: string,
   primaryDocument: string,
 ): string {
-  const cikPath = filingCikPath(accessionNumber) ?? String(Number(issuerCik));
+  const cikPath = String(Number(issuerCik));
   const accessionPath = accessionNumber.replaceAll("-", "");
   return `https://www.sec.gov/Archives/edgar/data/${cikPath}/${accessionPath}/${rawXmlDocumentName(primaryDocument)}`;
-}
-
-function filingCikPath(accessionNumber: string): string | null {
-  const [filingCik] = accessionNumber.split("-");
-
-  if (filingCik === undefined || !/^\d+$/.test(filingCik)) {
-    return null;
-  }
-
-  return String(Number(filingCik));
 }
 
 function rawXmlDocumentName(primaryDocument: string): string {
