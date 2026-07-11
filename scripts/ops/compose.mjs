@@ -78,10 +78,11 @@ function runUp(target, envFile, services) {
     : target === "dev"
       ? ["web", "postgres", "valkey"]
       : [];
+  const clearedDevWebNextCache = clearDevWebNextCacheIfNeeded(target, envFile, requestedServices);
   runCompose(target, envFile, target === "prod", [
     "up",
     "-d",
-    "--build",
+    ...(clearedDevWebNextCache ? [] : ["--build"]),
     "--remove-orphans",
     ...requestedServices,
   ]);
@@ -96,14 +97,34 @@ function runStart(target, envFile, services) {
     : target === "dev"
       ? ["web", "postgres", "valkey"]
       : [];
+  const clearedDevWebNextCache = clearDevWebNextCacheIfNeeded(target, envFile, requestedServices);
   runComposeStep(target, envFile, includeScheduler, [
     "up",
     "-d",
-    "--build",
+    ...(clearedDevWebNextCache ? [] : ["--build"]),
     "--remove-orphans",
     ...requestedServices,
   ]);
   runCompose(target, envFile, includeScheduler, ["ps"]);
+}
+
+function clearDevWebNextCacheIfNeeded(target, envFile, services) {
+  if (target !== "dev" || !services.includes("web")) {
+    return false;
+  }
+
+  console.log("Clearing dev web Next.js cache...");
+  runComposeStep("dev", envFile, false, [
+    "run",
+    "--rm",
+    "--no-deps",
+    "--build",
+    "web",
+    "sh",
+    "-lc",
+    "find /app/apps/web/.next -mindepth 1 -maxdepth 1 -exec rm -rf {} +",
+  ]);
+  return true;
 }
 
 function runDown(target, envFile, services) {
@@ -120,18 +141,24 @@ function runDevJob(target, envFile, args) {
   }
 
   const [job, ...jobArgs] = args;
-  if (job !== "market-strip") {
-    fail("Supported dev jobs: market-strip");
+  const scriptsByJob = {
+    "market-strip": "market-strip:warm",
+    "insider-trades-sec": "ingest-insider-trades:sec",
+  };
+  const script = scriptsByJob[job];
+  if (script === undefined) {
+    fail("Supported dev jobs: market-strip, insider-trades-sec");
   }
 
   runCompose("dev", envFile, true, [
     "run",
     "--rm",
+    "--build",
     "scheduler",
     "pnpm",
     "--filter",
     "@peak-detective/jobs",
-    "market-strip:warm",
+    script,
     ...jobArgs,
   ]);
 }

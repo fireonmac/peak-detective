@@ -60,6 +60,8 @@ export const insiderSaleBoardSchema = z.object({
   status: insiderSaleBoardStatusSchema,
   statusLabel: z.string(),
   observedAt: z.date(),
+  observedFrom: z.date().optional(),
+  windowDays: z.number().int().positive().optional(),
   sourceLabel: z.string(),
   failureMessage: z.string().nullable(),
   summary: insiderSaleBoardSummarySchema,

@@ -8,6 +8,7 @@
   },
   "scripts": {
     "ingest-insider-trades:fixture": "tsx src/cli/ingest-insider-trades.ts",
+    "ingest-insider-trades:sec": "tsx src/cli/ingest-sec-insider-trades.ts",
     "ingest-opendart-elestock": "tsx src/cli/ingest-opendart-elestock.ts",
     "ingest-investor-flows:pykrx": "tsx src/cli/ingest-investor-flows.ts",
     "scheduler": "tsx src/cli/run-scheduler.ts",

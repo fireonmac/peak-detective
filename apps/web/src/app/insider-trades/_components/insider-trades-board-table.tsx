@@ -1,5 +1,6 @@
 import type { InsiderSaleBoard } from "@peak-detective/insider-trades";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
+import { formatKstDate } from "@/lib/format/date.ts";
 import { cn } from "@/lib/utils.ts";
 import type { BoardIssuer } from "../_lib/config.ts";
 import { rowsForBoard } from "../_lib/view-model.ts";
@@ -29,6 +30,8 @@ export async function BoardTable({
       ) : (
         <BoardRows gridClassName={boardGridColumns} rows={rows} />
       )}
+
+      <BoardWindowFooter board={board} />
     </BoardTableFrame>
   );
 }
@@ -55,8 +58,36 @@ export function BoardTableSkeleton() {
           </div>
         ))}
       </div>
+      <div className="border-t border-border bg-background px-4 py-2 sm:px-5">
+        <Skeleton className="ml-auto h-2.5 w-72 rounded-sm" />
+      </div>
     </BoardTableFrame>
   );
+}
+
+function BoardWindowFooter({ board }: { board: InsiderSaleBoard }) {
+  const observedFrom = board.observedFrom;
+  const windowDays = board.windowDays;
+  const windowLabel = windowDays === undefined
+    ? "거래일 기준 저장 원장"
+    : `거래일 기준 최근 ${formatWindowDays(windowDays)}`;
+  const footerLabel = observedFrom === undefined
+    ? windowLabel
+    : `${windowLabel} (${formatKstDate(observedFrom)}~${formatKstDate(board.observedAt)})`;
+
+  return (
+    <div className="border-t border-border bg-background px-4 py-2 text-right text-[11px] leading-4 text-muted-foreground/80 sm:px-5">
+      {footerLabel}
+    </div>
+  );
+}
+
+function formatWindowDays(windowDays: number): string {
+  if (windowDays === 365) {
+    return "1년";
+  }
+
+  return `${windowDays}일`;
 }
 
 function BoardTableFrame({ children }: { children: React.ReactNode }) {
