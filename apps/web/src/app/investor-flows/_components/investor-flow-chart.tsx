@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -15,26 +16,64 @@ import {
 } from "@/components/ui/chart.tsx";
 import type { InvestorFlowBoard } from "../_lib/data.ts";
 
-const chartConfig = {
-  individual: {
-    label: "개인",
-    color: "#111827",
-  },
-  foreign: {
-    label: "외국인",
-    color: "#2563eb",
-  },
-  institution_total: {
-    label: "기관",
-    color: "#16a34a",
-  },
-  pension: {
-    label: "연기금등",
-    color: "#dc2626",
-  },
-} satisfies ChartConfig;
-
 export function InvestorFlowChart({ board }: { board: InvestorFlowBoard }) {
+  // Read and sync colors directly from CSS variables to enforce SSoT
+  const [colors, setColors] = useState({
+    individual: "#475569",
+    foreign: "#2563eb",
+    institution_total: "#16a34a",
+    pension: "#dc2626",
+  });
+
+  useEffect(() => {
+    const getCssVar = (name: string) => {
+      if (typeof window !== "undefined") {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+      return "";
+    };
+
+    const syncColors = () => {
+      setColors({
+        individual: getCssVar("--chart-individual") || "#475569",
+        foreign: getCssVar("--chart-foreign") || "#2563eb",
+        institution_total: getCssVar("--chart-institution") || "#16a34a",
+        pension: getCssVar("--chart-pension") || "#dc2626",
+      });
+    };
+
+    // Initial sync on mount
+    syncColors();
+
+    // Re-sync dynamically on theme toggles (class changes)
+    const observer = new MutationObserver(syncColors);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const chartConfig = {
+    individual: {
+      label: "개인",
+      color: colors.individual,
+    },
+    foreign: {
+      label: "외국인",
+      color: colors.foreign,
+    },
+    institution_total: {
+      label: "기관",
+      color: colors.institution_total,
+    },
+    pension: {
+      label: "연기금등",
+      color: colors.pension,
+    },
+  } satisfies ChartConfig;
+
   const chartData = board.rows.map((row) => ({
     observedOn: row.observedOn.slice(5),
     individual: row.values.individual.netBuyAmountEokKrw,
@@ -44,7 +83,7 @@ export function InvestorFlowChart({ board }: { board: InvestorFlowBoard }) {
   const rowsByLabel = new Map(board.rows.map((row) => [row.observedOn.slice(5), row]));
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <ChartContainer
         className="h-[320px] w-full aspect-auto"
         config={chartConfig}
@@ -74,6 +113,7 @@ export function InvestorFlowChart({ board }: { board: InvestorFlowBoard }) {
               <InvestorFlowTooltip
                 active={active}
                 board={board}
+                chartColors={colors}
                 label={label}
                 rowsByLabel={rowsByLabel}
               />
@@ -83,7 +123,7 @@ export function InvestorFlowChart({ board }: { board: InvestorFlowBoard }) {
           {board.investors.map((investor) => (
             <Bar
               dataKey={investor.key}
-              fill={`var(--color-${investor.key})`}
+              fill={colors[investor.key as keyof typeof colors]}
               key={investor.key}
               maxBarSize={18}
               name={investor.label}
@@ -97,7 +137,7 @@ export function InvestorFlowChart({ board }: { board: InvestorFlowBoard }) {
           <div className="inline-flex items-center gap-1.5" key={investor.key}>
             <span
               className="h-2.5 w-2.5 rounded-[2px]"
-              style={{ backgroundColor: chartConfig[investor.key]?.color }}
+              style={{ backgroundColor: colors[investor.key as keyof typeof colors] }}
             />
             <span>{investor.label}</span>
           </div>
@@ -110,11 +150,13 @@ export function InvestorFlowChart({ board }: { board: InvestorFlowBoard }) {
 function InvestorFlowTooltip({
   active,
   board,
+  chartColors,
   label,
   rowsByLabel,
 }: {
   active?: boolean;
   board: InvestorFlowBoard;
+  chartColors: Record<string, string>;
   label?: string | number;
   rowsByLabel: Map<string, InvestorFlowBoard["rows"][number]>;
 }) {
@@ -139,7 +181,7 @@ function InvestorFlowTooltip({
                 <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                   <span
                     className="h-2.5 w-2.5 rounded-[2px]"
-                    style={{ backgroundColor: chartConfig[investor.key]?.color }}
+                    style={{ backgroundColor: chartColors[investor.key] }}
                   />
                   {investor.label}
                 </span>
@@ -148,8 +190,8 @@ function InvestorFlowTooltip({
                 </span>
               </div>
               <div className="flex justify-end gap-3 font-mono tabular-nums text-muted-foreground">
-                <span>매수 {formatEokKrw(value.buyAmountEokKrw)}</span>
-                <span>매도 {formatEokKrw(value.sellAmountEokKrw)}</span>
+                <span>{`매수 ${formatEokKrw(value.buyAmountEokKrw)}`}</span>
+                <span>{`매도 ${formatEokKrw(value.sellAmountEokKrw)}`}</span>
               </div>
             </div>
           );
