@@ -64,6 +64,15 @@ client
 - 전 세계 bbox `-90,-180,90,180` 10초 smoke: `succeeded`, raw 1,260 messages, usable observations 1,026.
 - 결론: bbox 지정이나 parser 자체의 전역 고장은 아니다. 현재 AISStream 무료 feed는 호르무즈/오만만 주변 coverage가 없거나, 해당 지역 메시지를 무료 stream으로 전달하지 않는 것으로 본다. 기본 bbox는 해협 핵심 통로를 포함하지만, 제품 bbox는 해협과 양쪽 접근로를 함께 보기 위해 후속에서 넓히는 편이 맞다. 다만 bbox를 넓혀도 AISStream에서는 raw message가 들어오지 않았다.
 
+2026-07-11 rate-limit/bbox 추가 진단:
+
+- rate limit 가능성을 분리하기 위해 `호르무즈 확장 bbox → 싱가포르 대조군 → 같은 싱가포르 대조군 반복` 순서로 실행했다.
+- 호르무즈 확장 bbox `24.4,54.7,27.4,58.2` 90초 smoke: `empty`, raw 0 messages.
+- 직후 싱가포르 대조군 bbox `1.0,103.4,1.6,104.2` 30초 smoke: `succeeded`, raw 11 messages, usable observations 8.
+- 같은 싱가포르 bbox 반복 30초 smoke: `succeeded`, raw 4 messages, usable observations 4.
+- UAE/Jebel Ali 인근 bbox `24.7,54.6,25.6,55.6` 60초 smoke: `empty`, raw 0 messages.
+- 결론: 호르무즈 테스트 직후 같은 계정/프로세스에서 싱가포르가 연속 성공하므로, 호르무즈 0건을 rate limit로 설명하기는 어렵다. 또한 호르무즈 기본 bbox가 좁은 문제는 있었지만, 해협·접근로 확장 bbox와 UAE 항만권 bbox도 raw 0이므로 현재 문제는 특정 bbox 오선정보다 AISStream의 Gulf 권역 coverage 부재 가능성이 더 크다.
+
 아직 남은 작업:
 
 - AISHub source gate와 coverage 확인
