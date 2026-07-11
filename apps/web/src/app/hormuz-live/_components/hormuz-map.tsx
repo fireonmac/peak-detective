@@ -98,27 +98,27 @@ function MapFrame({
   onClose?: () => void;
 }) {
   return (
-    <div className={cn("relative self-start overflow-hidden rounded-lg bg-muted/30 shadow-sm", className)}>
+    <div className={cn("hormuz-map-frame relative self-start overflow-hidden rounded-lg bg-muted/30 shadow-sm", className)}>
       <div className="absolute right-3 top-3 z-[1100] flex gap-2">
         {isExpanded ? (
           <Button
             aria-label="지도 닫기"
             className="bg-card/95 shadow-sm"
             onClick={onClose}
-            size="sm"
+            size="icon-lg"
             type="button"
-            variant="outline"
+            variant="ghost"
           >
             <X className="size-4" />
-            돌아가기
           </Button>
         ) : (
           <Button
             aria-label="지도 확장"
-            className="size-9 bg-card/95 p-0 shadow-sm"
+            className="bg-card/95 shadow-sm"
             onClick={onExpand}
+            size="icon-lg"
             type="button"
-            variant="outline"
+            variant="ghost"
           >
             <Maximize2 className="size-4" />
           </Button>

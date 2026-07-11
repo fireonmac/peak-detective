@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Info } from "lucide-react";
 import { useState } from "react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.tsx";
 import { formatKstDateTime } from "@/lib/format/date.ts";
 import type { HormuzLiveSnapshot } from "../_lib/data.ts";
 
@@ -50,13 +51,15 @@ function HormuzLiveBoardContent({ initialSnapshot }: { initialSnapshot: HormuzLi
 
   return (
     <section className="grid items-start gap-4 rounded-lg bg-muted/35 p-3 xl:grid-cols-[minmax(0,1fr)_17rem]">
-      <div className="space-y-2">
+      <div>
         <HormuzMap vessels={snapshot.vessels} />
-        <p className="px-1 text-xs font-medium text-muted-foreground">
+      </div>
+      <div className="space-y-2">
+        <ObservationRail snapshot={snapshot} />
+        <p className="px-1 text-xs font-medium text-muted-foreground/55">
           마지막 업데이트 {formatLastUpdated(snapshot.observedAt, snapshot.receivedAt)}
         </p>
       </div>
-      <ObservationRail snapshot={snapshot} />
     </section>
   );
 }
@@ -76,10 +79,10 @@ async function fetchHormuzLiveSnapshot(): Promise<HormuzLiveSnapshot> {
 }
 
 function ObservationRail({ snapshot }: { snapshot: HormuzLiveSnapshot }) {
-  const medianSpeedKmh = knotsToKmh(snapshot.summary.medianSpeedKnots);
-  const speedDeltaPercent = medianSpeedKmh === null
+  const averageSpeedKmh = knotsToKmh(snapshot.summary.averageSpeedKnots);
+  const speedDeltaPercent = averageSpeedKmh === null
     ? null
-    : ((medianSpeedKmh - HORMUZ_SPEED_BASELINE_KMH.transit) / HORMUZ_SPEED_BASELINE_KMH.transit) * 100;
+    : ((averageSpeedKmh - HORMUZ_SPEED_BASELINE_KMH.transit) / HORMUZ_SPEED_BASELINE_KMH.transit) * 100;
   const transitCount = snapshot.vessels.filter((vessel) => {
     const speedKmh = knotsToKmh(vessel.speedKnots);
     return speedKmh !== null && speedKmh >= HORMUZ_SPEED_BASELINE_KMH.transit;
@@ -97,22 +100,23 @@ function ObservationRail({ snapshot }: { snapshot: HormuzLiveSnapshot }) {
     { label: "관측 선박", value: String(snapshot.summary.vesselCount) },
     { label: "기준 충족", value: String(transitCount) },
     { label: "저속 선박", value: String(slowCount) },
-    { label: "정체 후보", value: String(stoppedCount) },
+    { label: "정체 선박", value: String(stoppedCount) },
   ];
 
   return (
     <aside className="rounded-lg bg-card px-5 py-6 text-card-foreground">
       <dl className="flex w-full flex-col">
         <div>
-          <dt className="text-[13px] font-medium leading-5 text-muted-foreground">중간 속도</dt>
-          <dd className="mt-2 text-[34px] font-semibold leading-none tabular-nums text-foreground">
-            {formatKmh(medianSpeedKmh)}
+          <dt className="text-sm font-medium leading-5 text-muted-foreground">평균 속도</dt>
+          <dd className="mt-1 flex items-end gap-1.5 tabular-nums text-foreground">
+            <span className="text-4xl font-semibold leading-none">{formatKmhValue(averageSpeedKmh)}</span>
+            <span className="pb-1 text-sm font-semibold leading-none text-muted-foreground">km/h</span>
           </dd>
         </div>
 
-        <div className="mt-5 space-y-2.5">
+        <div className="mt-5 space-y-2">
           <div className="flex items-center justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-muted-foreground">
+            <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-muted-foreground">
               <span>통과 기준</span>
               <SpeedBaselineHelp />
             </div>
@@ -120,9 +124,7 @@ function ObservationRail({ snapshot }: { snapshot: HormuzLiveSnapshot }) {
               {HORMUZ_SPEED_BASELINE_KMH.transit} km/h
             </p>
           </div>
-          <p className={speedDeltaPercent === null || speedDeltaPercent >= 0
-            ? "text-sm font-semibold text-foreground"
-            : "text-sm font-semibold text-destructive"}
+          <p className={speedDeltaClassName(speedDeltaPercent)}
           >
             {formatSpeedDelta(speedDeltaPercent)}
           </p>
@@ -131,7 +133,7 @@ function ObservationRail({ snapshot }: { snapshot: HormuzLiveSnapshot }) {
         <div className="mt-8 space-y-4">
           {secondaryItems.map(({ label, value }) => (
             <div className="flex items-baseline justify-between gap-3" key={label}>
-              <dt className="text-[13px] font-medium leading-5 text-muted-foreground">{label}</dt>
+              <dt className="text-sm font-medium leading-5 text-muted-foreground">{label}</dt>
               <dd className="text-base font-semibold leading-none tabular-nums text-foreground">
                 {value}
               </dd>
@@ -145,22 +147,30 @@ function ObservationRail({ snapshot }: { snapshot: HormuzLiveSnapshot }) {
 
 function SpeedBaselineHelp() {
   return (
-    <span className="group relative inline-flex">
-      <button
-        aria-label="속도 기준 보기"
-        className="inline-grid size-5 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        type="button"
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          aria-label="속도 기준 보기"
+          className="inline-grid size-5 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-muted data-[state=open]:text-foreground"
+          type="button"
+        >
+          <Info aria-hidden className="size-3.5" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        className="grid w-52 grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 rounded-md px-3 py-2 text-xs font-medium leading-5"
+        side="right"
+        sideOffset={6}
       >
-        <Info aria-hidden className="size-3.5" />
-      </button>
-      <span className="pointer-events-none absolute left-6 top-1/2 z-[1100] hidden w-48 -translate-y-1/2 rounded-md bg-popover px-3 py-2 text-xs font-medium leading-5 text-popover-foreground shadow-md group-focus-within:block group-hover:block">
-        정체 후보 {HORMUZ_SPEED_BASELINE_KMH.stopped} km/h 미만
-        <br />
-        저속 {HORMUZ_SPEED_BASELINE_KMH.slow} km/h 미만
-        <br />
-        원활 {HORMUZ_SPEED_BASELINE_KMH.smooth} km/h 이상
-      </span>
-    </span>
+        <span className="text-muted-foreground">정체 선박</span>
+        <span className="font-semibold text-foreground">{HORMUZ_SPEED_BASELINE_KMH.stopped} km/h 미만</span>
+        <span className="text-muted-foreground">저속</span>
+        <span className="font-semibold text-foreground">{HORMUZ_SPEED_BASELINE_KMH.slow} km/h 미만</span>
+        <span className="text-muted-foreground">원활</span>
+        <span className="font-semibold text-foreground">{HORMUZ_SPEED_BASELINE_KMH.smooth} km/h 이상</span>
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -176,12 +186,28 @@ function knotsToKmh(speedKnots: number | null): number | null {
   return speedKnots * 1.852;
 }
 
-function formatKmh(speedKmh: number | null): string {
+function formatKmhValue(speedKmh: number | null): string {
   if (speedKmh === null) {
     return "-";
   }
 
-  return `${speedKmh.toFixed(1)} km/h`;
+  return speedKmh.toFixed(1);
+}
+
+function speedDeltaClassName(deltaPercent: number | null): string {
+  if (deltaPercent === null) {
+    return "text-sm font-semibold text-muted-foreground";
+  }
+
+  if (deltaPercent > 0) {
+    return "text-sm font-semibold text-up";
+  }
+
+  if (deltaPercent < 0) {
+    return "text-sm font-semibold text-down";
+  }
+
+  return "text-sm font-semibold text-foreground";
 }
 
 function formatSpeedDelta(deltaPercent: number | null): string {
@@ -195,5 +221,5 @@ function formatSpeedDelta(deltaPercent: number | null): string {
     return "기준과 같음";
   }
 
-  return `기준보다 ${rounded > 0 ? "+" : ""}${rounded}%`;
+  return `기준보다 ${rounded > 0 ? "+" : ""}${rounded}% ${rounded > 0 ? "빠름" : "느림"}`;
 }

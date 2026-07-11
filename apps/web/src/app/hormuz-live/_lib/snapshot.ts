@@ -26,6 +26,7 @@ export interface HormuzLiveSnapshot {
     vesselCount: number;
     tankerCount: number;
     slowOrStoppedCount: number;
+    averageSpeedKnots: number | null;
     medianSpeedKnots: number | null;
     comparisonStatus: "ready" | "insufficient_history";
   };
@@ -107,6 +108,7 @@ export function createFixtureHormuzLiveSnapshot(now: Date): HormuzLiveSnapshot {
       vesselCount: vessels.length,
       tankerCount: vessels.filter((vessel) => vessel.vesselClass === "tanker").length,
       slowOrStoppedCount: vessels.filter((vessel) => (vessel.speedKnots ?? 0) < 2).length,
+      averageSpeedKnots: averageSpeedKnots(vessels),
       medianSpeedKnots: 6.15,
       comparisonStatus: "insufficient_history",
     },
@@ -137,6 +139,18 @@ export function createFixtureHormuzLiveSnapshot(now: Date): HormuzLiveSnapshot {
       },
     ],
   };
+}
+
+function averageSpeedKnots(vessels: HormuzVesselObservation[]): number | null {
+  const speeds = vessels
+    .map((vessel) => vessel.speedKnots)
+    .filter((speed): speed is number => speed !== null);
+
+  if (speeds.length === 0) {
+    return null;
+  }
+
+  return speeds.reduce((sum, speed) => sum + speed, 0) / speeds.length;
 }
 
 function createFixtureVessel(
