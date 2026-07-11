@@ -61,16 +61,6 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
           <span className="text-right">거래대금</span>
         </div>
         {summary.map((item) => {
-          const isNetPositive = item.totalNet !== null && item.totalNet > 0;
-          const isNetNegative = item.totalNet !== null && item.totalNet < 0;
-
-          let netSignColorClass = "text-muted-foreground";
-          if (isNetPositive) {
-            netSignColorClass = "text-up";
-          } else if (isNetNegative) {
-            netSignColorClass = "text-down";
-          }
-
           const indicatorColor =
             item.key === "individual"
               ? "var(--chart-individual)"
@@ -96,7 +86,6 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:contents">
                 <NetSummaryAmount
                   label="순매수"
-                  signColorClass={netSignColorClass}
                   value={item.totalNet}
                 />
                 <SummaryAmount label="매수" value={formatEokKrw(item.totalBuy)} />
@@ -113,11 +102,9 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
 
 function NetSummaryAmount({
   label,
-  signColorClass,
   value,
 }: {
   label: string;
-  signColorClass: string;
   value: number | null;
 }) {
   const sign = value === null || value === 0 ? "" : value > 0 ? "+" : "-";
@@ -133,8 +120,7 @@ function NetSummaryAmount({
         aria-label={accessibleValue}
         className="font-mono text-sm font-semibold tabular-nums text-foreground sm:text-xs"
       >
-        {sign && <span className={signColorClass}>{sign}</span>}
-        {amount}
+        {`${sign}${amount}`}
       </span>
     </div>
   );
