@@ -1,11 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { Info } from "lucide-react";
-import { useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover.tsx";
 import { formatKstDateTime } from "@/lib/format/date.ts";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { Info } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useState } from "react";
 import type { HormuzLiveSnapshot } from "../_lib/data.ts";
 import { HORMUZ_SPEED_BASELINE_KMH, knotsToKmh } from "../_lib/speed.ts";
 
@@ -92,7 +92,7 @@ function ObservationRail({ snapshot }: { snapshot: HormuzLiveSnapshot }) {
 
   const secondaryItems = [
     { label: "관측 선박", value: String(snapshot.summary.vesselCount) },
-    { label: "기준 충족", value: String(transitCount) },
+    { label: "원활 선박", value: String(transitCount) },
     { label: "저속 선박", value: String(slowCount) },
     { label: "정체 선박", value: String(stoppedCount) },
   ];
@@ -102,7 +102,7 @@ function ObservationRail({ snapshot }: { snapshot: HormuzLiveSnapshot }) {
       <dl className="flex w-full flex-col">
         <div>
           <dt className="text-sm font-medium leading-5 text-muted-foreground">평균 속도</dt>
-          <dd className="mt-1 flex items-end gap-1.5 tabular-nums text-foreground">
+          <dd className="mt-3 flex items-end gap-1.5 tabular-nums text-foreground">
             <span className="text-4xl font-semibold leading-none">{formatKmhValue(averageSpeedKmh)}</span>
             <span className="pb-1 text-sm font-semibold leading-none text-muted-foreground">km/h</span>
           </dd>
@@ -111,7 +111,7 @@ function ObservationRail({ snapshot }: { snapshot: HormuzLiveSnapshot }) {
         <div className="mt-5 space-y-2">
           <div className="flex items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-muted-foreground">
-              <span>통과 기준</span>
+              <span>원활 기준</span>
               <SpeedBaselineHelp />
             </div>
             <p className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
