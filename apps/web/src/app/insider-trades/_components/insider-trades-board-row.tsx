@@ -4,13 +4,13 @@ import type { BoardRowViewModel } from "../_lib/view-model.ts";
 
 const amountToneClassNames = {
   excluded: "text-muted-foreground",
-  purchase: "text-success",
-  sale: "text-destructive",
+  purchase: "text-up",
+  sale: "text-down",
 } as const;
 const reasonToneClassNames = {
   excluded: "text-muted-foreground",
-  purchase: "text-success",
-  sale: "text-destructive",
+  purchase: "text-up",
+  sale: "text-down",
 } as const;
 
 export function BoardRows({
