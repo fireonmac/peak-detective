@@ -1,0 +1,219 @@
+"use client";
+
+import { divIcon } from "leaflet";
+import { Maximize2, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { CircleMarker, MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import { Button } from "@/components/ui/button.tsx";
+import { cn } from "@/lib/utils.ts";
+import type { HormuzVesselObservation } from "../_lib/data.ts";
+
+const HORMUZ_CENTER = [26.56, 56.28] as [number, number];
+
+const HORMUZ_LABELS: Array<{
+  position: [number, number];
+  label: string;
+  tone: "water" | "land";
+}> = [
+  { position: [26.58, 56.33], label: "호르무즈 해협", tone: "water" },
+  { position: [26.84, 56.0], label: "이란", tone: "land" },
+  { position: [26.2, 56.24], label: "오만 무산담", tone: "land" },
+  { position: [26.02, 56.92], label: "오만만", tone: "water" },
+  { position: [26.72, 55.58], label: "페르시아만", tone: "water" },
+];
+
+export function HormuzMap({ vessels }: { vessels: HormuzVesselObservation[] }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  return (
+    <>
+      <MapFrame
+        className="h-[520px] min-h-[420px]"
+        onExpand={() => setIsExpanded(true)}
+        vessels={vessels}
+      />
+      {isExpanded ? (
+        <ExpandedMapDialog
+          onClose={() => setIsExpanded(false)}
+          vessels={vessels}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function ExpandedMapDialog({
+  vessels,
+  onClose,
+}: {
+  vessels: HormuzVesselObservation[];
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    }
+
+    window.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      aria-label="호르무즈 해협 지도 확장 보기"
+      aria-modal="true"
+      className="fixed inset-0 z-[1200] bg-background"
+      role="dialog"
+    >
+      <MapFrame
+        className="h-dvh rounded-none"
+        isExpanded
+        onClose={onClose}
+        vessels={vessels}
+      />
+    </div>
+  );
+}
+
+function MapFrame({
+  vessels,
+  className,
+  isExpanded = false,
+  onExpand,
+  onClose,
+}: {
+  vessels: HormuzVesselObservation[];
+  className: string;
+  isExpanded?: boolean;
+  onExpand?: () => void;
+  onClose?: () => void;
+}) {
+  return (
+    <div className={cn("relative self-start overflow-hidden rounded-lg bg-muted/30 shadow-sm", className)}>
+      <div className="absolute right-3 top-3 z-[1100] flex gap-2">
+        {isExpanded ? (
+          <Button
+            aria-label="지도 닫기"
+            className="bg-card/95 shadow-sm"
+            onClick={onClose}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            <X className="size-4" />
+            돌아가기
+          </Button>
+        ) : (
+          <Button
+            aria-label="지도 확장"
+            className="size-9 bg-card/95 p-0 shadow-sm"
+            onClick={onExpand}
+            type="button"
+            variant="outline"
+          >
+            <Maximize2 className="size-4" />
+          </Button>
+        )}
+      </div>
+      <MapContainer
+        attributionControl
+        center={HORMUZ_CENTER}
+        className={cn("h-full w-full bg-muted/30", isExpanded ? "rounded-none" : "rounded-lg")}
+        maxZoom={12}
+        minZoom={7}
+        scrollWheelZoom={false}
+        zoom={9}
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          opacity={0.72}
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        <HormuzLabels />
+        {vessels.map((vessel) => (
+          <CircleMarker
+            center={[vessel.latitude, vessel.longitude]}
+            fillColor={vesselColor(vessel.vesselClass)}
+            fillOpacity={0.85}
+            key={vessel.mmsi}
+            pathOptions={{
+              color: "var(--background)",
+              weight: 1,
+            }}
+            radius={vessel.vesselClass === "tanker" ? 7 : 6}
+          >
+            <Popup>
+              <div className="grid gap-1 text-xs">
+                <strong>{vessel.vesselName ?? "이름 없음"}</strong>
+                <span>{vessel.vesselType ?? "선종 미상"}</span>
+                <span>{vessel.speedKnots === null ? "속도 없음" : `${vessel.speedKnots.toFixed(1)} knots`}</span>
+              </div>
+            </Popup>
+          </CircleMarker>
+        ))}
+      </MapContainer>
+    </div>
+  );
+}
+
+function HormuzLabels() {
+  const labels = useMemo(
+    () =>
+      HORMUZ_LABELS.map((label) => ({
+        ...label,
+        icon: divIcon({
+          className: "",
+          html: `<span style="
+            display:inline-block;
+            min-width:max-content;
+            padding:2px 6px;
+            border-radius:4px;
+            background:${label.tone === "water" ? "rgba(7, 89, 133, 0.82)" : "rgba(15, 23, 42, 0.76)"};
+            color:white;
+            font:700 12px/1.25 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            text-shadow:0 1px 2px rgba(0,0,0,0.55);
+            box-shadow:0 1px 4px rgba(0,0,0,0.24);
+            pointer-events:none;
+            white-space:nowrap;
+          ">${label.label}</span>`,
+          iconAnchor: [48, 8],
+        }),
+      })),
+    [],
+  );
+
+  return labels.map((label) => (
+    <Marker
+      icon={label.icon}
+      interactive={false}
+      key={label.label}
+      keyboard={false}
+      position={label.position}
+      zIndexOffset={-500}
+    />
+  ));
+}
+
+function vesselColor(vesselClass: HormuzVesselObservation["vesselClass"]): string {
+  switch (vesselClass) {
+    case "tanker":
+      return "var(--chart-institution)";
+    case "lng_lpg":
+      return "var(--chart-foreign)";
+    case "cargo":
+      return "var(--chart-pension)";
+    case "other":
+      return "var(--chart-individual)";
+    case "unknown":
+      return "var(--muted-foreground)";
+  }
+}

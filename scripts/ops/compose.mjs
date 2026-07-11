@@ -78,6 +78,7 @@ function runUp(target, envFile, services) {
     : target === "dev"
       ? ["web", "postgres", "valkey"]
       : [];
+  prepareRuntimeStateForUp(target, envFile, target === "prod", requestedServices);
   runCompose(target, envFile, target === "prod", [
     "up",
     "-d",
@@ -96,6 +97,7 @@ function runStart(target, envFile, services) {
     : target === "dev"
       ? ["web", "postgres", "valkey"]
       : [];
+  prepareRuntimeStateForUp(target, envFile, includeScheduler, requestedServices);
   runComposeStep(target, envFile, includeScheduler, [
     "up",
     "-d",
@@ -104,6 +106,62 @@ function runStart(target, envFile, services) {
     ...requestedServices,
   ]);
   runCompose(target, envFile, includeScheduler, ["ps"]);
+}
+
+function prepareRuntimeStateForUp(target, envFile, includeScheduler, requestedServices) {
+  if (target === "dev") {
+    prepareDevWebRuntimeState(envFile, includeScheduler, requestedServices);
+    return;
+  }
+
+  prepareProdBuildRuntimeState(envFile, includeScheduler, requestedServices);
+}
+
+function prepareDevWebRuntimeState(envFile, includeScheduler, requestedServices) {
+  if (!requestedServices.includes("web")) {
+    return;
+  }
+
+  runComposeStep("dev", envFile, includeScheduler, ["stop", "web"]);
+  runComposeStep("dev", envFile, includeScheduler, ["rm", "-f", "web"]);
+  removeDockerVolumes([
+    `${environments.dev.projectName}_web-node-modules`,
+    `${environments.dev.projectName}_web-next-cache`,
+  ]);
+}
+
+function prepareProdBuildRuntimeState(envFile, includeScheduler, requestedServices) {
+  const buildableServices = prodBuildableServices(requestedServices);
+  if (buildableServices.length === 0) {
+    return;
+  }
+
+  runComposeStep("prod", envFile, includeScheduler, [
+    "build",
+    "--no-cache",
+    ...buildableServices,
+  ]);
+}
+
+function prodBuildableServices(requestedServices) {
+  if (requestedServices.length === 0) {
+    return ["web", "scheduler"];
+  }
+
+  return requestedServices.filter((service) => service === "web" || service === "scheduler");
+}
+
+function removeDockerVolumes(volumes) {
+  for (const volume of volumes) {
+    const result = spawnSync("docker", ["volume", "rm", volume], {
+      cwd: repoRoot,
+      stdio: "inherit",
+    });
+
+    if (result.status !== 0) {
+      console.warn(`Skipped removing Docker volume ${volume}; it may not exist or may still be in use.`);
+    }
+  }
 }
 
 function runDown(target, envFile, services) {

@@ -326,6 +326,27 @@ TTL 기준 후보:
 
 - 2026-07-11 문서 계획 고정 전 검증: `node scripts/harness/check-docs.mjs` 통과.
 - 2026-07-11 문서 계획 고정 전 검증: `git diff --check` 통과.
+- 2026-07-11 구현 시작: route, fixture snapshot, API route, TanStack Query polling, React Leaflet 지도 client island 추가.
+- 2026-07-11 구현 시작 검증: `CI=true pnpm --filter web typecheck` 통과.
+- 2026-07-11 구현 시작 검증: `CI=true pnpm --filter web lint` 통과.
+- 2026-07-11 구현 시작 검증: `CI=true pnpm --filter web test` 통과.
+- 2026-07-11 구현 시작 검증: `CI=true pnpm --filter web build` 통과. 첫 sandbox 실행은 Turbopack 내부 포트 바인딩 제한으로 실패했고, 권한 승인 후 통과.
+- 2026-07-11 로컬 확인: `CI=true pnpm --filter web exec next dev --port 3000` 실행 성공. `curl http://127.0.0.1:3000/api/hormuz-live/snapshot`은 fixture JSON 반환 확인. `/hormuz-live` HTML 확인은 기존 site shell의 market strip Redis/Valkey cache 연결 지연으로 60초 timeout.
+- 2026-07-11 CSS import 수정: `leaflet/dist/leaflet.css`를 `globals.css`의 CSS `@import`에서 `layout.tsx`의 JS import로 이동해 Tailwind/PostCSS package CSS 해석 오류를 피함.
+- 2026-07-11 CSS import 수정 검증: `CI=true pnpm --filter web typecheck`, `CI=true pnpm --filter web lint`, `CI=true pnpm --filter web build` 통과. build의 첫 sandbox 실행은 Turbopack 내부 포트 바인딩 제한으로 실패했고, 권한 승인 후 통과.
+- 2026-07-11 CSS import 범위 수정: Leaflet CSS를 root `layout.tsx`에서 제거하고 `/hormuz-live` segment layout으로 이동해 다른 route가 Leaflet CSS를 전역으로 가져오지 않게 함. `CI=true pnpm --filter web build` 통과.
+- 2026-07-11 compose runtime state 보강: dev `up/start`가 web `node_modules`와 `.next` generated volume을 제거하고 컨테이너 시작 시 `CI=true pnpm install --frozen-lockfile`을 실행하도록 변경. prod `up/start`는 web/scheduler image를 no-cache build로 갱신하고 Dockerfile install도 `CI=true pnpm install --frozen-lockfile`로 실행하도록 변경.
+- 2026-07-11 compose runtime state 검증: `node --check scripts/ops/compose.mjs`, `node scripts/ops/compose.mjs dev config --quiet`, `node scripts/ops/compose.mjs prod config --quiet` 통과. `docker compose -f docker-compose.yml --project-name peak-detective-prod --env-file .env.prod.example build --no-cache web` 통과. `node scripts/harness/check-docs.mjs`는 구현 중 active plan이 남아 있어 최종 tree gate 규칙에 따라 예상 실패.
+- 2026-07-11 지도 label 보강: OSM raster tile의 지역 원문 지명이 화면 이해를 방해하지 않도록 `/hormuz-live` 지도 위에 route-owned 한국어 label overlay를 추가. 초안의 한국어/영어 토글은 제거하고 한국어 overlay만 유지. `CI=true pnpm --filter web typecheck`, `CI=true pnpm --filter web lint`, `CI=true pnpm --filter web build`, `git diff --check` 통과. build의 첫 sandbox 실행은 Turbopack 내부 포트 바인딩 제한으로 실패했고, 권한 승인 후 통과. stale `.next/dev` generated type cache는 삭제 후 typecheck 통과.
+- 2026-07-11 지도 카드 정리: grid stretch 때문에 오른쪽 패널 높이에 맞춰 지도 wrapper 아래 빈 영역이 생기던 문제를 `self-start`와 MapContainer radius/background 명시로 정리. `CI=true pnpm --filter web typecheck`, `CI=true pnpm --filter web lint`, `git diff --check` 통과.
+- 2026-07-11 화면 디자인 정리: 카드형 데모 느낌을 줄이고 operational dashboard 톤으로 정리. 상단을 상태 bar와 짧은 제목으로 재구성하고, fixture는 `샘플 데이터` badge로 명확히 표시하며, 요약/교차확인 패널은 nested card 대신 row/divider 구조로 변경. `CI=true pnpm --filter web typecheck`, `CI=true pnpm --filter web lint`, `CI=true pnpm --filter web build`, `git diff --check` 통과. build의 첫 sandbox 실행은 Turbopack 내부 포트 바인딩 제한으로 실패했고, 권한 승인 후 통과.
+- 2026-07-11 화면 노이즈 제거: 지도 overlay 설명문과 긴 해설 문구를 화면에서 제거하고, 상태 패널/관찰값/지도 3열 구조로 재배치. fixture source label과 외부 링크 문구도 짧게 정리. `CI=true pnpm --filter web typecheck`, `CI=true pnpm --filter web lint`, `CI=true pnpm --filter web build`, `git diff --check` 통과. build의 첫 sandbox 실행은 Turbopack 내부 포트 바인딩 제한으로 실패했고, 권한 승인 후 통과.
+- 2026-07-11 지도 중심 레이아웃 정리: 지도를 좌측 주 영역으로 이동하고, 오른쪽 정보 레일은 보더 박스 밀도를 줄여 `bg-card/90` surface와 muted row 중심으로 정리. 지도 확장 버튼과 `Esc`/`돌아가기` 닫기를 지원하는 route-local fullscreen overlay를 추가. `CI=true pnpm --filter web typecheck`, `CI=true pnpm --filter web lint`, `CI=true pnpm --filter web build`, `git diff --check` 통과. build의 첫 sandbox 실행은 Turbopack 내부 포트 바인딩 제한으로 실패했고, 권한 승인 후 통과.
+- 2026-07-11 정보 레일 최소화: 첫 상태 카드, 수동 새로고침 버튼, 교차확인/공식 링크 패널을 화면에서 제거. 지도 좌측 주 영역은 유지하고 오른쪽은 보더 없는 관찰값 레일 하나로 축소. `CI=true pnpm --filter web typecheck`, `CI=true pnpm --filter web lint`, `CI=true pnpm --filter web build`, `git diff --check` 통과. build의 첫 sandbox 실행은 Turbopack 내부 포트 바인딩 제한으로 실패했고, 권한 승인 후 통과.
+- 2026-07-11 페이지 타이틀/업데이트 정리: 다른 surface와 일관되게 광고 아래 visible title `호르무즈 해협 실시간`을 추가. 지도 아래 `마지막 업데이트` 시각을 표시하고, 오른쪽 레일의 수신/원천/간격 metadata와 중복 제목을 제거. `CI=true pnpm --filter web typecheck`, `CI=true pnpm --filter web lint`, `CI=true pnpm --filter web build`, `git diff --check` 통과. build의 첫 sandbox 실행은 Turbopack 내부 포트 바인딩 제한으로 실패했고, 권한 승인 후 통과.
+- 2026-07-11 우측 레일 추가 정리: 오른쪽 레일에서 `호르무즈 해협`, `샘플 데이터`, `지연`, `갱신 중` 상태 표시를 제거하고 관찰값만 남김. `CI=true pnpm --filter web typecheck`, `CI=true pnpm --filter web lint`, `CI=true pnpm --filter web build`, `git diff --check` 통과. build의 첫 sandbox 실행은 Turbopack 내부 포트 바인딩 제한으로 실패했고, 권한 승인 후 통과.
+- 2026-07-11 우측 관찰 카드 재정리: 오른쪽 관찰 레일을 보더 없는 `bg-card/70` rounded surface로 묶고, 항목은 `bg-muted` tone 차이와 숫자 크기로 위계를 부여. `CI=true pnpm --filter web typecheck`, `CI=true pnpm --filter web lint`, `CI=true pnpm --filter web build`, `git diff --check` 통과. build의 첫 sandbox 실행은 Turbopack 내부 포트 바인딩 제한으로 실패했고, 권한 승인 후 통과.
+- 2026-07-11 사용자-facing 용어 정리: 우측 관찰 카드에서 `snapshot`, `tanker 후보`, `knots/kt`, `AIS 선종 기준`, `샘플 기준` 같은 내부/영문 용어를 제거. `통행 선박`, `유조선`, `느린 선박`, `m/s` 단위로 교체하고 중간 속도는 knots 원천값을 m/s로 환산 표시. `CI=true pnpm --filter web typecheck`, `CI=true pnpm --filter web lint`, `CI=true pnpm --filter web build`, `git diff --check` 통과. build의 첫 sandbox 실행은 Turbopack 내부 포트 바인딩 제한으로 실패했고, 권한 승인 후 통과.
 
 ## 남은 위험
 

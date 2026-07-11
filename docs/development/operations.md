@@ -8,19 +8,19 @@
 
 | 하고 싶은 일 | 명령 | 비고 |
 |---|---|---|
-| dev 원 커맨드 시작 | `pnpm ops:dev:start` | `.env.dev`가 없으면 example에서 만들고 config 검증 후 web/postgres/valkey 실행 |
+| dev 원 커맨드 시작 | `pnpm ops:dev:start` | `.env.dev`가 없으면 example에서 만들고 config 검증 후 web/postgres/valkey 실행. web generated cache와 dependency volume을 새로 만든다. |
 | dev env 파일 직접 만들기 | `cp .env.dev.example .env.dev` | 수동으로 먼저 수정하고 싶을 때 |
 | dev 설정 렌더링 확인 | `pnpm ops:dev:config` | 실제 실행 전 port, volume, service 확인 |
-| dev 전체 실행 | `pnpm ops:dev:up` | web/postgres/valkey 실행, scheduler 제외. env 자동 생성은 하지 않음 |
+| dev 전체 실행 | `pnpm ops:dev:up` | web/postgres/valkey 실행, scheduler 제외. env 자동 생성은 하지 않음. web generated cache와 dependency volume을 새로 만든다. |
 | dev 상태 확인 | `pnpm ops:dev:ps` | `peak-detective-dev` project 확인 |
 | dev 로그 보기 | `pnpm ops:dev:logs` | 필요하면 뒤에 service 이름 추가 가능 |
 | dev 중지 | `pnpm ops:dev:down` | dev project만 중지 |
 | dev DB/cache만 실행 | `pnpm db:up` | web 없이 postgres/valkey만 필요할 때 |
 | dev market strip 단발 갱신 | `pnpm ops:dev:job market-strip` | dev에서 열린 유일한 외부 호출 단발 job |
 | prod env 파일 만들기 | `cp .env.prod.example .env.prod` | 최초 1회. 실제 secret으로 교체 |
-| prod 원 커맨드 시작 | `pnpm ops:prod:start` | `.env.prod`가 있을 때만 config 검증 후 scheduler 포함 실행 |
+| prod 원 커맨드 시작 | `pnpm ops:prod:start` | `.env.prod`가 있을 때만 config 검증 후 scheduler 포함 실행. web/scheduler image는 no-cache build로 갱신한다. |
 | prod 설정 렌더링 확인 | `pnpm ops:prod:config` | prod 재기동 전 필수 확인 |
-| prod 시작 또는 갱신 | `pnpm ops:prod:up` | scheduler 포함. 배포 타이밍에만 실행 |
+| prod 시작 또는 갱신 | `pnpm ops:prod:up` | scheduler 포함. 배포 타이밍에만 실행. web/scheduler image는 no-cache build로 갱신한다. |
 | prod 상태 확인 | `pnpm ops:prod:ps` | `peak-detective-prod` project 확인 |
 | prod 로그 보기 | `pnpm ops:prod:logs` | 필요하면 뒤에 service 이름 추가 가능 |
 | prod scheduler job 상태 보기 | `pnpm ops:prod:jobs` | 외부 API 호출 없이 prod DB의 `job_status` 조회 |
@@ -98,6 +98,8 @@ pnpm ops:prod:config
 
 schema 변경이 포함된 배포라면 정해진 maintenance 절차에서 migration을 먼저 검토한 뒤 실행합니다. `pnpm ops:prod:up`은 `peak-detective-prod` compose project와 `.env.prod`를 사용하며 scheduler profile을 포함합니다. 실제 production container 재생성은 배포 타이밍에만 수행합니다.
 
+`pnpm ops:prod:up`과 `pnpm ops:prod:start`는 web 또는 scheduler가 대상에 포함되면 먼저 해당 image를 `docker compose build --no-cache`로 다시 빌드합니다. 이로써 Docker build cache에 남은 dependency install layer와 Next.js `.next` build cache가 재사용되지 않고, 현재 `package.json`과 `pnpm-lock.yaml` 기준으로 `CI=true pnpm install --frozen-lockfile`과 build가 다시 수행됩니다. production DB/Valkey volume은 제거하지 않습니다.
+
 development 시작:
 
 ```bash
@@ -107,6 +109,8 @@ pnpm ops:dev:start
 `pnpm ops:dev:start`는 `.env.dev`가 없으면 `.env.dev.example`에서 생성하고, config 검증 후 `peak-detective-dev` compose project에서 web, postgres, valkey만 띄웁니다. scheduler는 기본 실행 대상이 아닙니다.
 
 development web은 `docker-compose.dev.yml` override를 통해 `next dev`로 실행됩니다. repository source가 `/app`에 bind mount되므로 코드 변경이 dev web 컨테이너에 즉시 반영됩니다. dev 전용 `node_modules`와 `.next` cache는 compose project별 Docker volume에 보관합니다.
+
+`pnpm ops:dev:up`과 `pnpm ops:dev:start`는 web service가 대상에 포함되면 web 컨테이너를 멈추고 제거한 뒤 `peak-detective-dev_web-node-modules`, `peak-detective-dev_web-next-cache` volume을 제거합니다. 새 web 컨테이너는 시작할 때 `CI=true pnpm install --frozen-lockfile`을 먼저 실행하고 나서 `next dev`를 띄웁니다. 이 동작은 package 추가와 lockfile 변경이 컨테이너의 오래된 `node_modules` volume에 가려지는 문제와 stale `.next` cache 문제를 피하기 위한 것입니다. PostgreSQL과 Valkey data volume은 제거하지 않습니다.
 
 로그 확인:
 

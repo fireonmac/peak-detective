@@ -21,7 +21,7 @@ COPY packages/investor-flows/package.json packages/investor-flows/package.json
 COPY packages/jobs/package.json packages/jobs/package.json
 COPY packages/market-baselines/package.json packages/market-baselines/package.json
 
-RUN pnpm install --frozen-lockfile
+RUN CI=true pnpm install --frozen-lockfile
 
 FROM deps AS workspace
 
@@ -56,7 +56,7 @@ COPY packages/investor-flows/package.json packages/investor-flows/package.json
 COPY packages/jobs/package.json packages/jobs/package.json
 COPY packages/market-baselines/package.json packages/market-baselines/package.json
 
-RUN pnpm install --frozen-lockfile
+RUN CI=true pnpm install --frozen-lockfile
 
 FROM worker-deps AS worker
 
