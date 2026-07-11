@@ -17,6 +17,9 @@ importers:
       '@peak-detective/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@peak-detective/hormuz-live':
+        specifier: workspace:*
+        version: link:../../packages/hormuz-live
       '@peak-detective/insider-trades':
         specifier: workspace:*
         version: link:../../packages/insider-trades
@@ -124,6 +127,9 @@ importers:
       '@peak-detective/core':
         specifier: workspace:*
         version: link:../core
+      '@peak-detective/hormuz-live':
+        specifier: workspace:*
+        version: link:../hormuz-live
       drizzle-orm:
         specifier: 0.45.2
         version: 0.45.2(@types/pg@8.20.0)(pg@8.22.0)
@@ -143,6 +149,19 @@ importers:
       tsx:
         specifier: ^4.21.0
         version: 4.22.4
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
+  packages/hormuz-live:
+    dependencies:
+      zod:
+        specifier: ^4.4.3
+        version: 4.4.3
+    devDependencies:
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
       typescript:
         specifier: ^5
         version: 5.9.3
@@ -196,6 +215,9 @@ importers:
       '@peak-detective/db':
         specifier: workspace:*
         version: link:../db
+      '@peak-detective/hormuz-live':
+        specifier: workspace:*
+        version: link:../hormuz-live
       '@peak-detective/insider-trades':
         specifier: workspace:*
         version: link:../insider-trades

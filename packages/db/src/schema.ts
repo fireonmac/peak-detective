@@ -197,6 +197,85 @@ export const investorFlowObservations = pgTable(
   }),
 );
 
+export const hormuzAisSummaries = pgTable(
+  "hormuz_ais_summaries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    provider: text("provider").notNull(),
+    windowStartedAt: timestamp("window_started_at", { withTimezone: true }).notNull(),
+    windowEndedAt: timestamp("window_ended_at", { withTimezone: true }).notNull(),
+    freshness: observationStatus("freshness").notNull(),
+    sampleCount: numeric("sample_count", { precision: 12, scale: 0 }).notNull().default("0"),
+    vesselCount: numeric("vessel_count", { precision: 12, scale: 0 }).notNull().default("0"),
+    tankerCount: numeric("tanker_count", { precision: 12, scale: 0 }).notNull().default("0"),
+    averageSpeedKnots: numeric("average_speed_knots", { precision: 12, scale: 6 }),
+    medianSpeedKnots: numeric("median_speed_knots", { precision: 12, scale: 6 }),
+    slowOrStoppedCount: numeric("slow_or_stopped_count", { precision: 12, scale: 0 }).notNull().default("0"),
+    stoppedCount: numeric("stopped_count", { precision: 12, scale: 0 }).notNull().default("0"),
+    emptyCount: numeric("empty_count", { precision: 12, scale: 0 }).notNull().default("0"),
+    sourceMessage: text("source_message"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    providerWindowUnique: uniqueIndex("hormuz_ais_summaries_provider_window_unique").on(
+      table.provider,
+      table.windowStartedAt,
+    ),
+    providerWindowEndedAtIndex: index("hormuz_ais_summaries_provider_window_ended_at_idx").on(
+      table.provider,
+      table.windowEndedAt,
+    ),
+  }),
+);
+
+export const hormuzAisHourlyRollups = pgTable(
+  "hormuz_ais_hourly_rollups",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    provider: text("provider").notNull(),
+    hourStartedAt: timestamp("hour_started_at", { withTimezone: true }).notNull(),
+    summaryCount: numeric("summary_count", { precision: 12, scale: 0 }).notNull().default("0"),
+    avgVesselCount: numeric("avg_vessel_count", { precision: 12, scale: 6 }),
+    avgTankerCount: numeric("avg_tanker_count", { precision: 12, scale: 6 }),
+    avgSpeedKnots: numeric("avg_speed_knots", { precision: 12, scale: 6 }),
+    p50SpeedKnots: numeric("p50_speed_knots", { precision: 12, scale: 6 }),
+    avgSlowOrStoppedCount: numeric("avg_slow_or_stopped_count", { precision: 12, scale: 6 }),
+    avgStoppedCount: numeric("avg_stopped_count", { precision: 12, scale: 6 }),
+    emptyCount: numeric("empty_count", { precision: 12, scale: 0 }).notNull().default("0"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    providerHourUnique: uniqueIndex("hormuz_ais_hourly_rollups_provider_hour_unique").on(
+      table.provider,
+      table.hourStartedAt,
+    ),
+  }),
+);
+
+export const hormuzAisSourceRuns = pgTable(
+  "hormuz_ais_source_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    provider: text("provider").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    status: text("status").notNull(),
+    messageCount: numeric("message_count", { precision: 12, scale: 0 }).notNull().default("0"),
+    summaryId: uuid("summary_id").references(() => hormuzAisSummaries.id, { onDelete: "set null" }),
+    errorSummary: text("error_summary"),
+    metadata: jsonb("metadata").notNull().default(sql`'{}'::jsonb`),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    providerStartedAtIndex: index("hormuz_ais_source_runs_provider_started_at_idx").on(
+      table.provider,
+      table.startedAt,
+    ),
+    summaryIdIndex: index("hormuz_ais_source_runs_summary_id_idx").on(table.summaryId),
+  }),
+);
+
 export const sourceFilings = pgTable(
   "source_filings",
   {

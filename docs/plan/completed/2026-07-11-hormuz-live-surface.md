@@ -1,8 +1,9 @@
 ---
 id: 2026-07-11-hormuz-live-surface
 phase: 5
-status: active
+status: completed
 created: 2026-07-11
+completed: 2026-07-11
 ---
 
 # Phase 5 — 호르무즈 해협 실시간 V0
@@ -11,7 +12,7 @@ created: 2026-07-11
 
 - 작업 ID: `2026-07-11-hormuz-live-surface`
 - 현재 Phase: Phase 5
-- 통합 상태: active. 사용자 검토로 승인된 계획을 문서 커밋으로 고정한 뒤 구현을 시작한다.
+- 통합 상태: completed. PR #48 병합으로 `/hormuz-live` V0 화면이 main에 반영됐다.
 - 목표: `호르무즈 해협 실시간` 탭을 추가해 AIS 관측 기반 1~2분 지연 선박 흐름을 보여주고, 사용자가 지도만 보고 오해하지 않도록 통행 이상 요약·외부 확인 링크·공식 사건 링크를 같은 화면에서 해석하게 한다.
 - 관련 컨텍스트: [제품 기준](../../product/README.md#제품-원칙), [시장 기준선](../../product/README.md#시장-기준선), [지표와 점수화 원칙](../../product/README.md#지표와-점수화-원칙), [MVP 범위](../../product/README.md#mvp-범위), [화면 후보](../../product/surfaces.md#단서-보드), [시스템 기준](../../development/architecture.md#기술-기준선), [데이터 신뢰도 표현](../../development/design.md#데이터-신뢰도-표현), [디자인 시스템 기준](../../development/design.md#디자인-시스템-기준)
 - 허용 변경 범위: 제품·surface 문서, 신규 `/hormuz-live` route-local README와 page, site navigation 탭, 호르무즈 AIS 전용 source normalization package 또는 route-local V0 boundary, AIS snapshot 저장 schema/migration, ingestion job, scheduler registry/status, web read service, route handler, TanStack Query client boundary, 지도 client component, shadcn-map scaffold 또는 Leaflet/React Leaflet 지도 component, 관련 테스트와 운영 문서.

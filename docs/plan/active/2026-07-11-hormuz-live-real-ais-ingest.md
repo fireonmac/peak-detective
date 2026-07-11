@@ -1,7 +1,7 @@
 ---
 id: 2026-07-11-hormuz-live-real-ais-ingest
 phase: 5
-status: pending
+status: active
 created: 2026-07-11
 ---
 
@@ -11,18 +11,18 @@ created: 2026-07-11
 
 - 작업 ID: `2026-07-11-hormuz-live-real-ais-ingest`
 - 현재 Phase: Phase 5
-- 통합 상태: pending. 현재 `/hormuz-live` UI가 병합된 뒤 fixture snapshot을 실제 무료 AIS source 기반 snapshot으로 교체하는 후속 작업 후보다.
+- 통합 상태: active. 현재 `/hormuz-live` UI가 병합된 뒤 fixture snapshot을 실제 무료 AIS source 기반 snapshot으로 교체하는 후속 작업을 진행 중이다.
 - 목표: `호르무즈 해협 실시간` 화면이 샘플 데이터가 아니라 서버가 수집·정규화·저장한 최신 AIS snapshot을 읽도록 만든다.
-- 관련 컨텍스트: [호르무즈 V0 계획](../active/2026-07-11-hormuz-live-surface.md), [호르무즈 route README](../../../apps/web/src/app/hormuz-live/README.md), [시스템 기준](../../development/architecture.md#기술-기준선), [코드 배치 기준](../../development/code.md#코드-배치와-네이밍), [데이터 신뢰도 표현](../../development/design.md#데이터-신뢰도-표현)
+- 관련 컨텍스트: [호르무즈 V0 계획](../completed/2026-07-11-hormuz-live-surface.md), [호르무즈 route README](../../../apps/web/src/app/hormuz-live/README.md), [시스템 기준](../../development/architecture.md#기술-기준선), [코드 배치 기준](../../development/code.md#코드-배치와-네이밍), [데이터 신뢰도 표현](../../development/design.md#데이터-신뢰도-표현)
 - 허용 변경 범위: `packages/hormuz-live` 신규 source normalization package, DB schema/migration/repository, `packages/jobs` AIS 수집 job 또는 collector CLI, scheduler registry/status, Valkey hot snapshot cache, 30분 summary 저장, 1시간 rollup 저장, `/api/hormuz-live/snapshot` read path, `/hormuz-live` route-local README와 상태 UI, summary/rollup retention job, fixture/provider contract tests, integration tests, 운영 문서.
 - 변경 금지 범위: 사용자 브라우저에서 AISStream/AISHub 직접 호출, 사용자별 WebSocket 연결, MarineTraffic/VesselFinder scraping 또는 재표시, AIS 원천 payload 전체 재배포, 유료 source 전제, 봉쇄·전쟁·통행 안전 단정 문구, Brent/WTI/EIA 같은 공통 시장 지표 수집.
 - 완료 조건: 환경변수로 실제 provider가 설정되면 수집 job이 최신 호르무즈 bounding box AIS 관측을 저장하고, `/hormuz-live`와 `/api/hormuz-live/snapshot`은 저장 snapshot을 반환한다. source 지연·실패·비어 있음은 UI에 명시하며, provider 미설정 환경은 fixture fallback이 아니라 `missing/config_required` 상태를 표시한다.
 - 실행할 검증: `node scripts/harness/check-docs.mjs`, provider fixture contract test, AISStream/AISHub normalizer unit test, DB migration/repository integration test, hot cache write/read test, 30분 summary aggregation test, 1시간 rollup aggregation test, ingestion job success/empty/failure/throttle-close reconnect test, retention purge job test, scheduler registration/status test, web route test, `/hormuz-live` component smoke test, `CI=true pnpm typecheck`, `CI=true pnpm lint`, `CI=true pnpm --filter web build`, `git diff --check`, provider key가 있는 로컬 환경에서 10분 source smoke.
 - 결정 변경: 무료 AIS source의 장기 운영 조건, upstream WebSocket collector 방식, 새 `packages/hormuz-live` 경계가 확정되면 개발 결정 기록에 남긴다.
 
-## 현재 기준
+## 시작 기준
 
-현재 `/hormuz-live`는 fixture snapshot을 반환한다.
+작업 시작 시점의 `/hormuz-live`는 fixture snapshot을 반환했다.
 
 ```text
 web RSC
@@ -35,6 +35,23 @@ client
 ```
 
 이번 작업은 UI를 다시 크게 바꾸지 않는다. 지도, 평균 속도, 원활 선박, 저속 선박, 정체 선박 카드의 정보 구조는 유지하고 데이터 source만 fixture에서 저장 snapshot으로 교체한다.
+
+## 진행 기록
+
+2026-07-11 구현 1차:
+
+- `packages/hormuz-live` package를 추가해 `HormuzLiveSnapshot`, vessel observation, source run, summary, rollup, cache contract를 route-local 코드에서 분리했다.
+- 90초 최신 선박 위치는 Valkey hot snapshot cache에 두고, PostgreSQL에는 30분 summary와 1시간 rollup만 저장하는 helper와 repository 경계를 추가했다.
+- `hormuz_ais_summaries`, `hormuz_ais_hourly_rollups`, `hormuz_ais_source_runs` migration과 Drizzle repository를 추가했다.
+- `packages/jobs`에 provider 독립 `warmHormuzLive` handler를 추가했다. 실제 AIS provider adapter가 들어오면 이 handler가 latest snapshot cache write와 30분 summary upsert를 수행한다.
+- `/hormuz-live` web read path는 fixture fallback을 제거하고 Valkey latest snapshot cache만 읽도록 바꿨다. cache miss/read failure는 `missing` snapshot으로 낮춘다.
+
+아직 남은 작업:
+
+- AISStream/AISHub source gate와 실제 provider adapter
+- scheduler registry/CLI/env 조립
+- 1시간 rollup 저장 job과 retention purge job
+- provider key가 있는 환경에서 10분 source smoke
 
 ## Source 전략
 

@@ -1,53 +1,5 @@
-export type HormuzLiveFreshness = "fresh" | "delayed" | "stale" | "missing" | "failed";
-
-export type HormuzVesselClass = "tanker" | "lng_lpg" | "cargo" | "other" | "unknown";
-
-export interface HormuzVesselObservation {
-  mmsi: string;
-  vesselName: string | null;
-  vesselType: string | null;
-  vesselClass: HormuzVesselClass;
-  latitude: number;
-  longitude: number;
-  courseDegrees: number | null;
-  speedKnots: number | null;
-  headingDegrees: number | null;
-  observedAt: string;
-  receivedAt: string;
-  source: "fixture" | "aisstream" | "aishub";
-}
-
-export interface HormuzLiveSnapshot {
-  observedAt: string | null;
-  receivedAt: string;
-  freshness: HormuzLiveFreshness;
-  vessels: HormuzVesselObservation[];
-  summary: {
-    vesselCount: number;
-    tankerCount: number;
-    slowOrStoppedCount: number;
-    averageSpeedKnots: number | null;
-    medianSpeedKnots: number | null;
-    comparisonStatus: "ready" | "insufficient_history";
-  };
-  source: {
-    provider: "fixture" | "aisstream" | "aishub";
-    providerLabel: string;
-    attributionUrl: string;
-    message: string | null;
-  };
-  externalLinks: Array<{
-    label: string;
-    href: string;
-    description: string;
-  }>;
-  officialEvents: Array<{
-    title: string;
-    href: string;
-    observedAt: string | null;
-    sourceLabel: string;
-  }>;
-}
+import type { HormuzLiveSnapshot, HormuzVesselObservation } from "./contract.ts";
+import { summarizeHormuzVessels } from "./summary.ts";
 
 const fixtureObservedAt = "2026-07-11T12:30:00.000Z";
 
@@ -104,14 +56,7 @@ export function createFixtureHormuzLiveSnapshot(now: Date): HormuzLiveSnapshot {
     receivedAt: now.toISOString(),
     freshness: "delayed",
     vessels,
-    summary: {
-      vesselCount: vessels.length,
-      tankerCount: vessels.filter((vessel) => vessel.vesselClass === "tanker").length,
-      slowOrStoppedCount: vessels.filter((vessel) => (vessel.speedKnots ?? 0) < 2).length,
-      averageSpeedKnots: averageSpeedKnots(vessels),
-      medianSpeedKnots: 6.15,
-      comparisonStatus: "insufficient_history",
-    },
+    summary: summarizeHormuzVessels(vessels),
     source: {
       provider: "fixture",
       providerLabel: "샘플 snapshot",
@@ -139,18 +84,6 @@ export function createFixtureHormuzLiveSnapshot(now: Date): HormuzLiveSnapshot {
       },
     ],
   };
-}
-
-function averageSpeedKnots(vessels: HormuzVesselObservation[]): number | null {
-  const speeds = vessels
-    .map((vessel) => vessel.speedKnots)
-    .filter((speed): speed is number => speed !== null);
-
-  if (speeds.length === 0) {
-    return null;
-  }
-
-  return speeds.reduce((sum, speed) => sum + speed, 0) / speeds.length;
 }
 
 function createFixtureVessel(
