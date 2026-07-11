@@ -102,7 +102,7 @@ function ObservationRail({ snapshot }: { snapshot: HormuzLiveSnapshot }) {
       <dl className="flex w-full flex-col">
         <div>
           <dt className="text-sm font-medium leading-5 text-muted-foreground">평균 속도</dt>
-          <dd className="mt-3 flex items-end gap-1.5 tabular-nums text-foreground">
+          <dd className="mt-2 flex items-end gap-1.5 tabular-nums text-foreground">
             <span className="text-4xl font-semibold leading-none">{formatKmhValue(averageSpeedKmh)}</span>
             <span className="pb-1 text-sm font-semibold leading-none text-muted-foreground">km/h</span>
           </dd>
