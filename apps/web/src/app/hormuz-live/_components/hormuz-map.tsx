@@ -1,9 +1,9 @@
 "use client";
 
-import { divIcon } from "leaflet";
+import { divIcon, tileLayer } from "leaflet";
 import { Maximize2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { CircleMarker, MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import { CircleMarker, MapContainer, Marker, Popup, useMap } from "react-leaflet";
 import { Button } from "@/components/ui/button.tsx";
 import { cn } from "@/lib/utils.ts";
 import type { HormuzVesselObservation } from "../_lib/data.ts";
@@ -126,7 +126,7 @@ function MapFrame({
         )}
       </div>
       <MapContainer
-        attributionControl
+        attributionControl={false}
         center={HORMUZ_CENTER}
         className={cn("h-full w-full bg-muted/30", isExpanded ? "rounded-none" : "rounded-lg")}
         maxZoom={12}
@@ -134,11 +134,7 @@ function MapFrame({
         scrollWheelZoom={false}
         zoom={9}
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          opacity={0.72}
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <HormuzTileLayer />
         <HormuzLabels />
         {vessels.map((vessel) => (
           <CircleMarker
@@ -162,8 +158,43 @@ function MapFrame({
           </CircleMarker>
         ))}
       </MapContainer>
+      <p className="absolute bottom-1 right-2 z-[900] rounded-sm bg-card/85 px-1.5 py-0.5 text-[10px] font-medium leading-none text-muted-foreground shadow-sm">
+        ©{" "}
+        <a
+          className="underline-offset-2 hover:underline"
+          href="https://www.openstreetmap.org/copyright"
+          rel="noreferrer"
+          target="_blank"
+        >
+          OpenStreetMap contributors
+        </a>
+      </p>
     </div>
   );
+}
+
+function HormuzTileLayer() {
+  const map = useMap();
+
+  useEffect(() => {
+    let isDisposed = false;
+    const layer = tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      opacity: 0.72,
+    });
+
+    map.whenReady(() => {
+      if (!isDisposed) {
+        layer.addTo(map);
+      }
+    });
+
+    return () => {
+      isDisposed = true;
+      layer.remove();
+    };
+  }, [map]);
+
+  return null;
 }
 
 function HormuzLabels() {
