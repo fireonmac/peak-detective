@@ -1,3 +1,11 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table.tsx";
 import type { InvestorFlowBoard as InvestorFlowBoardModel } from "../_lib/data.ts";
 
 export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }) {
@@ -53,97 +61,100 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
       </div>
 
       <div className="overflow-hidden rounded-md border border-border/60 bg-background">
-        <div className="hidden grid-cols-[minmax(92px,1fr)_minmax(104px,0.9fr)_repeat(3,minmax(92px,0.8fr))] border-b border-border/50 bg-muted/20 px-3 py-2 text-[10px] font-semibold text-muted-foreground sm:grid">
-          <span>주체</span>
-          <span className="text-right">순매수</span>
-          <span className="text-right">매수</span>
-          <span className="text-right">매도</span>
-          <span className="text-right">거래대금</span>
-        </div>
-        {summary.map((item) => {
-          const indicatorColor =
-            item.key === "individual"
-              ? "var(--chart-individual)"
-              : item.key === "foreign"
-              ? "var(--chart-foreign)"
-              : item.key === "institution_total"
-              ? "var(--chart-institution)"
-              : "var(--chart-pension)";
-
-          return (
-            <div
-              key={item.key}
-              className="grid gap-2 border-t border-border/40 px-3 py-2.5 first:border-t-0 sm:grid-cols-[minmax(92px,1fr)_minmax(104px,0.9fr)_repeat(3,minmax(92px,0.8fr))] sm:items-center sm:gap-3"
-            >
-              <div className="flex items-center gap-1.5">
-                <span
-                  className="h-2 w-2 rounded-[2px] opacity-80"
-                  style={{ backgroundColor: indicatorColor }}
-                />
-                <span className="font-semibold text-foreground/90">{item.label}</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:contents">
-                <NetSummaryAmount
-                  label="순매수"
-                  value={item.totalNet}
-                />
-                <SummaryAmount label="매수" value={formatEokKrw(item.totalBuy)} />
-                <SummaryAmount label="매도" value={formatEokKrw(item.totalSell)} />
-                <SummaryAmount label="거래대금" value={formatEokKrw(item.totalTraded)} />
-              </div>
-            </div>
-          );
-        })}
+        <Table className="min-w-[620px] table-fixed text-xs">
+          <TableHeader className="bg-muted/20">
+            <TableRow className="border-border/50 hover:bg-transparent">
+              <TableHead className="h-9 w-[23%] px-3 text-[10px] font-semibold">
+                주체
+              </TableHead>
+              <TableHead className="h-9 w-[20%] px-3 text-right text-[10px] font-semibold">
+                순매수
+              </TableHead>
+              <TableHead className="h-9 w-[19%] px-3 text-right text-[10px] font-semibold">
+                매수
+              </TableHead>
+              <TableHead className="h-9 w-[19%] px-3 text-right text-[10px] font-semibold">
+                매도
+              </TableHead>
+              <TableHead className="h-9 w-[19%] px-3 text-right text-[10px] font-semibold">
+                거래대금
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {summary.map((item) => (
+              <TableRow className="border-border/40 hover:bg-transparent" key={item.key}>
+                <TableCell className="px-3 py-2.5">
+                  <InvestorLabel itemKey={item.key} label={item.label} />
+                </TableCell>
+                <TableCell className="px-3 py-2.5 text-right">
+                  <NetSummaryAmount value={item.totalNet} />
+                </TableCell>
+                <TableCell className="px-3 py-2.5 text-right">
+                  <SummaryAmount value={formatEokKrw(item.totalBuy)} />
+                </TableCell>
+                <TableCell className="px-3 py-2.5 text-right">
+                  <SummaryAmount value={formatEokKrw(item.totalSell)} />
+                </TableCell>
+                <TableCell className="px-3 py-2.5 text-right">
+                  <SummaryAmount value={formatEokKrw(item.totalTraded)} />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       </div>
     </div>
   );
 }
 
-function NetSummaryAmount({
-  label,
-  value,
-}: {
-  label: string;
-  value: number | null;
-}) {
-  const sign = value === null || value === 0 ? "" : value > 0 ? "+" : "-";
-  const amount = value === null ? "-" : `${Math.abs(Math.round(value)).toLocaleString("ko-KR")}억`;
-  const accessibleValue = `${label} ${sign}${amount}`;
+function InvestorLabel({ itemKey, label }: { itemKey: string; label: string }) {
+  const indicatorColor =
+    itemKey === "individual"
+      ? "var(--chart-individual)"
+      : itemKey === "foreign"
+      ? "var(--chart-foreign)"
+      : itemKey === "institution_total"
+      ? "var(--chart-institution)"
+      : "var(--chart-pension)";
 
   return (
-    <div className="flex items-baseline justify-between gap-2 sm:block sm:text-right">
-      <span className="text-[10px] font-medium text-muted-foreground sm:hidden">
-        {label}
-      </span>
+    <span className="flex items-center gap-1.5">
       <span
-        aria-label={accessibleValue}
-        className="font-mono text-sm font-semibold tabular-nums text-foreground sm:text-xs"
-      >
-        {`${sign}${amount}`}
-      </span>
-    </div>
+        className="h-2 w-2 rounded-[2px] opacity-80"
+        style={{ backgroundColor: indicatorColor }}
+      />
+      <span className="font-semibold text-foreground/90">{label}</span>
+    </span>
+  );
+}
+
+function NetSummaryAmount({ value }: { value: number | null }) {
+  const sign = value === null || value === 0 ? "" : value > 0 ? "+" : "-";
+  const amount = value === null ? "-" : `${Math.abs(Math.round(value)).toLocaleString("ko-KR")}억`;
+  const accessibleValue = `순매수 ${sign}${amount}`;
+
+  return (
+    <span
+      aria-label={accessibleValue}
+      className="font-mono text-xs font-semibold tabular-nums text-foreground"
+    >
+      {`${sign}${amount}`}
+    </span>
   );
 }
 
 function SummaryAmount({
   className = "text-foreground/85",
-  label,
   value,
 }: {
   className?: string;
-  label: string;
   value: string;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-2 sm:block sm:text-right">
-      <span className="text-[10px] font-medium text-muted-foreground sm:hidden">
-        {label}
-      </span>
-      <span className={`font-mono font-semibold tabular-nums ${className}`}>
-        {value}
-      </span>
-    </div>
+    <span className={`font-mono text-xs font-semibold tabular-nums ${className}`}>
+      {value}
+    </span>
   );
 }
 
