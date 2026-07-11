@@ -16,12 +16,14 @@
     "ingest-margin-supply:freesis-file": "tsx src/cli/ingest-margin-supply.ts",
     "ingest-market-baselines:fixture": "tsx src/cli/ingest-market-baselines.ts",
     "market-strip:warm": "tsx src/cli/warm-market-strip.ts",
+    "hormuz-live:smoke-aisstream": "tsx src/cli/smoke-hormuz-aisstream.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "@peak-detective/core": "workspace:*",
     "@peak-detective/db": "workspace:*",
+    "@peak-detective/hormuz-live": "workspace:*",
     "@peak-detective/insider-trades": "workspace:*",
     "@peak-detective/investor-flows": "workspace:*",
     "@peak-detective/market-baselines": "workspace:*",

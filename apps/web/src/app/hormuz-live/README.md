@@ -4,9 +4,10 @@
 
 ## V0 범위
 
-- 저장된 snapshot 또는 fixture snapshot만 읽는다.
+- Valkey/Redis에 저장된 latest snapshot만 읽는다.
 - 사용자 요청 중 외부 AIS API를 직접 호출하지 않는다.
-- 지도, 선박 흐름 요약, 외부 지도 확인 링크, 공식 사건 링크를 함께 보여준다.
+- cache가 비어 있거나 읽기에 실패하면 fixture fallback 없이 `missing` 상태를 보여준다.
+- 지도와 선박 흐름 요약을 함께 보여준다.
 - Brent/WTI/OVX/EIA 같은 공통 시장·에너지 지표 수집은 이 route의 V0 범위가 아니다.
 
 ## 상태 표현
@@ -27,7 +28,7 @@ AIS는 꺼짐, 지연, 스푸핑, 누락이 가능하므로 화면에서 통행 
 - `staleTime: 90_000`
 - `refetchIntervalInBackground: false`
 
-API route는 외부 source를 호출하지 않고 저장된 snapshot/cache만 반환해야 한다.
+API route는 외부 source를 호출하지 않고 저장된 latest snapshot cache만 반환해야 한다. cache key 기본값은 `hormuz-live:latest-snapshot:v1`이다.
 
 ## Map Labels
 

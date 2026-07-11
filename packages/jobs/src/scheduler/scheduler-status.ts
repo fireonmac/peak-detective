@@ -42,6 +42,9 @@ export function createSchedulerStatusCatalog(env: NodeJS.ProcessEnv): SchedulerS
     parsePositiveInteger(env.MARKET_STRIP_WARM_INTERVAL_SECONDS ?? "300", "MARKET_STRIP_WARM_INTERVAL_SECONDS") * 1000;
   const cleanupIntervalMs =
     parsePositiveInteger(env.JOB_RUN_CLEANUP_INTERVAL_SECONDS ?? "86400", "JOB_RUN_CLEANUP_INTERVAL_SECONDS") * 1000;
+  const hormuzAisProvider = env.HORMUZ_AIS_PROVIDER ?? "disabled";
+  const hormuzAisIntervalMs =
+    parsePositiveInteger(env.HORMUZ_AIS_WARM_INTERVAL_SECONDS ?? "90", "HORMUZ_AIS_WARM_INTERVAL_SECONDS") * 1000;
   const investorFlowMarkets = parseInvestorFlowMarkets(
     env.INVESTOR_FLOW_INGEST_MARKETS ?? env.INVESTOR_FLOW_INGEST_MARKET ?? "KOSPI,KOSDAQ",
   );
@@ -74,6 +77,23 @@ export function createSchedulerStatusCatalog(env: NodeJS.ProcessEnv): SchedulerS
         freshnessPolicy: "latest-cache-with-stale-fallback",
       },
     },
+    ...(hormuzAisProvider === "aisstream"
+      ? [{
+          name: "hormuz-live:warm",
+          description: "Warm Hormuz live AIS latest snapshot",
+          profile: {
+            domain: "hormuz-live",
+            category: "data-ingest",
+            source: hormuzAisProvider,
+            storage: "valkey",
+            cadence: {
+              kind: "interval",
+              intervalMs: hormuzAisIntervalMs,
+            },
+            freshnessPolicy: "latest-cache-with-30m-summary",
+          },
+        } satisfies SchedulerStatusCatalogJob]
+      : []),
     ...investorFlowMarkets.map((market): SchedulerStatusCatalogJob => ({
       name: `investor-flows:ingest-${market.toLowerCase()}`,
       description: `Ingest ${market} investor flows`,

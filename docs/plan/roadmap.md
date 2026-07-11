@@ -7,12 +7,12 @@
 | 항목 | 상태 |
 |---|---|
 | 현재 Phase | Phase 5 |
-| 현재 목표 | 호르무즈 해협 실시간 V0 |
-| 활성 계획 | [호르무즈 해협 실시간 V0](active/2026-07-11-hormuz-live-surface.md) |
+| 현재 목표 | 다음 작업 선택 대기 |
+| 활성 계획 | 없음 |
 | 대기 계획 | [핵심 보유자 source ingest](pending/2026-07-11-beneficial-owner-source-ingest.md) |
-| 마지막 완료 작업 | [투자자 동향 수급 요약 및 디자인/테마 색상 통합](completed/2026-07-11-investor-flow-summary-redesign.md) |
+| 마지막 완료 작업 | [호르무즈 실시간 AIS 데이터 연동 실패 보고 및 UI 비활성화](completed/2026-07-11-hormuz-live-real-ais-ingest.md) |
 | 차단 사항 | 없음 |
-| 다음 작업 | 호르무즈 해협 실시간 V0 구현 |
+| 다음 작업 | 핵심 보유자 source ingest 검토 |
 
 상태는 실제 검증 결과가 있을 때만 변경합니다.
 
@@ -20,7 +20,7 @@
 
 ### Now
 
-- Phase 5: 호르무즈 해협 실시간 V0 구현
+- Phase 5: 다음 검증 가능한 작업 선택 대기
 
 ### Next
 

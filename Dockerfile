@@ -16,6 +16,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/package.json
 COPY packages/core/package.json packages/core/package.json
 COPY packages/db/package.json packages/db/package.json
+COPY packages/hormuz-live/package.json packages/hormuz-live/package.json
 COPY packages/insider-trades/package.json packages/insider-trades/package.json
 COPY packages/investor-flows/package.json packages/investor-flows/package.json
 COPY packages/jobs/package.json packages/jobs/package.json
@@ -51,6 +52,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/package.json
 COPY packages/core/package.json packages/core/package.json
 COPY packages/db/package.json packages/db/package.json
+COPY packages/hormuz-live/package.json packages/hormuz-live/package.json
 COPY packages/insider-trades/package.json packages/insider-trades/package.json
 COPY packages/investor-flows/package.json packages/investor-flows/package.json
 COPY packages/jobs/package.json packages/jobs/package.json

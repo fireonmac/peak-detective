@@ -1,0 +1,21 @@
+{
+  "name": "@peak-detective/hormuz-live",
+  "version": "0.1.0",
+  "description": "Hormuz live AIS provider contracts, snapshot DTOs, and normalization helpers.",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5"
+  }
+}
