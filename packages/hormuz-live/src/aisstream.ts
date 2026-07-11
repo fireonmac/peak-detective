@@ -6,8 +6,8 @@ import type {
 import { summarizeHormuzVessels } from "./summary.ts";
 
 export const defaultHormuzAisBoundingBox = [
-  [26.05, 55.55],
-  [26.95, 56.95],
+  [24.4, 54.7],
+  [27.4, 58.2],
 ] as const;
 
 export const aisStreamPositionMessageTypes = [
