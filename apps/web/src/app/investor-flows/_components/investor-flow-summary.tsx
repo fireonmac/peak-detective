@@ -50,8 +50,8 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
   const dateRangeLabel = firstDate && lastDate ? `${firstDate} ~ ${lastDate}` : "";
 
   return (
-    <div className="mt-6 border-t border-border/70 pt-4 text-xs">
-      <div className="mb-2 flex flex-col gap-1 px-1 sm:flex-row sm:items-baseline sm:justify-between">
+    <div className="mt-5 border-t border-border/70 pt-5 text-xs">
+      <div className="mb-3 flex flex-col gap-1 px-1 sm:flex-row sm:items-baseline sm:justify-between">
         <h3 className="font-semibold text-foreground">기간 누적 수급</h3>
         {dateRangeLabel && (
           <span className="font-mono text-[11px] font-medium text-muted-foreground">
