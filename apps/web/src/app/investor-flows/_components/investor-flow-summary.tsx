@@ -16,9 +16,11 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
         }
         if (val.sellAmountEokKrw !== null) {
           totalSell += val.sellAmountEokKrw;
+          hasData = true;
         }
         if (val.netBuyAmountEokKrw !== null) {
           totalNet += val.netBuyAmountEokKrw;
+          hasData = true;
         }
       }
     }
@@ -60,15 +62,15 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
           const isNetPositive = item.totalNet !== null && item.totalNet > 0;
           const isNetNegative = item.totalNet !== null && item.totalNet < 0;
           const netSign = isNetPositive ? "+" : "";
-          
+
           let netColorClass = "text-foreground";
           if (isNetPositive) {
-            netColorClass = "text-up font-semibold"; // Custom theme color
+            netColorClass = "text-up font-semibold";
           } else if (isNetNegative) {
-            netColorClass = "text-down font-semibold"; // Custom theme color
+            netColorClass = "text-down font-semibold";
           }
 
-          const indicatorColor = 
+          const indicatorColor =
             item.key === "individual"
               ? "var(--chart-individual)"
               : item.key === "foreign"
@@ -119,19 +121,18 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
                         {`매도 ${Math.round(item.totalSell).toLocaleString("ko-KR")}억`}
                       </span>
                     </div>
-                    {/* Micro-slim 3px dual progress bar with soft opacity in light mode, solid opacity in dark mode */}
                     <div className="relative h-[3px] w-full bg-muted/40 rounded-full overflow-hidden flex">
-                      <div 
+                      <div
                         className="h-full bg-up/45 dark:bg-up transition-all duration-300"
                         style={{ width: `${item.buyRatio}%` }}
                         title={`매수 비중: ${item.buyRatio.toFixed(1)}%`}
                       />
-                      <div 
+                      <div
                         className="h-full bg-down/45 dark:bg-down transition-all duration-300 flex-1"
                         title={`매도 비중: ${(100 - item.buyRatio).toFixed(1)}%`}
                       />
                     </div>
-                    
+
                     <div className="flex justify-between text-[8px] text-muted-foreground/50 font-mono px-0.5">
                       <span>{`${item.buyRatio.toFixed(0)}%`}</span>
                       <span>{`${(100 - item.buyRatio).toFixed(0)}%`}</span>

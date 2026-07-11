@@ -117,7 +117,7 @@ test("investor flow board renders summary with accumulated amounts when fresh", 
 
   expect(html).toContain("기간 누적 수급");
   expect(html).toContain("2026-07-10 ~ 2026-07-11");
-  
+
   expect(html).toContain("누적 순매수");
   expect(html).toContain("+50억");
   expect(html).toContain("220억");
@@ -130,6 +130,52 @@ test("investor flow board renders summary with accumulated amounts when fresh", 
   expect(html).toContain("+20억");
   expect(html).toContain("280억");
   expect(html).toContain("260억");
+});
+
+test("investor flow board summary treats sell or net values as available data", async () => {
+  const html = await renderBoardToHtml({
+    market: "KOSPI",
+    status: "fresh",
+    message: null,
+    rows: [
+      {
+        observedOn: "2026-07-10",
+        label: "07-10",
+        rangeLabel: "2026-07-10",
+        rangeStart: "2026-07-10",
+        rangeEnd: "2026-07-10",
+        values: {
+          individual: { buyAmountEokKrw: null, sellAmountEokKrw: 90, netBuyAmountEokKrw: -90 },
+          foreign: { buyAmountEokKrw: null, sellAmountEokKrw: null, netBuyAmountEokKrw: null },
+          institution_total: { buyAmountEokKrw: null, sellAmountEokKrw: null, netBuyAmountEokKrw: null },
+          pension: { buyAmountEokKrw: null, sellAmountEokKrw: null, netBuyAmountEokKrw: null },
+        },
+      },
+    ],
+    markets: [
+      { value: "KOSPI", label: "코스피", href: "/investor-flows" },
+    ],
+    investors: [
+      { key: "individual", label: "개인" },
+    ],
+    receivedAt: new Date(),
+    period: {
+      value: "daily",
+      label: "일간",
+      options: [
+        { value: "daily", label: "일간", href: "/investor-flows" },
+      ],
+    },
+    navigation: {
+      offset: 0,
+      label: "07-10",
+      previousHref: null,
+      nextHref: null,
+    },
+  });
+
+  expect(html).toContain("-90억");
+  expect(html).toContain("매도 90억");
 });
 
 async function renderBoardToHtml(board: InvestorFlowBoardModel): Promise<string> {

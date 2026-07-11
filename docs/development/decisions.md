@@ -25,6 +25,8 @@
 | D-026 | Runtime contract validation은 Zod를 표준으로 둔다 | 채택 | 성능 병목이 측정되거나 외부 schema 표준이 필요할 때 |
 | D-027 | KRX 수급 수집은 서버 job 전용 저빈도 adapter로 제한한다 | 채택 | 직접 호출 필요, 차단, 다중 source 전환 필요 |
 | D-028 | 초기 scheduler는 단일 컨테이너와 실행 기록까지만 직접 구현한다 | 채택 | retry/backoff, worker pool, durable queue가 필요할 때 |
+| D-029 | KOSDAQ 수급은 KOSPI와 같은 profile의 시장별 job으로 확장한다 | 채택 | 시장 수 증가, 시장별 실행 정책 분화 |
+| D-030 | 시장 수급 및 내부자 거래 화면 디자인과 금융 색상 시스템 통합 | 채택 | 다중 시장 테마 추가 또는 차트 주체 정의 변경 |
 
 ## 결정 상세
 

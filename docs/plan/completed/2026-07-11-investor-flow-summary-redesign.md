@@ -17,8 +17,8 @@ completed: 2026-07-11
 - 관련 컨텍스트: [디자인 기준](../../development/design.md), [개발 결정 D-030](../../development/decisions.md#d-030--시장-수급-및-내부자-거래-화면-디자인과-금융-색상-시스템-통합), [시장 수급 README](../../../apps/web/src/app/investor-flows/README.md)
 - 허용 변경 범위: `apps/web/src/app/investor-flows/`, `apps/web/src/app/globals.css`, `apps/web/src/app/insider-trades/_components/insider-trades-board-row.tsx`, `docs/development/decisions.md`
 - 변경 금지 범위: 수급 데이터 파싱 및 원천 계산 로직의 파괴적 변경
-- 완료 조건: 수급 요약 위젯 추가, 슬림 듀얼 게이지 바(h-[3px], 라이트 45%/다크 100% 불투명도) 적용, 상단 차트 다크모드 Slate 300 시인성 복원, globals.css 전역 up/down 변수 연동, 내부자 탭 연동, 린트 및 타입체크 완료.
-- 실행할 검증: `pnpm lint`, `pnpm typecheck`, `pnpm test`, 데스크톱/다크모드 수동 시각 검증
+- 완료 조건: 수급 요약 위젯 추가, 슬림 듀얼 게이지 바(h-[3px], 라이트 45%/다크 100% 불투명도) 적용, 상단 차트 다크모드 Slate 300 시인성 복원, globals.css 전역 up/down 변수 연동, 내부자 탭 연동, 하네스 검증 완료.
+- 실행할 검증: `pnpm harness:verify`, `git diff --check`, 데스크톱/다크모드 수동 시각 검증
 - 결정 변경: `D-030` 개발 결정 추가.
 
 ## 설계 및 구현 내용
@@ -39,11 +39,25 @@ completed: 2026-07-11
 
 ## 검증 결과
 
-- **Lint 및 Typecheck**:
-  - `pnpm lint` ➡️ 통과 완료
-  - `pnpm typecheck` ➡️ 통과 완료
-- **Unit Test**:
-  - `investor-flow-board.test.tsx` ➡️ 누적 매수/매도 대금 및 렌더링 검증 완료
+- `git diff --check`: 통과
+- `node scripts/harness/check-docs.mjs`: 통과, 64 Markdown files / 15 role aliases / 18 rule groups
+- `pnpm --filter web test -- investor-flow-board`: 통과, 6 files / 21 tests
+- `TEST_DATABASE_URL=<dev compose test DB> pnpm harness:verify`: 통과
+  - 포함 검증: `node scripts/harness/check-docs.mjs`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`
+  - DB integration test는 dev compose의 실제 host port가 55433이어서 `TEST_DATABASE_URL`을 `peak_detective_test` DB로 명시해 실행했다.
+
+## 검증 중 발견 및 조치
+
+- 최초 `pnpm harness:verify`는 sandbox의 localhost 접근 제한으로 `EPERM :55432`에서 실패했다.
+- 권한 승인 후에는 기본 테스트 DB 포트 55432와 dev compose host port 55433 불일치로 `ECONNREFUSED :55432`가 발생했다.
+- `.env.dev`를 shell source해 전체 하네스를 실행하면 실제 AdSense 환경값이 웹 테스트에 섞여 기존 광고 placeholder assertion이 실패하므로, 최종 검증은 DB 연결 문자열만 별도로 주입했다.
+- `git diff --check`가 수급 요약 테스트와 컴포넌트의 trailing whitespace를 잡아 정리했다.
+- 수급 요약은 매수값만으로 데이터 존재 여부를 판단하던 방어 로직을 보강해, 매도 또는 순매수 값만 있는 row도 데이터로 취급하도록 수정하고 테스트를 추가했다.
+
+## 수동 확인
+
+- `http://localhost:3001/investor-flows` 데스크톱 라이트 모드: 차트, 범례, 기간 누적 수급 카드 3개, 누적 순매수/매수/매도 수치, 3px 듀얼 게이지가 겹침 없이 렌더링됨을 확인했다.
+- 같은 화면의 어두운 테마: 테마 메뉴에서 `어두운 테마`를 선택했고, `--chart-individual`이 `#cbd5e1`로 전환되어 개인 막대와 tooltip swatch가 어두운 배경에서 보이는 것을 확인했다.
 
 ## Acceptance
 
@@ -53,8 +67,8 @@ completed: 2026-07-11
 - [x] Recharts SVG의 CSS 변수 미평가 한계 해결을 위해 getComputedStyle 실시간 바인딩 구축
 - [x] 다크모드 시 개인 막대 색상을 Slate 300(#cbd5e1)으로 반전시켜 가독성 확보
 - [x] 내부자 거래 내역의 색상을 text-up/text-down 공통 테마로 통합
-- [x] 문서 harness, typecheck, lint가 완벽히 통과한다.
+- [x] 문서 harness, lint, typecheck, test, build가 통과한다.
 
 ## 남은 위험
 
-- 없음.
+- 없음. 단, 공개 운영 전 실제 광고 fill 상태는 AdSense 네트워크 응답에 의존하므로 별도 운영 smoke에서 확인한다.
