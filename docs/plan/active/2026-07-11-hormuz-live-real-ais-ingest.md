@@ -55,6 +55,15 @@ client
   - 전 세계 bbox 5초 smoke: `succeeded`, raw 640 messages, usable observations 527. API key와 subscription format은 정상.
   - 호르무즈 기본 bbox 90초 smoke: `empty`, raw 0 messages. 현재 무료 AISStream coverage만으로는 호르무즈 화면을 실데이터로 채우기 어렵다.
 
+2026-07-11 coverage 진단:
+
+- 호르무즈 기본 bbox `26.05,55.55,26.95,56.95` 120초 smoke: `empty`, raw 0 messages.
+- 호르무즈 주변 광역 bbox `24,52,29,60` 180초 smoke: `empty`, raw 0 messages.
+- 푸자이라/오만만 입구 후보 bbox `24.6,55.8,25.8,57.4` 120초 smoke: `empty`, raw 0 messages.
+- 싱가포르 해협 대조군 bbox `1.0,103.4,1.6,104.2` 30초 smoke: `succeeded`, raw 8 messages, usable observations 7.
+- 전 세계 bbox `-90,-180,90,180` 10초 smoke: `succeeded`, raw 1,260 messages, usable observations 1,026.
+- 결론: bbox 지정이나 parser 자체의 전역 고장은 아니다. 현재 AISStream 무료 feed는 호르무즈/오만만 주변 coverage가 없거나, 해당 지역 메시지를 무료 stream으로 전달하지 않는 것으로 본다. 기본 bbox는 해협 핵심 통로를 포함하지만, 제품 bbox는 해협과 양쪽 접근로를 함께 보기 위해 후속에서 넓히는 편이 맞다. 다만 bbox를 넓혀도 AISStream에서는 raw message가 들어오지 않았다.
+
 아직 남은 작업:
 
 - AISHub source gate와 coverage 확인
