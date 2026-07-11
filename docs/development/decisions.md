@@ -200,6 +200,17 @@
 - 재검토 트리거:
   - 다중 시장 테마 추가 또는 차트 주체 정의가 변경될 때.
 
+### D-031 — 호르무즈 AIS 최신 위치는 Valkey cache, 장기 비교는 summary/rollup만 저장한다
+
+- 날짜: 2026-07-11
+- 상태: 채택
+- 맥락: `/hormuz-live`는 90초 안팎의 최신 선박 위치 표시가 필요하지만, 선박별 상세 좌표를 90초마다 PostgreSQL에 장기 저장하면 row 수와 backup/index 비용이 커진다. 또한 AISStream 같은 source는 브라우저 직접 호출 시 API key 노출과 CORS/throttling 문제가 생긴다.
+- 선택지: 브라우저 직접 AIS source 호출 / Next.js request path에서 외부 source 호출 / scheduler가 source를 수집하고 latest snapshot은 Valkey, DB는 summary/rollup 저장 / 상세 vessel row 장기 저장
+- 결정: AIS source 호출은 `packages/jobs` scheduler/CLI에서만 수행한다. latest vessel snapshot은 Valkey `hormuz-live:latest-snapshot:v1`에 TTL cache로 저장하고, web RSC와 API route는 이 cache만 읽는다. PostgreSQL에는 `hormuz_ais_summaries`, `hormuz_ais_hourly_rollups`, `hormuz_ais_source_runs`만 저장하며 상세 vessel row 저장은 production 기본값에서 제외한다.
+- 선택 이유: 사용자 수와 외부 AIS source 호출 수를 분리하고, 집 서버에서도 저장 부하를 작게 유지할 수 있다. 30분 summary와 1시간 rollup은 평소 대비 비교에 충분한 최소 근거를 남기면서 상세 항적 보관 책임을 피한다.
+- 포기한 것: 사용자별 WebSocket, request-time external AIS fetch, AIS 원천 payload 전체 재배포, 상세 선박 위치 장기 보존, MarineTraffic/VesselFinder scraping.
+- 재검토 트리거: 무료 AIS coverage가 불안정해 source를 바꿔야 할 때, 평소 대비 비교에 summary/rollup만으로 부족하다는 증거가 생길 때, 사고 재현 목적의 상세 항적 보관이 제품 요구로 승격될 때, scheduler retry/backoff가 현재 단일 컨테이너 구조로 감당되지 않을 때.
+
 ## 새 결정 템플릿
 
 ```md

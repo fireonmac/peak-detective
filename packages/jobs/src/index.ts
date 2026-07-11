@@ -10,4 +10,5 @@ export * from "./job-handlers/insider-trades/ingest-opendart-elestock.js";
 export * from "./job-handlers/investor-flows/fixture-provider.js";
 export * from "./job-handlers/investor-flows/ingest-investor-flows.js";
 export * from "./job-handlers/investor-flows/pykrx-provider.js";
+export * from "./job-handlers/hormuz-live/aisstream-provider.js";
 export * from "./job-handlers/hormuz-live/warm-hormuz-live.js";

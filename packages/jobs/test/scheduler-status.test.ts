@@ -26,6 +26,25 @@ test("creates expected scheduler status catalog without constructing job depende
   });
 });
 
+test("adds Hormuz live warm status when AISStream is enabled", () => {
+  const catalog = createSchedulerStatusCatalog({
+    HORMUZ_AIS_PROVIDER: "aisstream",
+    HORMUZ_AIS_WARM_INTERVAL_SECONDS: "90",
+  });
+
+  const job = catalog.find((item) => item.name === "hormuz-live:warm");
+
+  expect(job?.profile).toMatchObject({
+    domain: "hormuz-live",
+    source: "aisstream",
+    storage: "valkey",
+    cadence: {
+      kind: "interval",
+      intervalMs: 90_000,
+    },
+  });
+});
+
 test("marks missing job status as unknown", () => {
   const [row] = buildSchedulerStatusReport({
     catalog: [{

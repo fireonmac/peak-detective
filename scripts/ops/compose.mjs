@@ -181,10 +181,11 @@ function runDevJob(target, envFile, args) {
   const scriptsByJob = {
     "market-strip": "market-strip:warm",
     "insider-trades-sec": "ingest-insider-trades:sec",
+    "hormuz-live-aisstream-smoke": "hormuz-live:smoke-aisstream",
   };
   const script = scriptsByJob[job];
   if (script === undefined) {
-    fail("Supported dev jobs: market-strip, insider-trades-sec");
+    fail("Supported dev jobs: market-strip, insider-trades-sec, hormuz-live-aisstream-smoke");
   }
 
   runCompose("dev", envFile, true, [

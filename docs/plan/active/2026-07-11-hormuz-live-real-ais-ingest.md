@@ -46,12 +46,20 @@ client
 - `packages/jobs`에 provider 독립 `warmHormuzLive` handler를 추가했다. 실제 AIS provider adapter가 들어오면 이 handler가 latest snapshot cache write와 30분 summary upsert를 수행한다.
 - `/hormuz-live` web read path는 fixture fallback을 제거하고 Valkey latest snapshot cache만 읽도록 바꿨다. cache miss/read failure는 `missing` snapshot으로 낮춘다.
 
+2026-07-11 구현 2차:
+
+- AISStream raw message normalizer를 추가했다. `PositionReport`, `StandardClassBPositionReport`, `ExtendedClassBPositionReport`, `ShipStaticData`, `StaticDataReport`를 provider 독립 vessel observation/static data로 변환한다.
+- `packages/jobs`에 AISStream WebSocket snapshot provider와 `hormuz-live:smoke-aisstream` source gate CLI를 추가했다.
+- scheduler registry에 `HORMUZ_AIS_PROVIDER=aisstream`일 때만 `hormuz-live:warm` job을 등록하도록 연결했다.
+- 실제 AISStream smoke 결과:
+  - 전 세계 bbox 5초 smoke: `succeeded`, raw 640 messages, usable observations 527. API key와 subscription format은 정상.
+  - 호르무즈 기본 bbox 90초 smoke: `empty`, raw 0 messages. 현재 무료 AISStream coverage만으로는 호르무즈 화면을 실데이터로 채우기 어렵다.
+
 아직 남은 작업:
 
-- AISStream/AISHub source gate와 실제 provider adapter
-- scheduler registry/CLI/env 조립
+- AISHub source gate와 coverage 확인
 - 1시간 rollup 저장 job과 retention purge job
-- provider key가 있는 환경에서 10분 source smoke
+- 호르무즈 bbox 10분 source smoke 또는 대체 무료 source smoke
 
 ## Source 전략
 

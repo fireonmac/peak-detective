@@ -5,11 +5,20 @@ import type {
   JobRunStatus,
   JobRunRepository,
 } from "@peak-detective/core";
+import type {
+  HormuzAisSummaryRepository,
+  HormuzLiveProvider,
+} from "@peak-detective/hormuz-live";
 import {
   type MarketStripCacheWriter,
   defaultMarketStripCacheKey,
   warmMarketStrip,
 } from "./market-strip/warm-market-strip.js";
+import {
+  type HormuzLiveSnapshotCacheWriter,
+  type HormuzLiveSnapshotProvider,
+  warmHormuzLive,
+} from "./hormuz-live/warm-hormuz-live.js";
 import { ingestInsiderTrades } from "./insider-trades/ingest-insider-trades.js";
 import { ingestOpenDartElestock } from "./insider-trades/ingest-opendart-elestock.js";
 import { ingestInvestorFlows } from "./investor-flows/ingest-investor-flows.js";
@@ -31,6 +40,12 @@ import type {
 import { createSchedulerJobRegistry } from "../scheduler/job-registry.js";
 
 export interface SchedulerJobsConfig {
+  hormuzLive: {
+    provider: Extract<HormuzLiveProvider, "aisstream" | "disabled">;
+    cacheKey: string;
+    intervalMs: number;
+    collectionDurationMs: number;
+  };
   marketStrip: {
     cacheKey: string;
     intervalMs: number;
@@ -57,6 +72,9 @@ export interface SchedulerJobsConfig {
 
 export interface SchedulerJobsDependencies {
   cacheWriter: MarketStripCacheWriter;
+  hormuzLiveCacheWriter?: HormuzLiveSnapshotCacheWriter;
+  hormuzLiveSnapshotProvider?: HormuzLiveSnapshotProvider;
+  hormuzAisSummaryRepository?: HormuzAisSummaryRepository;
   insiderTradeFilingProvider: InsiderTradeFilingProvider;
   openDartElestockProviderClient: OpenDartElestockProviderClient;
   insiderTransactionRepository: InsiderTransactionRepository;
@@ -77,6 +95,7 @@ export function createSchedulerJobs(
 ): SchedulerJob[] {
   return createSchedulerJobRegistry([
     createMarketStripWarmJob(dependencies, config),
+    ...createHormuzLiveJobs(dependencies, config),
     ...config.investorFlow.markets.map((market) =>
       createInvestorFlowJob(dependencies, config, market),
     ),
@@ -84,6 +103,128 @@ export function createSchedulerJobs(
     createOpenDartElestockJob(dependencies, config),
     createJobRunCleanupJob(dependencies, config),
   ]);
+}
+
+function createHormuzLiveJobs(
+  dependencies: SchedulerJobsDependencies,
+  config: SchedulerJobsConfig,
+): SchedulerJob[] {
+  if (config.hormuzLive.provider === "disabled") {
+    return [];
+  }
+
+  if (dependencies.hormuzLiveSnapshotProvider === undefined || dependencies.hormuzLiveCacheWriter === undefined) {
+    throw new Error("hormuz-live provider and cache writer are required when HORMUZ_AIS_PROVIDER is enabled.");
+  }
+
+  return [createHormuzLiveWarmJob(dependencies, config)];
+}
+
+function createHormuzLiveWarmJob(
+  dependencies: SchedulerJobsDependencies,
+  config: SchedulerJobsConfig,
+): SchedulerJob {
+  return {
+    name: "hormuz-live:warm",
+    description: "Warm Hormuz live AIS latest snapshot",
+    profile: {
+      domain: "hormuz-live",
+      category: "data-ingest",
+      source: config.hormuzLive.provider,
+      storage: "valkey",
+      cadence: {
+        kind: "interval",
+        intervalMs: config.hormuzLive.intervalMs,
+      },
+      freshnessPolicy: "latest-cache-with-30m-summary",
+    },
+    priority: 15,
+    runImmediately: true,
+    nextRunAfter: (after) => new Date(after.getTime() + config.hormuzLive.intervalMs),
+    run: async (context) => {
+      const startedAt = dependencies.now?.() ?? context.startedAt;
+      const jobRun = await dependencies.jobRunRepository.startJobRun({
+        kind: "hormuz-live:warm",
+        target: config.hormuzLive.cacheKey,
+        scheduledFor: context.scheduledFor,
+        metadata: {
+          cacheKey: config.hormuzLive.cacheKey,
+          provider: config.hormuzLive.provider,
+          scheduledFor: context.scheduledFor.toISOString(),
+        },
+      });
+
+      try {
+        const summary = await warmHormuzLive({
+          snapshotProvider: dependencies.hormuzLiveSnapshotProvider as HormuzLiveSnapshotProvider,
+          cacheWriter: dependencies.hormuzLiveCacheWriter as HormuzLiveSnapshotCacheWriter,
+          summaryRepository: dependencies.hormuzAisSummaryRepository,
+          cacheKey: config.hormuzLive.cacheKey,
+          summaryIntervalMs: 30 * 60 * 1000,
+          now: dependencies.now,
+        });
+        const finishedAt = dependencies.now?.() ?? new Date();
+        const finished = await dependencies.jobRunRepository.finishJobRun({
+          id: jobRun.id,
+          status: summary.status,
+          processedCount: summary.vesselCount,
+          errorSummary: summary.status === "failed"
+            ? "hormuz_live_warm_failed"
+            : summary.status === "skipped"
+              ? "hormuz_live_lock_not_acquired"
+              : null,
+          metadata: {
+            cacheKey: config.hormuzLive.cacheKey,
+            provider: config.hormuzLive.provider,
+            cached: summary.cached,
+            persistedSummary: summary.persistedSummary,
+            sourceRunStatus: summary.sourceRunStatus,
+            vesselCount: summary.vesselCount,
+            summaryId: summary.summaryId,
+            receivedAt: summary.snapshot?.receivedAt ?? null,
+            sourceMessage: summary.snapshot?.source.message ?? null,
+          },
+          finishedAt,
+        });
+
+        return toSchedulerJobResult({
+          jobRunId: finished.id,
+          status: toTerminalStatus(finished.status),
+          processedCount: finished.processedCount,
+          errorSummary: finished.errorSummary,
+          metadata: finished.metadata,
+          startedAt,
+          finishedAt: finished.finishedAt ?? finishedAt,
+        });
+      } catch (error) {
+        const finishedAt = dependencies.now?.() ?? new Date();
+        const message = error instanceof Error ? error.message : String(error);
+        const finished = await dependencies.jobRunRepository.finishJobRun({
+          id: jobRun.id,
+          status: "failed",
+          processedCount: 0,
+          errorSummary: message,
+          metadata: {
+            cacheKey: config.hormuzLive.cacheKey,
+            provider: config.hormuzLive.provider,
+            reason: "hormuz_live_exception",
+            message,
+          },
+          finishedAt,
+        });
+
+        return toSchedulerJobResult({
+          jobRunId: finished.id,
+          status: "failed",
+          processedCount: 0,
+          errorSummary: message,
+          metadata: finished.metadata,
+          startedAt,
+          finishedAt,
+        });
+      }
+    },
+  };
 }
 
 function createMarketStripWarmJob(
