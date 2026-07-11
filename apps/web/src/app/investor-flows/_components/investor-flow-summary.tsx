@@ -63,13 +63,12 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
         {summary.map((item) => {
           const isNetPositive = item.totalNet !== null && item.totalNet > 0;
           const isNetNegative = item.totalNet !== null && item.totalNet < 0;
-          const netSign = isNetPositive ? "+" : "";
 
-          let netColorClass = "text-foreground";
+          let netSignColorClass = "text-muted-foreground";
           if (isNetPositive) {
-            netColorClass = "text-up font-semibold";
+            netSignColorClass = "text-up";
           } else if (isNetNegative) {
-            netColorClass = "text-down font-semibold";
+            netSignColorClass = "text-down";
           }
 
           const indicatorColor =
@@ -88,21 +87,17 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
             >
               <div className="flex items-center gap-1.5">
                 <span
-                  className="h-2 w-2 rounded-[2px]"
+                  className="h-2 w-2 rounded-[2px] opacity-80"
                   style={{ backgroundColor: indicatorColor }}
                 />
                 <span className="font-semibold text-foreground/90">{item.label}</span>
               </div>
 
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:contents">
-                <SummaryAmount
-                  className={`text-sm sm:text-xs ${netColorClass}`}
+                <NetSummaryAmount
                   label="순매수"
-                  value={
-                    item.totalNet !== null
-                      ? `${netSign}${Math.round(item.totalNet).toLocaleString("ko-KR")}억`
-                      : "-"
-                  }
+                  signColorClass={netSignColorClass}
+                  value={item.totalNet}
                 />
                 <SummaryAmount label="매수" value={formatEokKrw(item.totalBuy)} />
                 <SummaryAmount label="매도" value={formatEokKrw(item.totalSell)} />
@@ -112,6 +107,35 @@ export function InvestorFlowSummary({ board }: { board: InvestorFlowBoardModel }
           );
         })}
       </div>
+    </div>
+  );
+}
+
+function NetSummaryAmount({
+  label,
+  signColorClass,
+  value,
+}: {
+  label: string;
+  signColorClass: string;
+  value: number | null;
+}) {
+  const sign = value === null || value === 0 ? "" : value > 0 ? "+" : "-";
+  const amount = value === null ? "-" : `${Math.abs(Math.round(value)).toLocaleString("ko-KR")}억`;
+  const accessibleValue = `${label} ${sign}${amount}`;
+
+  return (
+    <div className="flex items-baseline justify-between gap-2 sm:block sm:text-right">
+      <span className="text-[10px] font-medium text-muted-foreground sm:hidden">
+        {label}
+      </span>
+      <span
+        aria-label={accessibleValue}
+        className="font-mono text-sm font-semibold tabular-nums text-foreground sm:text-xs"
+      >
+        {sign && <span className={signColorClass}>{sign}</span>}
+        {amount}
+      </span>
     </div>
   );
 }

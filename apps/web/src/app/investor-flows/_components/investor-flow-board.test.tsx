@@ -120,15 +120,15 @@ test("investor flow board renders summary with accumulated amounts when fresh", 
 
   expect(html).toContain("순매수");
   expect(html).toContain("거래대금");
-  expect(html).toContain("+50억");
+  expect(html).toContain('aria-label="순매수 +50억"');
   expect(html).toContain("220억");
   expect(html).toContain("170억");
 
-  expect(html).toContain("-70억");
+  expect(html).toContain('aria-label="순매수 -70억"');
   expect(html).toContain("380억");
   expect(html).toContain("450억");
 
-  expect(html).toContain("+20억");
+  expect(html).toContain('aria-label="순매수 +20억"');
   expect(html).toContain("280억");
   expect(html).toContain("260억");
 });
@@ -175,7 +175,7 @@ test("investor flow board summary treats sell or net values as available data", 
     },
   });
 
-  expect(html).toContain("-90억");
+  expect(html).toContain('aria-label="순매수 -90억"');
   expect(html).toContain("매도");
   expect(html).toContain("90억");
 });
